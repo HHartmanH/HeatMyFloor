@@ -1,6 +1,7 @@
 package gui;
 
 import javax.swing. *;
+import java.awt.*;
 
 
 public class MainWindow extends JFrame {
@@ -9,32 +10,57 @@ public class MainWindow extends JFrame {
         initComponents();
     }
 
-
-
     private void initComponents() {
+
+        //Dimension des boutons
+        Dimension tailleBouton = new Dimension(200, 30);
 
         //Groupe de boutons et menus
 
         //Menu utilitaire en haut de la page
         utilGeneralMenuBar = new JMenuBar();
-        fileMenu = new JMenu();
-        saveMenuItem = new JMenuItem();
-        chargerMenuItem = new JMenuItem();
-        PNGMenuItem = new JMenuItem();
-
-        fileMenu.setText("Fichier");
+        fileMenu = new JMenu("Fichier");
+        saveMenuItem = new JMenuItem("Sauvegarder");
+        chargerMenuItem = new JMenuItem("Charger");
+        PNGMenuItem = new JMenuItem("Exporter");
         fileMenu.add(saveMenuItem);
         fileMenu.add(chargerMenuItem);
         fileMenu.add(PNGMenuItem);
 
+        editMenu = new JMenu("Edit");
+        undoButton = new JMenuItem("Undo");
+        redoButton = new JMenuItem("Redo");
+        editMenu.add(undoButton);
+        editMenu.add(redoButton);
+
         utilGeneralMenuBar.add(fileMenu);
+        utilGeneralMenuBar.add(editMenu);
+
+
+        //Options de meubles
+        meublesOptionsButtons = new  ButtonGroup();
+        toiletteButton = new  JToggleButton("Toilette");
+        doucheButton = new  JToggleButton("Douche");
+        vaniteButton = new  JToggleButton("Vanite");
+        lavaboButton = new  JToggleButton("Lavabo");
+        bainButton = new  JToggleButton("Bain");
+        armoireButton = new  JToggleButton("Armoire");
+
+
+        meublesOptionsButtons.add(toiletteButton);
+        meublesOptionsButtons.add(doucheButton);
+        meublesOptionsButtons.add(vaniteButton);
+        meublesOptionsButtons.add(lavaboButton);
+        meublesOptionsButtons.add(bainButton);
+        meublesOptionsButtons.add(armoireButton);
+
 
         //Options de chauffants
         chauffantsOptionsButtons = new ButtonGroup();
-        calorifereButton = new JToggleButton();
-        secheServButton = new JToggleButton();
-        plintheButton = new JToggleButton();
-        convecteurButton = new JToggleButton();
+        calorifereButton = new JToggleButton("Calorifère");
+        secheServButton = new JToggleButton("Sèche-serviette");
+        plintheButton = new JToggleButton("Plinthe");
+        convecteurButton = new JToggleButton("Convecteur");
 
         chauffantsOptionsButtons.add(calorifereButton);
         chauffantsOptionsButtons.add(secheServButton);
@@ -43,8 +69,8 @@ public class MainWindow extends JFrame {
 
         //Menu placer ou modifier fils
         filsOptionsButtons = new  ButtonGroup();
-        placerFilsButton = new  JToggleButton();
-        modifFilsButton = new  JToggleButton();
+        placerFilsButton = new  JToggleButton("Placer");
+        modifFilsButton = new  JToggleButton("Modifier");
 
         filsOptionsButtons.add(placerFilsButton);
         filsOptionsButtons.add(modifFilsButton);
@@ -61,8 +87,10 @@ public class MainWindow extends JFrame {
         conteneurMenuUtil = new JSplitPane();
         tabbedUtilMenu = new  JTabbedPane();
         piecePanel = new JPanel();
-        elementsPanel = new JPanel();
+        elementsPanel = new JPanel(new java.awt.BorderLayout());
         filsPanel = new JPanel();
+
+        tabbedUtilMenu.setPreferredSize(new Dimension(250, 600));
 
         tabbedUtilMenu.addTab("Pièce", piecePanel);
         tabbedUtilMenu.addTab("Éléments", elementsPanel);
@@ -75,8 +103,52 @@ public class MainWindow extends JFrame {
         chauffantTab = new JPanel();
         meubleTab = new JPanel();
 
+        chauffantTab.add(calorifereButton);
+        chauffantTab.add(secheServButton);
+        chauffantTab.add(plintheButton);
+        chauffantTab.add(convecteurButton);
+        chauffantTab.setLayout(new BoxLayout(chauffantTab, BoxLayout.Y_AXIS));
+
+        /*  Section fournie par ChatGPT - 2025-10-12
+            Permet d'agrandir et de centrer les boutons de chaque élément chauffant
+         */
+        for (AbstractButton b : new AbstractButton[]{
+                calorifereButton, secheServButton, plintheButton, convecteurButton}) {
+
+            b.setMaximumSize(new Dimension(250, 30));
+            b.setAlignmentX(Component.CENTER_ALIGNMENT);
+            chauffantTab.add(b);
+            chauffantTab.add(Box.createVerticalStrut(5));
+        }
+        //****************************************
+
+        meubleTab.add(toiletteButton);
+        meubleTab.add(doucheButton);
+        meubleTab.add(vaniteButton);
+        meubleTab.add(lavaboButton);
+        meubleTab.add(bainButton);
+        meubleTab.add(armoireButton);
+        meubleTab.setLayout(new BoxLayout(meubleTab, BoxLayout.Y_AXIS));
+
+        /*  Section fournie par ChatGPT - 2025-10-12
+            Permet d'agrandir et de centrer les boutons de chaque éléments chauffants
+         */
+        for (AbstractButton b : new AbstractButton[]{
+                toiletteButton, doucheButton, vaniteButton,
+                lavaboButton, bainButton, armoireButton}) {
+
+            b.setMaximumSize(new Dimension(250, 30)); // taille fixe max
+            b.setAlignmentX(Component.CENTER_ALIGNMENT); // centrer horizontalement
+            meubleTab.add(b);
+            meubleTab.add(Box.createVerticalStrut(5)); // espace entre les boutons
+        }
+        //****************************************
+
+        elementsPanel.add(elementsOptions, BorderLayout.CENTER);
+
         elementsOptions.addTab("Meubles", meubleTab);
         elementsOptions.addTab("Chauffants", chauffantTab);
+
 
         //Fenetre principale
         mainPanel = new JPanel(new java.awt.BorderLayout());
@@ -125,4 +197,7 @@ public class MainWindow extends JFrame {
     private JTabbedPane elementsOptions;
     private JPanel meubleTab;
     private JPanel chauffantTab;
+    private JMenuItem undoButton;
+    private JMenuItem redoButton;
+    private JMenu editMenu;
 }
