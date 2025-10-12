@@ -5,7 +5,13 @@ import javax.swing. *;
 
 public class MainWindow extends JFrame {
 
-    private void initiComponents() {
+    public MainWindow() {
+        initComponents();
+    }
+
+
+
+    private void initComponents() {
 
         //Groupe de boutons et menus
 
@@ -73,8 +79,16 @@ public class MainWindow extends JFrame {
         elementsOptions.addTab("Chauffants", chauffantTab);
 
         //Fenetre principale
-        mainPanel = new  JPanel();
+        mainPanel = new JPanel(new java.awt.BorderLayout());
         setTitle("HeatMyFloor");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        mainPanel.add(utilGeneralMenuBar, java.awt.BorderLayout.NORTH);
+        mainPanel.add(conteneurMenuUtil, java.awt.BorderLayout.CENTER);
+
+
+        setContentPane(mainPanel);
+        pack();
 
     }
 
@@ -111,5 +125,4 @@ public class MainWindow extends JFrame {
     private JTabbedPane elementsOptions;
     private JPanel meubleTab;
     private JPanel chauffantTab;
-
 }
