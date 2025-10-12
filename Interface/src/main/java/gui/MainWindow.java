@@ -1,6 +1,7 @@
 package gui;
 
 import javax.swing. *;
+import java.awt.*;
 
 
 public class MainWindow extends JFrame {
@@ -31,10 +32,10 @@ public class MainWindow extends JFrame {
 
         //Options de chauffants
         chauffantsOptionsButtons = new ButtonGroup();
-        calorifereButton = new JToggleButton();
-        secheServButton = new JToggleButton();
-        plintheButton = new JToggleButton();
-        convecteurButton = new JToggleButton();
+        calorifereButton = new JToggleButton("Calorifère");
+        secheServButton = new JToggleButton("Sèche-serviette");
+        plintheButton = new JToggleButton("Plinthe");
+        convecteurButton = new JToggleButton("Convecteur");
 
         chauffantsOptionsButtons.add(calorifereButton);
         chauffantsOptionsButtons.add(secheServButton);
@@ -51,8 +52,8 @@ public class MainWindow extends JFrame {
 
         //Options du menu Modifier dans menu fils
         filsModifButtons = new  ButtonGroup();
-        deplMembraneButton =  new  JToggleButton();
-        deplfilsButton = new  JToggleButton();
+        deplMembraneButton =  new  JToggleButton("Déplacer la membrane");
+        deplfilsButton = new  JToggleButton("Déplacer le fil");
 
         filsModifButtons.add(deplMembraneButton);
         filsModifButtons.add(deplfilsButton);
@@ -62,7 +63,7 @@ public class MainWindow extends JFrame {
         tabbedUtilMenu = new  JTabbedPane();
         piecePanel = new JPanel();
         elementsPanel = new JPanel();
-        filsPanel = new JPanel();
+        filsPanel = new JPanel(new BorderLayout());
 
         tabbedUtilMenu.addTab("Pièce", piecePanel);
         tabbedUtilMenu.addTab("Éléments", elementsPanel);
@@ -77,6 +78,29 @@ public class MainWindow extends JFrame {
 
         elementsOptions.addTab("Meubles", meubleTab);
         elementsOptions.addTab("Chauffants", chauffantTab);
+
+        /**
+         * @file MainWindow.java
+         * @brief Fenêtre utilitaire permettant d'afficher les options de fils
+         *
+         */
+        filsOptions = new JTabbedPane();
+        placerFilsTab = new JPanel();
+        modifieFilsTab = new JPanel();
+
+        filsOptions.addTab("Placer", placerFilsTab);
+        filsOptions.addTab("Modifié", modifieFilsTab);
+
+        filsPanel.add(filsOptions, BorderLayout.CENTER);
+
+        filsPlacerOptionsButton = new ButtonGroup();
+        thermostatButton = new JToggleButton("Placer thermostat");
+
+
+
+
+
+
 
         //Fenetre principale
         mainPanel = new JPanel(new java.awt.BorderLayout());
@@ -97,14 +121,11 @@ public class MainWindow extends JFrame {
     private  JMenu fileMenu;
     private  ButtonGroup meublesOptionsButtons;
     private  ButtonGroup chauffantsOptionsButtons;
-    private  ButtonGroup filsOptionsButtons;
-    private  ButtonGroup filsModifButtons;
     private  JMenuItem saveMenuItem;
     private  JMenuItem chargerMenuItem;
     private  JMenuItem PNGMenuItem;
     private  JPanel piecePanel;
     private  JPanel elementsPanel;
-    private  JPanel filsPanel;
     private  JToggleButton toiletteButton;
     private  JToggleButton doucheButton;
     private  JToggleButton vaniteButton;
@@ -119,6 +140,18 @@ public class MainWindow extends JFrame {
     private  JToggleButton modifFilsButton;
     private  JToggleButton deplMembraneButton;
     private  JToggleButton deplfilsButton;
+
+    //Panel fils
+    private  JPanel filsPanel;
+    private  JPanel placerFilsTab;
+    private  JPanel modifieFilsTab;
+    private JTabbedPane filsOptions;
+
+            //Button fils
+            private  ButtonGroup filsPlacerOptionsButton;
+            private  ButtonGroup filsOptionsButtons;
+            private  ButtonGroup filsModifButtons;
+            private  JToggleButton thermostatButton;
     private  JPanel mainPanel;
     private  JSplitPane conteneurMenuUtil;
     private  JTabbedPane tabbedUtilMenu;
