@@ -83,6 +83,8 @@ public class MainWindow extends JFrame {
         filsModifButtons.add(deplMembraneButton);
         filsModifButtons.add(deplfilsButton);
 
+
+
         //Panneau des 3 menus utilitaires principaux
         conteneurMenuUtil = new JSplitPane();
         tabbedUtilMenu = new  JTabbedPane();
