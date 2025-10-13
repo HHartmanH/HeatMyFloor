@@ -32,7 +32,6 @@ public class gui_HeatMyFloor {
     private JButton déplacerLaMembraneButton;
     private JButton déplacerLeFilsButton;
     private JTextField textField5;
-    private JPanel pieceAffichage;
     private  JMenuBar utilGeneralMenuBar;
     private  JMenu fileMenu;
     private  JMenuItem saveMenuItem;
