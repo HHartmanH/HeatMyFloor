@@ -30,6 +30,8 @@ public class Main {
             gridPanel.setPreferredSize(new Dimension(850, 0));
             frame.add(gridPanel, BorderLayout.EAST);
 
+
+
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
