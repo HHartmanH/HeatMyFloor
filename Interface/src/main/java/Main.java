@@ -1,4 +1,5 @@
 import gui.GridPanel;
+import gui.gui_HeatMyFloor;
 
 import javax.swing.JFrame;
 import javax.swing.*;
