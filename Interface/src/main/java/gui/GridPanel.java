@@ -8,8 +8,6 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
     private int CELLSIZE = 20;
     private double zoom = 1.0;
-    private int offsetX = 0;
-    private int offsetY = 0;
     private double translateX = 0;
     private double translateY = 0;
     private Point dragDebut;
