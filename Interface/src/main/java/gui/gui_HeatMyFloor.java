@@ -9,6 +9,33 @@ public class gui_HeatMyFloor {
         return HeatMyFloor;
     }
 
+    /**  Section fournie par ChatGPT - 2025-10-12
+     * Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
+     */
+    public static JMenuBar createMenuBar() {
+        JMenuBar menuBar = new JMenuBar();
+
+        JMenu fileMenu = new JMenu("Fichier");
+        JMenuItem saveMenuItem = new JMenuItem("Sauvegarder");
+        JMenuItem chargerMenuItem = new JMenuItem("Charger");
+        JMenuItem pngMenuItem = new JMenuItem("Exporter");
+        fileMenu.add(saveMenuItem);
+        fileMenu.add(chargerMenuItem);
+        fileMenu.add(pngMenuItem);
+
+        JMenu editMenu = new JMenu("Edit");
+        JMenuItem undoButton = new JMenuItem("Undo");
+        JMenuItem redoButton = new JMenuItem("Redo");
+        editMenu.add(undoButton);
+        editMenu.add(redoButton);
+
+        menuBar.add(fileMenu);
+        menuBar.add(editMenu);
+
+        return menuBar;
+    }
+    //Fin de ChatGPT
+
     private JPanel HeatMyFloor;
     private JTabbedPane tabbedPane1;
     private JTabbedPane tabbedPane2;

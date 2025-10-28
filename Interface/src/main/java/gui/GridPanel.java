@@ -6,7 +6,9 @@ import javax.swing.JPanel;
 
 public class GridPanel extends JPanel implements MouseWheelListener {
 
-    private int CELLSIZE = 20;
+    private int CELLSIZE = 50;
+    private int GRID_WIDTH = 10;
+    private int GRID_HEIGHT = 10;
     private double zoom = 1.0;
     private double translateX = 0;
     private double translateY = 0;
@@ -89,13 +91,26 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         int endX = startX + width + CELLSIZE;
         int endY = startY + height + CELLSIZE;
 
-        for (int x = startX - (startX % CELLSIZE); x < endX; x += CELLSIZE) {
-            g2.drawLine(x, startY, x, endY);
+        int gridMinX = 0;
+        int gridMinY = 0;
+        int gridMaxX = GRID_WIDTH * CELLSIZE;
+        int gridMaxY = GRID_HEIGHT * CELLSIZE;
+
+        int drawStartX = Math.max(startX - (startX % CELLSIZE), gridMinX);
+        int drawStartY = Math.max(startY - (startY % CELLSIZE), gridMinY);
+        int drawEndX   = Math.min(endX + CELLSIZE, gridMaxX);
+        int drawEndY   = Math.min(endY + CELLSIZE, gridMaxY);
+
+        for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
+            g2.drawLine(x, gridMinY, x, gridMaxY);
         }
-        for (int y = startY - (startY % CELLSIZE); y < endY; y += CELLSIZE) {
-            g2.drawLine(startX, y, endX, y);
+        for (int y = drawStartY; y < drawEndY+1; y += CELLSIZE) {
+            g2.drawLine(gridMinX, y, gridMaxX, y);
         }
         //fin chat GPT
+
+
+
         g2.dispose();
     }
 
