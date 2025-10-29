@@ -1,5 +1,8 @@
 package gui;
 
+
+import Domaine.SalleDeBain;
+import Domaine.Nodes;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.JPanel;
@@ -7,14 +10,14 @@ import javax.swing.JPanel;
 public class GridPanel extends JPanel implements MouseWheelListener {
 
     private int CELLSIZE = 50;
-    private int GRID_WIDTH = 10;
-    private int GRID_HEIGHT = 10;
     private double zoom = 1.0;
     private double translateX = 0;
     private double translateY = 0;
     private Point dragDebut;
+    private SalleDeBain salle;
 
-    public GridPanel() {
+    public GridPanel(SalleDeBain salle) {
+        this.salle = salle;
         setBackground(Color.gray);
 
         addMouseWheelListener(this);
@@ -78,6 +81,8 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
         g2.setColor(Color.darkGray);
 
+
+
         /**  Section en partie fournie par ChatGPT - 2025-10-12
          * Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
          * La logique des for loop a été prise de chat GPT
@@ -93,8 +98,8 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
         int gridMinX = 0;
         int gridMinY = 0;
-        int gridMaxX = GRID_WIDTH * CELLSIZE;
-        int gridMaxY = GRID_HEIGHT * CELLSIZE;
+        int gridMaxX = salle.getWidth() * CELLSIZE;
+        int gridMaxY = salle.getHeight() * CELLSIZE;
 
         int drawStartX = Math.max(startX - (startX % CELLSIZE), gridMinX);
         int drawStartY = Math.max(startY - (startY % CELLSIZE), gridMinY);
@@ -102,14 +107,28 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         int drawEndY   = Math.min(endY + CELLSIZE, gridMaxY);
 
         for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
-            g2.drawLine(x, gridMinY, x, gridMaxY);
+            g2.drawLine(x, 0, x, gridMaxY);
         }
         for (int y = drawStartY; y < drawEndY+1; y += CELLSIZE) {
-            g2.drawLine(gridMinX, y, gridMaxX, y);
+            g2.drawLine(0, y, gridMaxX, y);
         }
         //fin chat GPT
 
+        int marge = CELLSIZE / 50;
 
+        for (int x = 0; x < salle.getWidth(); x++){
+            for (int y = 0; y < salle.getHeight(); y++){
+                Nodes node = salle.getNode(x, y);
+                if (node.isZoneDisponible()) {
+                    if (node.isOccupe()) g2.setColor(Color.red);
+                    else g2.setColor(Color.green);
+
+                    int px = x * CELLSIZE;
+                    int py =  y * CELLSIZE;
+                    g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
+                }
+            }
+        }
 
         g2.dispose();
     }

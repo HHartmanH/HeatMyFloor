@@ -1,5 +1,7 @@
 package Domaine;
 
+import org.w3c.dom.Node;
+
 import javax.swing.*;
 
 public class SalleDeBain {
@@ -10,19 +12,20 @@ public class SalleDeBain {
     public SalleDeBain(int width, int height) {
         this.width = width;
         this.height = height;
-        grid = new Nodes[width][height];
+        this.grid = new Nodes[width][height];
 
-        for (int x = 0 ; x <= width; x++){
-            for (int y = 0; y <= height; y++) {
-                grid[x][y] = new Nodes(x,y);
+        for (int x = 0; x < width; x++){
+            for (int y = 0; y < height; y++) {
+                grid[x][y] = new Nodes(x, y, true);
             }
         }
     }
 
     public Nodes getNode(int x, int y) {
         if (x < 0 || y < 0 || x >= width || y >= height) {
-            return grid[x][y];
+            return null;
         }
+        return grid[x][y];
     }
 
     public boolean estZoneInterdite(int x, int y) {
@@ -32,8 +35,28 @@ public class SalleDeBain {
     public int getWidth() {
         return width;
     }
-     public int getHeight() {
+    public int getHeight() {
         return height;
-     }
+    }
+
+    public boolean nodeDisponible(int x, int y) {
+        Nodes node = getNode(x, y);
+        return node.isOccupe() && node.isZoneDisponible();
+    }
+
+    public boolean placeMeuble(int x, int y) {
+        if (!nodeDisponible(x, y)) return false;
+        getNode(x, y).setOccupe(true);
+        return true;
+    }
+
+
+    public boolean enleverMeuble(int x, int y) {
+        Nodes node = getNode(x, y);
+        if (node == null) return false;
+        node.setOccupe(false);
+        return true;
+    }
+
 
 }

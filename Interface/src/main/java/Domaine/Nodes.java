@@ -1,16 +1,21 @@
 package Domaine;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class Nodes {
     int x;
     int y;
     boolean zoneDisponible;
-    boolean espaceLibre;
+    boolean occupe;
+    List<Nodes> voisin;
 
-    public Nodes(int x, int y) {
+    public Nodes(int x, int y,  boolean zoneDisponible) {
         this.x = x;
         this.y = y;
-        zoneDisponible = true;
-        espaceLibre = true;
+        this.zoneDisponible = zoneDisponible;
+        occupe = false;
+        this.voisin = new ArrayList<>();
     }
 
     public int  getX() {
@@ -22,11 +27,11 @@ public class Nodes {
     }
 
     public int  getY() {
-        return x;
+        return y;
     }
 
     public void setY(int x) {
-        this.x = x;
+        this.y = y;
     }
 
     public void setZoneDisponible(boolean zoneDisponible) {
@@ -37,15 +42,20 @@ public class Nodes {
         return zoneDisponible;
     }
 
-    public void setEspaceLibre(boolean espaceLibre) {
-        this.espaceLibre = espaceLibre;
+    public void setOccupe(boolean espaceLibre) {
+        this.occupe = espaceLibre;
     }
 
-    public boolean isEspaceLibre() {
-        return espaceLibre;
+    public boolean isOccupe() {
+        return occupe;
     }
 
+    public List<Nodes> getVoisin() {
+        return voisin;
+    }
 
-
+    public void addVoisin(Nodes voisin) {
+        this.voisin.add(voisin);
+    }
 
 }
