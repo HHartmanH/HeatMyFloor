@@ -2,6 +2,9 @@ import gui.GridPanel;
 import gui.gui_HeatMyFloor;
 import static gui.gui_HeatMyFloor.createMenuBar;
 
+import Domaine.Nodes;
+import Domaine.SalleDeBain;
+
 import javax.swing.JFrame;
 import javax.swing.*;
 import java.awt.*;
@@ -28,7 +31,7 @@ public class Main {
             frame.add(mainWindow.getHeatMyFloor(), BorderLayout.CENTER);
 
 
-            GridPanel gridPanel = new GridPanel();
+            GridPanel gridPanel = new GridPanel(new SalleDeBain(10, 10));
             gridPanel.setPreferredSize(new Dimension(850, 0));
             frame.add(gridPanel, BorderLayout.EAST);
 
