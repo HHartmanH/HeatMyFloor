@@ -3,6 +3,8 @@ package gui;
 
 import Domaine.SalleDeBain;
 import Domaine.Nodes;
+import Domaine.Meublier;
+import Domaine.elementMobile;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.JPanel;
@@ -68,10 +70,11 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
     }
 
-
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
+
+
 
         Graphics2D g2 = (Graphics2D) g.create();
 
@@ -114,7 +117,8 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         }
         //fin chat GPT
 
-        int marge = CELLSIZE / 50;
+        //Remplir les nodes de vert ou rouge selon leur occupation
+        int marge = CELLSIZE / 15;
 
         for (int x = 0; x < salle.getWidth(); x++){
             for (int y = 0; y < salle.getHeight(); y++){
@@ -128,6 +132,17 @@ public class GridPanel extends JPanel implements MouseWheelListener {
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
                 }
             }
+        }
+
+        //Afficher l'emplacement des meubles
+        for (elementMobile meuble : salle.getMeubles()) {
+            int px = meuble.getX() * CELLSIZE;
+            int py = meuble.getY() * CELLSIZE;
+            int widthMeuble = meuble.getWidth()* CELLSIZE;
+            int heightMeuble = meuble.getHeight() * CELLSIZE;
+
+            g2.setColor(Color.BLUE);
+            g2.fillRect(px, py, widthMeuble, heightMeuble);
         }
 
         g2.dispose();

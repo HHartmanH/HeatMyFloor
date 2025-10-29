@@ -3,16 +3,22 @@ package Domaine;
 import org.w3c.dom.Node;
 
 import javax.swing.*;
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class SalleDeBain {
     private int width;
     private int height;
     private Nodes[][] grid;
+    private Meublier meuble;
+    private List<elementMobile> meubles;
 
     public SalleDeBain(int width, int height) {
         this.width = width;
         this.height = height;
         this.grid = new Nodes[width][height];
+        this.meubles = new ArrayList<>();
 
         for (int x = 0; x < width; x++){
             for (int y = 0; y < height; y++) {
@@ -41,20 +47,59 @@ public class SalleDeBain {
 
     public boolean nodeDisponible(int x, int y) {
         Nodes node = getNode(x, y);
-        return node.isOccupe() && node.isZoneDisponible();
+        return node != null && !node.isOccupe() && node.isZoneDisponible();
     }
 
-    public boolean placeMeuble(int x, int y) {
-        if (!nodeDisponible(x, y)) return false;
-        getNode(x, y).setOccupe(true);
+    public List<elementMobile> getMeubles() {
+        return meubles;
+    }
+
+    public boolean placerMeuble(elementMobile meuble, int x, int y) {
+        int width = meuble.getMeuble().getWidth();
+        int height = meuble.getMeuble().getHeight();
+
+        //Espace libre
+        for (int dx = 0; dx < width; dx++ ) {
+            for (int dy = 0; dy < height; dy++ ) {
+                if (!nodeDisponible(x + dx,y + dy)) {
+                    return false;
+                }
+            }
+        }
+
+        //Occuper la zone du meuble
+        for (int dx = 0; dx < width; dx++ ) {
+            for (int dy = 0; dy < height; dy++ ) {
+                    grid[x + dx][y + dy].setOccupe(true);
+            }
+        }
+
+        //Ajouter le meuble dans la liste des meubles présent dans la carte
+        meuble.setX(x);
+        meuble.setY(y);
+        meubles.add(meuble);
         return true;
     }
 
 
-    public boolean enleverMeuble(int x, int y) {
-        Nodes node = getNode(x, y);
-        if (node == null) return false;
-        node.setOccupe(false);
+    public boolean enleverMeuble(elementMobile meuble) {
+        if(!meubles.contains(meuble)) return false;
+
+        int startX = meuble.getX();
+        int startY = meuble.getY();
+        int width = meuble.getMeuble().getWidth();
+        int height = meuble.getMeuble().getHeight();
+
+        for (int dx = 0; dx < width; dx++ ) {
+            for (int dy = 0; dy < height; dy++ ) {
+                if (!nodeDisponible(dx, dy)) {
+                    grid[startX + dx][startY + dy].setOccupe(false);
+
+                }
+            }
+        }
+
+        meubles.remove(meuble);
         return true;
     }
 
