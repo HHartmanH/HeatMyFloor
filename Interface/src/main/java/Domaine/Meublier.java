@@ -1,10 +1,10 @@
 /**
- * @file Meublier.enum
+ * @file Meublier.java
  * @brief Ce fichier comporte les différentes caractéristique des meubles pouvant être
  * placés dans le quadriller. Elle contient toutes les fonctions pertinentes aux meubles
  *
  * @author Loïck Marcil
- * @date 2025-10-29
+ * @date 2025-10-28
  * @version 1.0
  */
 package Domaine;
@@ -13,7 +13,7 @@ package Domaine;
  * @enum Meublier
  * @brief Représente les meubles et leur caractéristique sous forme d'énumération
  *
- * This class demonstrates how to use Doxygen for Java documentation
+ *
  */
 public enum Meublier {
     PLACARD(3,3, false, false),
