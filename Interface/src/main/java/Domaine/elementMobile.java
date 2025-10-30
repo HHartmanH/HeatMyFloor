@@ -28,10 +28,10 @@ public class elementMobile {
         this.y = y;
     }
 
-    public void setPosition(int x, int y) {
+/*    public void setPosition(int x, int y) {
         this.x = x;
         this.y = y;
-    }
+    }*/
 
     public Meublier getMeuble() {
         return meuble;
@@ -44,7 +44,7 @@ public class elementMobile {
         return meuble.getHeight();
     }
 
-    public boolean isDrain() {
+/*    public boolean isDrain() {
         return meuble.isDrain();
     }
 
@@ -57,7 +57,7 @@ public class elementMobile {
 
     public boolean isChauffant() {
         return meuble.isChauffant();
-    }
+    }*/
 
 
 

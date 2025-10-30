@@ -3,7 +3,6 @@ package gui;
 
 import Domaine.SalleDeBain;
 import Domaine.Nodes;
-import Domaine.Meublier;
 import Domaine.elementMobile;
 import java.awt.*;
 import java.awt.event.*;
@@ -45,6 +44,10 @@ public class GridPanel extends JPanel implements MouseWheelListener {
             }
         });
 
+    }
+
+    public int getCellsize(){
+        return CELLSIZE;
     }
 
 

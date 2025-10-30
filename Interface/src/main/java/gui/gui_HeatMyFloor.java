@@ -41,7 +41,13 @@ public class gui_HeatMyFloor {
     private JTabbedPane tabbedPane2;
     private JTabbedPane tabbedPane3;
     private JTabbedPane tabbedPane4;
+
+    //Bouton toilette
     private JButton toiletteButton;
+    public JButton getToiletteButton() {
+        return toiletteButton;
+    };
+
     private JButton lavaboButton;
     private JButton doucheButton;
     private JButton bainButton;

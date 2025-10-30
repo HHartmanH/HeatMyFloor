@@ -58,7 +58,7 @@ public class SalleDeBain {
         int width = meuble.getMeuble().getWidth();
         int height = meuble.getMeuble().getHeight();
 
-        //Espace libre
+        //Boucle afin de déterminer si l'espace est libre
         for (int dx = 0; dx < width; dx++ ) {
             for (int dy = 0; dy < height; dy++ ) {
                 if (!nodeDisponible(x + dx,y + dy)) {
@@ -67,7 +67,7 @@ public class SalleDeBain {
             }
         }
 
-        //Occuper la zone du meuble
+        //Boucle pour modifier l'état occuper pour la zone du meuble
         for (int dx = 0; dx < width; dx++ ) {
             for (int dy = 0; dy < height; dy++ ) {
                     grid[x + dx][y + dy].setOccupe(true);
@@ -83,6 +83,7 @@ public class SalleDeBain {
 
 
     public boolean enleverMeuble(elementMobile meuble) {
+        //Si aucun meuble dans la liste de meubles, retourne false
         if(!meubles.contains(meuble)) return false;
 
         int startX = meuble.getX();
@@ -90,6 +91,8 @@ public class SalleDeBain {
         int width = meuble.getMeuble().getWidth();
         int height = meuble.getMeuble().getHeight();
 
+        // Boucle sur (x, y) de la position du meuble.
+        // Si la node n'est pas disponible au position (dx,dy), modifier l'état occupé à cette position
         for (int dx = 0; dx < width; dx++ ) {
             for (int dy = 0; dy < height; dy++ ) {
                 if (!nodeDisponible(dx, dy)) {
