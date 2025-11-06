@@ -54,8 +54,8 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
     }
 
     /**
-     * @brief Lorsque le bouton de la souris est appuyé et reste appuyé, l'action dee choisir le bouton est en marche
-     * @param e the event to be processed
+     * @brief Lorsque le bouton de la souris est appuyé et reste appuyé, l'action de choisir le bouton est en marche
+     * @param e l'événement à mettre en marche
      */
     @Override
     public void mousePressed(MouseEvent e) {
@@ -89,10 +89,9 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
 
     }
 
-
     /**
      * @brief Lorsque la souris est déplacer et qu'on bouton est appuyé. Fais l'action de déplacer le components
-     * @param e the event to be processed
+     * @param e l'événement à mettre en marche
      */
     @Override
     public void mouseDragged(MouseEvent e) {
@@ -103,7 +102,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
 
     /**
      * @biref Lorsque le bouton est relâché, le component est laché sur la grille de GridPanel.
-     * @param e the event to be processed
+     * @param e l'événement à mettre en marche
      */
     @Override
     public void mouseReleased(MouseEvent e) {
@@ -114,15 +113,12 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
 
         layeredPane.remove(boutonActuel);
 
-
-
-
-        elementMobile meuble = new elementMobile(meubleActuel);
+        elementMobile meuble = new elementMobile(null, meubleActuel);
 
         int pixelToCoordX = boutonActuel.getX() / gridPanel.getCellsize();
         int pixelToCoordY = boutonActuel.getY() / gridPanel.getCellsize();
 
-        //ChatGPT
+        //ChatGPT -- début
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = pixelToCoordX;
         gbc.gridy = pixelToCoordY;
@@ -131,7 +127,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
 
         gridPanel.revalidate();
         gridPanel.repaint();
-        //ChatGPT
+        //ChatGPT -- fin
 
         boolean disponible = salle.placerMeuble(meuble, pixelToCoordX, pixelToCoordY);
 

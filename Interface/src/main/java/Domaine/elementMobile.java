@@ -2,63 +2,84 @@ package Domaine;
 
 import Domaine.Meublier;
 
-
 public class elementMobile {
-    private int x;
-    private int y;
-    private boolean drain;
+
+    private Point position;
     private Meublier meuble;
 
-    public  elementMobile(Meublier meuble) {
+    /**
+     * @brief Constructeur de la classe elementMobile
+     * @param position un objet de la classe point qui représente la position
+     * @param meuble un objet de la classe meuble qui représente le meuble choisi
+     */
+    public  elementMobile(Point position, Meublier meuble) {
+        this.position = position = null;
         this.meuble = meuble;
-        this.drain = meuble.isDrain();
     }
 
-    public int getX() {
-        return x;
-    }
-    public int getY() {
-        return y;
-    }
-
-    public void  setX(int x) {
-        this.x = x;
-    }
-    public void setY(int y) {
-        this.y = y;
+    /**
+     * @brief Permet d'acccéder à la position de l'élément mobile
+     * @return La position de l'élément mobile
+     */
+    public Point getPosition() {
+        return position;
     }
 
-/*    public void setPosition(int x, int y) {
-        this.x = x;
-        this.y = y;
-    }*/
-
+    /**
+     * @brief Permet d'acccéder au nom du meuble
+     * @return Le nom du meuble
+     */
     public Meublier getMeuble() {
         return meuble;
     }
 
+    /**
+     * @brief Permet d'acccéder à la width du meuble
+     * @return La largeur(width) du meuble
+     */
     public int getWidth() {
         return meuble.getWidth();
     }
-    public int getHeight() {
-        return meuble.getHeight();
+
+    /**
+     * @brief Permet d'acccéder à la width du meuble
+     * @return La longeur(length) du meuble
+     */
+    public int getLength() {
+        return meuble.getLength();
     }
 
-/*    public boolean isDrain() {
-        return meuble.isDrain();
+    /**
+     * @brief Permet de savoir si le meuble possède un drain ou non
+     * @return un booléen qui représente le statut du meuble (avec ou sans drain)
+     */
+    public boolean isDrain(){
+        return meuble.getDrain();
     }
 
-    public void setDrain(boolean drain, int x, int y) {
-        this.drain = drain;
-        this.x = x;
-        this.y = y;
-
+    /**
+     * @brief Permet de savoir si le meuble est chauffant ou non
+     * @return un booléen qui représente le statut du meuble (chauffant ou non)
+     */
+    public boolean isChauffant(){
+        return meuble.getChauffant();
+    }
+    /**
+     * @brief Permet de modifier la position de l'élément mobile
+     * @param positionX un entier qui représente la position sur l'axe des abscisses
+     * @param positionY un entier qui représente la position sur l'axe des ordonnées
+     */
+    public void setPosition(int positionX, int positionY){
+        this.position =  new Point(positionX, positionY);
     }
 
-    public boolean isChauffant() {
-        return meuble.isChauffant();
-    }*/
+    /**
+     * @brief Permet d'afficher les informations sur la position des meubles dans la console
+     */
+    public void showInfoMeuble(){
 
+        System.out.println("Meuble : " + getMeuble() +
+                ", position : (" + position.getPositionX() + "," + position.getPositionY() + ")");
 
-
+    }
 }

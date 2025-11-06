@@ -16,7 +16,8 @@ package Domaine;
  *
  */
 public enum Meublier {
-    PLACARD(3,3, false, false),
+
+    COMPTOIR(3,3, false, false),
     ARMOIRE(3,3, false, false),
     DOUCHE(3,3, false, true),
     TOLETTE(3,3, false, true),
@@ -28,20 +29,20 @@ public enum Meublier {
     CALORIFERE(3,3, true, false);
 
     private final int width;
-    private final int height;
+    private final int length;
     private final boolean chauffant;
     private final boolean drain;
 
     /**
      * @brief Construire un meublier
      * @param width La largeur du meuble
-     * @param height La longueur du meuble
+     * @param length La longueur du meuble
      * @param chauffant Un boolean représentant si un meuble est chauffant
      * @param drain Un boolean représentant si un meuble a un drain
      */
-    Meublier(int width, int height, boolean chauffant, boolean drain) {
+    Meublier(int width, int length, boolean chauffant, boolean drain) {
         this.width = width;
-        this.height = height;
+        this.length = length;
         this.chauffant = chauffant;
         this.drain = drain;
     }
@@ -55,26 +56,26 @@ public enum Meublier {
     }
 
     /**
-     * @brief Permet d'acccéder à la height du meuble
-     * @return La longueur(height) du meuble
+     * @brief Permet d'acccéder à la length du meuble
+     * @return La longueur(length) du meuble
      */
-    public int getHeight() {
-        return height;
+    public int getLength() {
+        return length;
     }
 
     /**
      * @brief Permet de connaitre l'état chauffant du meuble
-     * @return Un boulean chauffant
+     * @return Un booléen qui représente si le meuble est chauffant ou non
      */
-    public boolean isChauffant() {
+    public boolean getChauffant() {
         return chauffant;
     }
 
     /**
      * @brief Permet de connaitre si le drain à un drain
-     * @return Un boolean drain
+     * @return Un booléen qui représente si le meuble est avec drain ou non
      */
-    public boolean isDrain() {
+    public boolean getDrain() {
         return drain;
     }
 }

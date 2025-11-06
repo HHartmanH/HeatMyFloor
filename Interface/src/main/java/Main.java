@@ -36,8 +36,8 @@ public class Main {
             frame.add(mainWindow.getHeatMyFloor(), BorderLayout.CENTER);
 
             SalleDeBain salle = new SalleDeBain(50, 50);
-            elementMobile douche = new elementMobile(Meublier.DOUCHE);
-            elementMobile bain   = new elementMobile(Meublier.BAIN);
+            elementMobile douche = new elementMobile(null, Meublier.DOUCHE);
+            elementMobile bain   = new elementMobile(null, Meublier.BAIN);
 
             salle.placerMeuble(douche, 1, 1);
             salle.placerMeuble(bain, 23, 5);
@@ -46,18 +46,13 @@ public class Main {
             System.out.println("Nombre de meubles dans la salle : " + meubles.size());
 
             for (elementMobile meuble : meubles) {
-                System.out.println("Meuble : " + meuble.getMeuble() +
-                        ", position : (" + meuble.getX() + "," + meuble.getY() + ")");
+                meuble.showInfoMeuble();
             };
-
 
             GridPanel gridPanel = new GridPanel(salle);
 
-
             gridPanel.setPreferredSize(new Dimension(850, 0));
             frame.add(gridPanel, BorderLayout.EAST);
-
-
 
             frame.pack();
             frame.setLocationRelativeTo(null);

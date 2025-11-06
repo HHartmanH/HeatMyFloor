@@ -77,13 +77,10 @@ public class GridPanel extends JPanel implements MouseWheelListener {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-
-
         Graphics2D g2 = (Graphics2D) g.create();
 
         g2.translate(translateX, translateY);
         g2.scale(zoom, zoom);
-
 
         g2.setColor(Color.darkGray);
 
@@ -105,7 +102,7 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         int gridMinX = 0;
         int gridMinY = 0;
         int gridMaxX = salle.getWidth() * CELLSIZE;
-        int gridMaxY = salle.getHeight() * CELLSIZE;
+        int gridMaxY = salle.getLength() * CELLSIZE;
 
         int drawStartX = Math.max(startX - (startX % CELLSIZE), gridMinX);
         int drawStartY = Math.max(startY - (startY % CELLSIZE), gridMinY);
@@ -124,7 +121,7 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         int marge = CELLSIZE / 15;
 
         for (int x = 0; x < salle.getWidth(); x++){
-            for (int y = 0; y < salle.getHeight(); y++){
+            for (int y = 0; y < salle.getLength(); y++){
                 Nodes node = salle.getNode(x, y);
                 if (node.isZoneDisponible()) {
                     if (node.isOccupe()) g2.setColor(Color.red);
@@ -139,10 +136,10 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
         //Afficher l'emplacement des meubles
         for (elementMobile meuble : salle.getMeubles()) {
-            int px = meuble.getX() * CELLSIZE;
-            int py = meuble.getY() * CELLSIZE;
+            int px = meuble.getPosition().getPositionX() * CELLSIZE;
+            int py = meuble.getPosition().getPositionY() * CELLSIZE;
             int widthMeuble = meuble.getWidth()* CELLSIZE;
-            int heightMeuble = meuble.getHeight() * CELLSIZE;
+            int heightMeuble = meuble.getLength() * CELLSIZE;
 
             g2.setColor(Color.BLUE);
             g2.fillRect(px, py, widthMeuble, heightMeuble);
@@ -150,6 +147,4 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
         g2.dispose();
     }
-
-
 }
