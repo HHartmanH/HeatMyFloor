@@ -40,7 +40,7 @@ public class Main {
             elementMobile bain   = new elementMobile(Meublier.BAIN);
 
             salle.placerMeuble(douche, 1, 1);
-            salle.placerMeuble(bain, 23, 5);
+            salle.placerMeuble(bain, 0, 0);
             List<elementMobile> meubles = salle.getMeubles();
 
             System.out.println("Nombre de meubles dans la salle : " + meubles.size());
