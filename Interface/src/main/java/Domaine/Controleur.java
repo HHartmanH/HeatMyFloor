@@ -48,6 +48,7 @@ public class Controleur {
      * @param positionY un entier indiquant la nouvelle position du meuble selon l'axe des ordonnées dans la piece
      */
     public void deplacerMeuble(ElementMobile meuble, int positionX, int positionY){
-        PieceCree.modifierPositionMeuble(meuble,  positionX, positionY);
-    }
+        PieceCree.enleverMeuble(meuble);
+        meuble.setPosition(positionX, positionY);
+        PieceCree.placerMeuble(meuble);    }
 }

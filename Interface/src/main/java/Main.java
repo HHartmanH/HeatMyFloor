@@ -35,17 +35,18 @@ public class Main {
 
             frame.add(mainWindow.getHeatMyFloor(), BorderLayout.CENTER);
 
-            Point Position_douche = new Point(1,1);
+            Point Position_douche = new Point(0,0);
             //Point Position_bain = new Point(23,5);
+            ElementMobile armoire = new ElementMobile(Position_douche,Meublier.DOUCHE);
 
             //Test création de la salle de bain + ajouter meuble avec le controleur
             Controleur controleur = new Controleur();
             SalleDeBain salle = controleur.createSalleDeBain(50,50);
-            controleur.ajouterMeuble(0, 0, Meublier.DOUCHE);
+            //controleur.ajouterMeuble(0, 0, Meublier.DOUCHE);
             controleur.ajouterMeuble(47, 47, Meublier.BAIN);
-            controleur.ajouterMeuble(0, 47, Meublier.VANITE);
-            controleur.ajouterMeuble(47, 0, Meublier.PLINTHE);
-
+            //controleur.ajouterMeuble(0, 47, Meublier.VANITE);
+            //controleur.ajouterMeuble(47, 0, Meublier.PLINTHE);
+            controleur.deplacerMeuble(armoire, 25, 25);
 
             /*
             //SalleDeBain salle = new SalleDeBain(50, 50);
