@@ -3,7 +3,7 @@ package gui;
 
 import Domaine.SalleDeBain;
 import Domaine.Nodes;
-import Domaine.elementMobile;
+import Domaine.ElementMobile;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.JPanel;
@@ -135,7 +135,7 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         }
 
         //Afficher l'emplacement des meubles
-        for (elementMobile meuble : salle.getMeubles()) {
+        for (ElementMobile meuble : salle.getMeubles()) {
             int px = meuble.getPosition().getPositionX() * CELLSIZE;
             int py = meuble.getPosition().getPositionY() * CELLSIZE;
             int widthMeuble = meuble.getWidth()* CELLSIZE;

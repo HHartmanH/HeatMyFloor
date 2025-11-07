@@ -1,8 +1,5 @@
 package Domaine;
 
-import org.w3c.dom.Node;
-
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,8 +8,7 @@ public class SalleDeBain {
     private int width;
     private int length;
     private Nodes[][] grid;
-    private Meublier meuble;
-    private List<elementMobile> meubles;
+    private List<ElementMobile> meubles;
 
     public SalleDeBain(int width, int length) {
         this.width = width;
@@ -50,13 +46,18 @@ public class SalleDeBain {
         return node != null && !node.isOccupe() && node.isZoneDisponible();
     }
 
-    public List<elementMobile> getMeubles() {
+    public List<ElementMobile> getMeubles() {
         return meubles;
     }
 
-    public boolean placerMeuble(elementMobile meuble, int x, int y) {
+    public boolean placerMeuble(ElementMobile meuble) {
+
+        //Récuération des différents paramètre du meuble
         int width = meuble.getMeuble().getWidth();
         int length = meuble.getMeuble().getLength();
+        int x = meuble.getPosition().getPositionX();
+        int y = meuble.getPosition().getPositionY();
+
 
         //Boucle afin de déterminer si l'espace est libre
         for (int dx = 0; dx < width; dx++ ) {
@@ -73,9 +74,6 @@ public class SalleDeBain {
                     grid[x + dx][y + dy].setOccupe(true);
             }
         }
-        
-        //Définir la position du meuble
-        meuble.setPosition(x, y);
 
         //Ajouter le meuble dans la liste des meubles présent dans la carte
         meubles.add(meuble);
@@ -83,7 +81,7 @@ public class SalleDeBain {
     }
 
 
-    public boolean enleverMeuble(elementMobile meuble) {
+    public boolean enleverMeuble(ElementMobile meuble) {
         //Si aucun meuble dans la liste de meubles, retourne false
         if(!meubles.contains(meuble)) return false;
 
@@ -107,5 +105,55 @@ public class SalleDeBain {
         return true;
     }
 
+    /**
+     *
+     * @param meuble le meuble dont on souhaite modifier la position
+     * @param x la nouvelle position du meuble par rapport à l'axe des abscisses
+     * @param y la nouvelle position du meuble par rapport à l'axe des ordonnées
+     * @return un boolean indiquant si l'aciton a été efectuée avec succès ou non
+     */
+    public boolean modifierPositionMeuble(ElementMobile meuble, int x, int y) {
+
+        //Récupération des paramètres du meuble
+        Point initPosition = meuble.getPosition();
+        Meublier nomMeuble = meuble.getMeuble();
+
+        //Initialisation du statut de l'action à False
+        boolean statutAction = false;
+
+        //Initialisation de l'objet ElementMobile cible
+        ElementMobile cibleMeuble = null;
+
+        //Récupération du meuble dans la liste
+        for (ElementMobile m : meubles) {
+
+            //Si le meuble correspond, on stop la loop
+            if (m.getPosition().getPositionX() == initPosition.getPositionX() &&
+                    m.getPosition().getPositionY() == initPosition.getPositionY() &&
+                    m.getMeuble() == nomMeuble) {
+
+                cibleMeuble = m;
+                break;
+            }
+
+        }
+
+        if (cibleMeuble != null) {
+
+            //Retirer le meuble de la liste
+            meubles.remove(cibleMeuble);
+
+            //Changement de la position
+            cibleMeuble.setPosition(x, y);
+
+            //Replacer le meuble et déterminer si bien fait
+            statutAction = placerMeuble(cibleMeuble);
+
+            statutAction = true;
+        }
+
+        //Retourner le statut de l'action
+        return statutAction;
+    }
 
 }

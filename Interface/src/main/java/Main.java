@@ -3,15 +3,15 @@ import gui.GridPanel;
 import gui.gui_HeatMyFloor;
 import static gui.gui_HeatMyFloor.createMenuBar;
 
-import Domaine.Nodes;
 import Domaine.SalleDeBain;
-import Domaine.elementMobile;
+import Domaine.ElementMobile;
+import Domaine.Point;
+import Domaine.Controleur;
 
 import javax.swing.JFrame;
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
-import java.util.ArrayList;
 
 
 /*
@@ -35,20 +35,30 @@ public class Main {
 
             frame.add(mainWindow.getHeatMyFloor(), BorderLayout.CENTER);
 
-            SalleDeBain salle = new SalleDeBain(50, 50);
-            elementMobile douche = new elementMobile(null, Meublier.DOUCHE);
-            elementMobile bain   = new elementMobile(null, Meublier.BAIN);
+            Point Position_douche = new Point(1,1);
+            //Point Position_bain = new Point(23,5);
 
-            salle.placerMeuble(douche, 1, 1);
-            salle.placerMeuble(bain, 23, 5);
-            List<elementMobile> meubles = salle.getMeubles();
+            //Test création de la salle de bain + ajouter meuble avec le controleur
+            Controleur controleur = new Controleur();
+            SalleDeBain salle = controleur.createSalleDeBain(50,50);
+            controleur.ajouterMeuble(1, 1, Meublier.DOUCHE);
+
+
+            /*
+            //SalleDeBain salle = new SalleDeBain(50, 50);
+            //ElementMobile bain   = new ElementMobile(Position_bain, Meublier.BAIN);
+
+
+            //salle.placerMeuble(douche);
+            //salle.placerMeuble(bain);
+            List<ElementMobile> meubles = salle.getMeubles();
 
             System.out.println("Nombre de meubles dans la salle : " + meubles.size());
 
-            for (elementMobile meuble : meubles) {
+            for (ElementMobile meuble : meubles) {
                 meuble.showInfoMeuble();
             };
-
+            */
             GridPanel gridPanel = new GridPanel(salle);
 
             gridPanel.setPreferredSize(new Dimension(850, 0));

@@ -1,8 +1,6 @@
 package Domaine;
 
-import Domaine.Meublier;
-
-public class elementMobile {
+public class ElementMobile {
 
     private Point position;
     private Meublier meuble;
@@ -12,8 +10,8 @@ public class elementMobile {
      * @param position un objet de la classe point qui représente la position
      * @param meuble un objet de la classe meuble qui représente le meuble choisi
      */
-    public  elementMobile(Point position, Meublier meuble) {
-        this.position = position = null;
+    public ElementMobile(Point position, Meublier meuble) {
+        this.position = position;
         this.meuble = meuble;
     }
 

@@ -14,7 +14,7 @@ import java.util.List;
 
 
 /**
- * @class Meublier
+ * @class Nodes
  * @brief Représente les points(nodes) de la zone quadrillée
  *
  * ### Méthodes de la classe

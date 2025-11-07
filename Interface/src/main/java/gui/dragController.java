@@ -12,7 +12,7 @@ import java.util.HashMap;
 
 import Domaine.Meublier;
 import Domaine.SalleDeBain;
-import Domaine.elementMobile;
+import Domaine.ElementMobile;
 
 import javax.swing.*;
 
@@ -113,7 +113,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
 
         layeredPane.remove(boutonActuel);
 
-        elementMobile meuble = new elementMobile(null, meubleActuel);
+        ElementMobile meuble = new ElementMobile(null, meubleActuel);
 
         int pixelToCoordX = boutonActuel.getX() / gridPanel.getCellsize();
         int pixelToCoordY = boutonActuel.getY() / gridPanel.getCellsize();
@@ -129,13 +129,13 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         gridPanel.repaint();
         //ChatGPT -- fin
 
-        boolean disponible = salle.placerMeuble(meuble, pixelToCoordX, pixelToCoordY);
+        //boolean disponible = salle.placerMeuble(meuble, pixelToCoordX, pixelToCoordY);
 
-
+/*
         if (!disponible) {
             boutonActuel.setLocation(initX, initY);
         }
-
+*/
         boutonActuel = null;
         meubleActuel = null;
     }
