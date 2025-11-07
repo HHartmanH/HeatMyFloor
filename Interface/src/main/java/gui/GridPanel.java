@@ -17,6 +17,14 @@ public class GridPanel extends JPanel implements MouseWheelListener {
     private Point dragDebut;
     private SalleDeBain salle;
 
+    private int toPixelYCell(int y){
+        return (salle.getLength()-y-1)*CELLSIZE;
+    }
+
+    private int toPixelYRect(int y, int h){
+        return(salle.getLength()-(y+h))*CELLSIZE;
+    }
+
     public GridPanel(SalleDeBain salle) {
         this.salle = salle;
         setBackground(Color.gray);
@@ -128,7 +136,7 @@ public class GridPanel extends JPanel implements MouseWheelListener {
                     else g2.setColor(Color.green);
 
                     int px = x * CELLSIZE;
-                    int py =  y * CELLSIZE;
+                    int py =  toPixelYCell(y);
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
                 }
             }
@@ -137,7 +145,7 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         //Afficher l'emplacement des meubles
         for (ElementMobile meuble : salle.getMeubles()) {
             int px = meuble.getPosition().getPositionX() * CELLSIZE;
-            int py = meuble.getPosition().getPositionY() * CELLSIZE;
+            int py = toPixelYRect(meuble.getPosition().getPositionY(), meuble.getLength());
             int widthMeuble = meuble.getWidth()* CELLSIZE;
             int heightMeuble = meuble.getLength() * CELLSIZE;
 
