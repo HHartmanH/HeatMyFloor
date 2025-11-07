@@ -4,20 +4,17 @@ package gui;
 import Domaine.SalleDeBain;
 import Domaine.Nodes;
 import Domaine.ElementMobile;
+import Inputs.Zoom;
+
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.JPanel;
 
-
-public class GridPanel extends JPanel implements MouseWheelListener {
-    private ElementMobile meubleSelectionne = null;
+public class GridPanel extends JPanel {
 
     private int CELLSIZE = 50;
-    private double zoom = 1.0;
-    private double translateX = 0;
-    private double translateY = 0;
-    private Point dragDebut;
     private SalleDeBain salle;
+    private Zoom zoom;
 
     private int toPixelYCell(int y){
         return (salle.getLength()-y-1)*CELLSIZE;
@@ -31,51 +28,7 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         this.salle = salle;
         setBackground(Color.gray);
 
-        addMouseWheelListener(this);
-
-        addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed (MouseEvent e){
-                dragDebut = e.getPoint();
-                // Conversion des coordonnées écran → coordonnées "grille"
-                double worldX = (e.getX() - translateX) / zoom;
-                double worldY = (e.getY() - translateY) / zoom;
-
-                int cellX = (int)(worldX / CELLSIZE);
-                int cellYFromTop = (int)(worldY / CELLSIZE);
-                int cellY = salle.getLength() - 1 - cellYFromTop; // inversion de Y
-
-                // Vérifie si on a cliqué sur un meuble
-                meubleSelectionne = null;
-                for (ElementMobile m : salle.getMeubles()) {
-                    int mx = m.getPosition().getPositionX();
-                    int my = m.getPosition().getPositionY();
-                    int w  = m.getWidth();
-                    int l  = m.getLength();
-
-                    if (cellX >= mx && cellX < mx + w && cellY >= my && cellY < my + l) {
-                        meubleSelectionne = m;
-                        break;
-                    }
-                }
-
-                repaint(); // redessine pour afficher la sélection
-            }
-        });
-
-        addMouseMotionListener(new MouseMotionAdapter() {
-            @Override
-            public void mouseDragged(MouseEvent e){
-                int x = e.getX() -dragDebut.x;
-                int y = e.getY() -dragDebut.y;
-
-                translateX += x;
-                translateY += y;
-
-                dragDebut = e.getPoint();
-                repaint();
-            }
-        });
+        zoom = new Zoom(this);
 
     }
 
@@ -85,35 +38,16 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
 
     @Override
-    public void mouseWheelMoved(MouseWheelEvent e) {
-
-        double oldZoom = zoom;
-        if  (e.getWheelRotation() < 0) {
-            zoom *= 1.1;
-        } else {
-            zoom /= 1.1;
-        }
-
-        zoom = Math.max(0.2, Math.min(zoom, 5.0));
-
-        double mouseX = e.getX();
-        double mouseY = e.getY();
-
-        translateX = mouseX - (mouseX - translateX) * (zoom / oldZoom);
-        translateY = mouseY - (mouseY - translateY) * (zoom / oldZoom);
-
-        repaint();
-
-    }
-
-    @Override
     protected void paintComponent(Graphics g) {
+        double zoomHandler = zoom.getZoom();
+        double zoomX = zoom.getTranslateX();
+        double zoomY = zoom.getTranslateY();
         super.paintComponent(g);
 
         Graphics2D g2 = (Graphics2D) g.create();
 
-        g2.translate(translateX, translateY);
-        g2.scale(zoom, zoom);
+        g2.translate(zoom.getTranslateX(), zoom.getTranslateY());
+        g2.scale(zoomHandler, zoomHandler);
 
         g2.setColor(Color.darkGray);
 
@@ -123,11 +57,11 @@ public class GridPanel extends JPanel implements MouseWheelListener {
          * Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
          * La logique des for loop a été prise de chat GPT
          */
-        int width = (int) (getWidth() / zoom);
-        int height = (int) (getHeight() / zoom);
+        int width = (int) (getWidth() / zoomHandler);
+        int height = (int) (getHeight() / zoomHandler);
 
-        int startX = (int) (-translateX / zoom);
-        int startY = (int) (-translateY / zoom);
+        int startX = (int) (-zoomX / zoomHandler);
+        int startY = (int) (-zoomY / zoomHandler);
 
         int endX = startX + width + CELLSIZE;
         int endY = startY + height + CELLSIZE;
@@ -176,18 +110,6 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
             g2.setColor(Color.BLUE);
             g2.fillRect(px, py, widthMeuble, heightMeuble);
-        }
-
-        if (meubleSelectionne != null) {
-            int px = meubleSelectionne.getPosition().getPositionX() * CELLSIZE;
-            int py = toPixelYRect(meubleSelectionne.getPosition().getPositionY(),
-                    meubleSelectionne.getLength());
-            int w = meubleSelectionne.getWidth() * CELLSIZE;
-            int h = meubleSelectionne.getLength() * CELLSIZE;
-
-            g2.setColor(Color.YELLOW);
-            g2.setStroke(new BasicStroke(3));
-            g2.drawRect(px, py, w, h);
         }
 
         g2.dispose();
