@@ -264,6 +264,12 @@
                     <constraints/>
                     <properties/>
                   </component>
+                  <component id="90db7" class="javax.swing.JButton" binding="apply">
+                    <constraints/>
+                    <properties>
+                      <text value="Appliqué"/>
+                    </properties>
+                  </component>
                 </children>
               </grid>
               <grid id="a7f9b" layout-manager="GridLayoutManager" row-count="3" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">

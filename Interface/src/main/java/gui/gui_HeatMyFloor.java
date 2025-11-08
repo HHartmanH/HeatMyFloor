@@ -57,8 +57,8 @@ public class gui_HeatMyFloor {
     private JButton sècheServietteButton;
     private JButton plintheButton;
     private JButton convecteurButton;
-    private JTextField textField3;
-    private JTextField textField1;
+    private JTextField textField3; //Longueur piece
+    private JTextField textField1; //largeur piece
     private JButton tracerLesMursButton;
     private JButton modifierLesMursButton;
     private JButton placerLeThermostatButton;
@@ -68,6 +68,7 @@ public class gui_HeatMyFloor {
     private JButton déplacerLeFilsButton;
     private JTextField textField5;
     private JButton comptoirButton;
+    private JButton apply;
     private  JMenuBar utilGeneralMenuBar;
     private  JMenu fileMenu;
     private  JMenuItem saveMenuItem;
@@ -77,5 +78,28 @@ public class gui_HeatMyFloor {
     private JMenuItem redoButton;
     private JMenu editMenu;
 
+    public void connecterSalle(Domaine.SalleDeBain salle, gui.GridPanel gridPanel) {
+        apply.addActionListener(e -> {
+            try {
+                int longueur = Integer.parseInt(textField3.getText().trim()); // Longueur
+                int largeur = Integer.parseInt(textField1.getText().trim());  // Largeur
+
+                boolean ok = salle.redimensionner(largeur, longueur);
+                if (!ok) {
+                    JOptionPane.showMessageDialog(null,
+                            "Redimension impossible : un meuble dépasserait la nouvelle zone.",
+                            "Erreur", JOptionPane.ERROR_MESSAGE);
+                } else {
+                    gridPanel.repaint();
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(null,
+                        "Veuillez entrer des nombres valides.",
+                        "Entrée invalide", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+    }
 }
+
+
 
