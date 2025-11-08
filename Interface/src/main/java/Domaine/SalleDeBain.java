@@ -50,57 +50,49 @@ public class SalleDeBain {
         return meubles;
     }
 
-    public boolean placerMeuble(ElementMobile meuble) {
+    private boolean zoneLibre(int x, int y, int w, int l) {
+        if (x < 0 || y < 0 || x + w > width || y + l > length) return false;
+        for (int dx = 0; dx < w; dx++) {
+            for (int dy = 0; dy < l; dy++) {
+                if (!nodeDisponible(x + dx, y + dy)) return false;
+            }
+        }
+        return true;
+    }
 
+    private void setOccupeZone(int x, int y, int w, int l, boolean occupe) {
+        for (int dx = 0; dx < w; dx++) {
+            for (int dy = 0; dy < l; dy++) {
+                grid[x + dx][y + dy].setOccupe(occupe);
+            }
+        }
+    }
+
+    public boolean placerMeuble(ElementMobile meuble) {
         //Récuération des différents paramètre du meuble
-        int width = meuble.getMeuble().getWidth();
-        int length = meuble.getMeuble().getLength();
+        int w = meuble.getWidth();
+        int l = meuble.getLength();
         int x = meuble.getPosition().getPositionX();
         int y = meuble.getPosition().getPositionY();
 
-
-        //Boucle afin de déterminer si l'espace est libre
-        for (int dx = 0; dx < width; dx++ ) {
-            for (int dy = 0; dy < length; dy++ ) {
-                if (!nodeDisponible(x + dx,y + dy)) {
-                    return false;
-                }
-            }
+        if (!zoneLibre(x, y, w, l)) {
+            return false;
         }
-
-        //Boucle pour modifier l'état occuper pour la zone du meuble
-        for (int dx = 0; dx < width; dx++ ) {
-            for (int dy = 0; dy < length; dy++ ) {
-                    grid[x + dx][y + dy].setOccupe(true);
-            }
-        }
-
-        //Ajouter le meuble dans la liste des meubles présent dans la carte
+        setOccupeZone(x, y, w, l, true);
         meubles.add(meuble);
         return true;
     }
 
 
     public boolean enleverMeuble(ElementMobile meuble) {
-        //Si aucun meuble dans la liste de meubles, retourne false
         if(!meubles.contains(meuble)) return false;
 
-        int startX = meuble.getPosition().getPositionX();
-        int startY = meuble.getPosition().getPositionY();
-        int width = meuble.getMeuble().getWidth();
-        int length = meuble.getMeuble().getLength();
+        int x = meuble.getPosition().getPositionX();
+        int y = meuble.getPosition().getPositionY();
+        int w = meuble.getWidth();
+        int l = meuble.getLength();
 
-        // Boucle sur (x, y) de la position du meuble.
-        // Si la node n'est pas disponible au position (dx,dy), modifier l'état occupé à cette position
-        for (int dx = 0; dx < width; dx++ ) {
-            for (int dy = 0; dy < length; dy++ ) {
-                if (!nodeDisponible(dx, dy)) {
-                    grid[startX + dx][startY + dy].setOccupe(false);
-
-                }
-            }
-        }
-
+        setOccupeZone(x, y, w, l, false);
         meubles.remove(meuble);
         return true;
     }
@@ -139,21 +131,50 @@ public class SalleDeBain {
         }
 
         if (cibleMeuble != null) {
+        // libère l’ancienne zone
+            int oldW = cibleMeuble.getWidth();
+            int oldL = cibleMeuble.getLength();
+            int oldX = cibleMeuble.getPosition().getPositionX();
+            int oldY = cibleMeuble.getPosition().getPositionY();
+            setOccupeZone(oldX, oldY, oldW, oldL, false);
 
-            //Retirer le meuble de la liste
+            // tente nouvelle position
+            int w = cibleMeuble.getWidth();
+            int l = cibleMeuble.getLength();
+
+            if (!zoneLibre(x, y, w, l)) {
+                // rétablit ancienne occupation si impossible
+                setOccupeZone(oldX, oldY, oldW, oldL, true);
+                return false;
+            }
+
             meubles.remove(cibleMeuble);
-
-            //Changement de la position
             cibleMeuble.setPosition(x, y);
-
-            //Replacer le meuble et déterminer si bien fait
-            statutAction = placerMeuble(cibleMeuble);
-
+            setOccupeZone(x, y, w, l, true);
+            meubles.add(cibleMeuble);
             statutAction = true;
         }
 
-        //Retourner le statut de l'action
         return statutAction;
     }
+    public boolean modifierTailleMeuble(ElementMobile m, int newW, int newL) {
+        if (!meubles.contains(m)) return false;
 
+        int x = m.getPosition().getPositionX();
+        int y = m.getPosition().getPositionY();
+
+        int oldW = m.getWidth();
+        int oldL = m.getLength();
+
+        setOccupeZone(x, y, oldW, oldL, false);
+
+        if (!zoneLibre(x, y, newW, newL)) {
+            setOccupeZone(x, y, oldW, oldL, true);
+            return false;
+        }
+
+        m.setCustomSize(newW, newL);
+        setOccupeZone(x, y, newW, newL, true);
+        return true;
+    }
 }

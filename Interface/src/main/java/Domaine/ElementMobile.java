@@ -4,7 +4,8 @@ public class ElementMobile {
 
     private Point position;
     private Meublier meuble;
-
+    private Integer customWidth = null;
+    private Integer customLength = null;
     /**
      * @brief Constructeur de la classe elementMobile
      * @param position un objet de la classe point qui représente la position
@@ -36,7 +37,7 @@ public class ElementMobile {
      * @return La largeur(width) du meuble
      */
     public int getWidth() {
-        return meuble.getWidth();
+        return (customWidth != null) ? customWidth : meuble.getWidth();
     }
 
     /**
@@ -44,7 +45,17 @@ public class ElementMobile {
      * @return La longeur(length) du meuble
      */
     public int getLength() {
-        return meuble.getLength();
+        return (customLength != null) ? customLength : meuble.getLength();
+    }
+
+    public void setCustomSize(int w, int l) {
+        this.customWidth = w;
+        this.customLength = l;
+    }
+
+    public void clearCustomSize() {
+        this.customWidth = null;
+        this.customLength = null;
     }
 
     /**

@@ -6,9 +6,9 @@ import Domaine.Nodes;
 import Domaine.ElementMobile;
 import Inputs.Zoom;
 
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import javax.swing.JPanel;
 
 public class GridPanel extends JPanel {
 
@@ -17,6 +17,9 @@ public class GridPanel extends JPanel {
     private Zoom zoom;
 
     private ElementMobile meubleSelectionne = null;
+
+    private JPopupMenu menu;
+
 
     private int toPixelYCell(int y){
         return (salle.getLength()-y-1)*CELLSIZE;
@@ -31,40 +34,85 @@ public class GridPanel extends JPanel {
         setBackground(Color.gray);
 
         zoom = new Zoom(this);
+
+        menu = new JPopupMenu();
+
+        JMenuItem miSupprimer = new JMenuItem("Supprimer");
+        miSupprimer.addActionListener(e -> {
+            if (meubleSelectionne != null) {
+                salle.enleverMeuble(meubleSelectionne);
+                meubleSelectionne = null;
+                repaint();
+            }
+        });
+
+        JMenuItem miResize = new JMenuItem("Redimensionner…");
+        miResize.addActionListener(e -> {
+            if (meubleSelectionne != null) {
+                String wStr = JOptionPane.showInputDialog(this, "Nouvelle largeur (cases) :", meubleSelectionne.getWidth());
+                if (wStr == null) return;
+                String lStr = JOptionPane.showInputDialog(this, "Nouvelle longueur (cases) :", meubleSelectionne.getLength());
+                if (lStr == null) return;
+                try {
+                    int nw = Math.max(1, Integer.parseInt(wStr.trim()));
+                    int nl = Math.max(1, Integer.parseInt(lStr.trim()));
+                    boolean ok = salle.modifierTailleMeuble(meubleSelectionne, nw, nl);
+                    if (!ok) {
+                        JOptionPane.showMessageDialog(this, "Espace insuffisant pour cette taille.", "Impossible", JOptionPane.WARNING_MESSAGE);
+                    } else {
+                        repaint();
+                    }
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(this, "Valeurs invalides.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+        menu.add(miSupprimer);
+        menu.add(miResize);
+
         addMouseListener(new MouseAdapter() {
             @Override
-            public void mousePressed(MouseEvent e) {
+            public void mousePressed(MouseEvent e) { handleClick(e); }
+            @Override
+            public void mouseReleased(MouseEvent e) { handleClick(e); }
 
-                // Écran -> monde (corrigé par zoom & translation)
+            private void handleClick(MouseEvent e) {
+                if (e.isPopupTrigger()) {
+                    updateSelectionFromMouse(e, false);
+                    if (meubleSelectionne != null) {
+                        menu.show(e.getComponent(), e.getX(), e.getY());
+                    }
+                    return;
+                }
+                if (e.getButton() == MouseEvent.BUTTON1) {
+                    updateSelectionFromMouse(e, true);
+                }
+            }
+
+            private void updateSelectionFromMouse(MouseEvent e, boolean toggle) {
                 double worldX = (e.getX() - zoom.getTranslateX()) / zoom.getZoom();
                 double worldY = (e.getY() - zoom.getTranslateY()) / zoom.getZoom();
-
                 int cellX = (int)(worldX / CELLSIZE);
                 int cellYFromTop = (int)(worldY / CELLSIZE);
-                int cellY = salle.getLength() - 1 - cellYFromTop; // inversion Y
+                int cellY = salle.getLength() - 1 - cellYFromTop;
 
-                ElementMobile nouveauSelection = null;
-
-                // Test hit sur chaque meuble
+                ElementMobile nouveau = null;
                 for (ElementMobile m : salle.getMeubles()) {
                     int mx = m.getPosition().getPositionX();
                     int my = m.getPosition().getPositionY();
                     int w  = m.getWidth();
                     int l  = m.getLength();
-
                     if (cellX >= mx && cellX < mx + w && cellY >= my && cellY < my + l) {
-                        nouveauSelection = m;
+                        nouveau = m;
                         break;
                     }
                 }
-
-                // Toggle sélection
-                if (nouveauSelection == meubleSelectionne) {
-                    meubleSelectionne = null;      // re-clic sur le même -> désélection
+                if (toggle) {
+                    meubleSelectionne = (nouveau == meubleSelectionne) ? null : nouveau;
                 } else {
-                    meubleSelectionne = nouveauSelection; // sinon on sélectionne (ou null si vide)
+                    meubleSelectionne = nouveau;
                 }
-
                 repaint();
             }
         });
