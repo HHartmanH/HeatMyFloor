@@ -16,6 +16,8 @@ public class GridPanel extends JPanel {
     private SalleDeBain salle;
     private Zoom zoom;
 
+    private ElementMobile meubleSelectionne = null;
+
     private int toPixelYCell(int y){
         return (salle.getLength()-y-1)*CELLSIZE;
     }
@@ -29,7 +31,43 @@ public class GridPanel extends JPanel {
         setBackground(Color.gray);
 
         zoom = new Zoom(this);
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
 
+                // Écran -> monde (corrigé par zoom & translation)
+                double worldX = (e.getX() - zoom.getTranslateX()) / zoom.getZoom();
+                double worldY = (e.getY() - zoom.getTranslateY()) / zoom.getZoom();
+
+                int cellX = (int)(worldX / CELLSIZE);
+                int cellYFromTop = (int)(worldY / CELLSIZE);
+                int cellY = salle.getLength() - 1 - cellYFromTop; // inversion Y
+
+                ElementMobile nouveauSelection = null;
+
+                // Test hit sur chaque meuble
+                for (ElementMobile m : salle.getMeubles()) {
+                    int mx = m.getPosition().getPositionX();
+                    int my = m.getPosition().getPositionY();
+                    int w  = m.getWidth();
+                    int l  = m.getLength();
+
+                    if (cellX >= mx && cellX < mx + w && cellY >= my && cellY < my + l) {
+                        nouveauSelection = m;
+                        break;
+                    }
+                }
+
+                // Toggle sélection
+                if (nouveauSelection == meubleSelectionne) {
+                    meubleSelectionne = null;      // re-clic sur le même -> désélection
+                } else {
+                    meubleSelectionne = nouveauSelection; // sinon on sélectionne (ou null si vide)
+                }
+
+                repaint();
+            }
+        });
     }
 
     public int getCellsize(){
@@ -110,6 +148,18 @@ public class GridPanel extends JPanel {
 
             g2.setColor(Color.BLUE);
             g2.fillRect(px, py, widthMeuble, heightMeuble);
+        }
+
+        if (meubleSelectionne != null) {
+            int px = meubleSelectionne.getPosition().getPositionX() * CELLSIZE;
+            int py = toPixelYRect(meubleSelectionne.getPosition().getPositionY(),
+                    meubleSelectionne.getLength());
+            int w = meubleSelectionne.getWidth() * CELLSIZE;
+            int h = meubleSelectionne.getLength() * CELLSIZE;
+
+            g2.setColor(Color.YELLOW);
+            g2.setStroke(new BasicStroke(3));
+            g2.drawRect(px, py, w, h);
         }
 
         g2.dispose();
