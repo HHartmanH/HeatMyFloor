@@ -42,6 +42,8 @@ public class Main {
             //Test création de la salle de bain + ajouter meuble avec le controleur
             Controleur controleur = new Controleur();
             SalleDeBain salle = controleur.createSalleDeBain(50,50);
+            GridPanel gridPanel = new GridPanel(salle);
+            mainWindow.connecterSalle(salle, gridPanel);
             //controleur.ajouterMeuble(0, 0, Meublier.DOUCHE);
             controleur.ajouterMeuble(47, 47, Meublier.BAIN);
             //controleur.ajouterMeuble(0, 47, Meublier.VANITE);
@@ -63,8 +65,6 @@ public class Main {
                 meuble.showInfoMeuble();
             };
             */
-            GridPanel gridPanel = new GridPanel(salle);
-
             gridPanel.setPreferredSize(new Dimension(850, 0));
             frame.add(gridPanel, BorderLayout.EAST);
 

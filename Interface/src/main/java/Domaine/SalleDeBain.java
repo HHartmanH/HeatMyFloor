@@ -15,8 +15,11 @@ public class SalleDeBain {
         this.length = length;
         this.grid = new Nodes[width][length];
         this.meubles = new ArrayList<>();
+        initGrid();
+    }
 
-        for (int x = 0; x < width; x++){
+    private void initGrid() {
+        for (int x = 0; x < width; x++) {
             for (int y = 0; y < length; y++) {
                 grid[x][y] = new Nodes(x, y, true);
             }
@@ -105,59 +108,30 @@ public class SalleDeBain {
      * @return un boolean indiquant si l'aciton a été efectuée avec succès ou non
      */
     public boolean modifierPositionMeuble(ElementMobile meuble, int x, int y) {
-
-        //Récupération des paramètres du meuble
-        Point initPosition = meuble.getPosition();
-        Meublier nomMeuble = meuble.getMeuble();
-
-        //Initialisation du statut de l'action à False
-        boolean statutAction = false;
-
-        //Initialisation de l'objet ElementMobile cible
-        ElementMobile cibleMeuble = null;
-
-        //Récupération du meuble dans la liste
+        ElementMobile cible = null;
         for (ElementMobile m : meubles) {
-
-            //Si le meuble correspond, on stop la loop
-            if (m.getPosition().getPositionX() == initPosition.getPositionX() &&
-                    m.getPosition().getPositionY() == initPosition.getPositionY() &&
-                    m.getMeuble() == nomMeuble) {
-
-                cibleMeuble = m;
-                break;
-            }
-
+            if (m == meuble) { cible = m; break; }
         }
+        if (cible == null) return false;
 
-        if (cibleMeuble != null) {
-        // libère l’ancienne zone
-            int oldW = cibleMeuble.getWidth();
-            int oldL = cibleMeuble.getLength();
-            int oldX = cibleMeuble.getPosition().getPositionX();
-            int oldY = cibleMeuble.getPosition().getPositionY();
-            setOccupeZone(oldX, oldY, oldW, oldL, false);
+        int oldX = cible.getPosition().getPositionX();
+        int oldY = cible.getPosition().getPositionY();
+        int w = cible.getWidth();
+        int l = cible.getLength();
 
-            // tente nouvelle position
-            int w = cibleMeuble.getWidth();
-            int l = cibleMeuble.getLength();
-
-            if (!zoneLibre(x, y, w, l)) {
-                // rétablit ancienne occupation si impossible
-                setOccupeZone(oldX, oldY, oldW, oldL, true);
-                return false;
-            }
-
-            meubles.remove(cibleMeuble);
-            cibleMeuble.setPosition(x, y);
-            setOccupeZone(x, y, w, l, true);
-            meubles.add(cibleMeuble);
-            statutAction = true;
+        setOccupeZone(oldX, oldY, w, l, false);
+        if (!zoneLibre(x, y, w, l)) {
+            setOccupeZone(oldX, oldY, w, l, true);
+            return false;
         }
+        cible.setPosition(x, y);
+        setOccupeZone(x, y, w, l, true);
+        return true;
 
-        return statutAction;
     }
+
     public boolean modifierTailleMeuble(ElementMobile m, int newW, int newL) {
+
         if (!meubles.contains(m)) return false;
 
         int x = m.getPosition().getPositionX();
@@ -177,4 +151,30 @@ public class SalleDeBain {
         setOccupeZone(x, y, newW, newL, true);
         return true;
     }
+
+    public synchronized boolean redimensionner(int newWidth, int newLength) {
+        if (newWidth < 1 || newLength < 1) return false;
+        for (ElementMobile m : meubles) {
+            int x = m.getPosition().getPositionX();
+            int y = m.getPosition().getPositionY();
+            int w = m.getWidth();
+            int l = m.getLength();
+            if (x + w > newWidth || y + l > newLength) {
+                return false; // un meuble dépasserait -> on refuse
+            }
+        }
+        this.width  = newWidth;
+        this.length = newLength;
+        this.grid   = new Nodes[newWidth][newLength];
+        initGrid();
+        for (ElementMobile m : meubles) {
+            int x = m.getPosition().getPositionX();
+            int y = m.getPosition().getPositionY();
+            int w = m.getWidth();
+            int l = m.getLength();
+            setOccupeZone(x, y, w, l, true);
+        }
+        return true;
+    }
+
 }

@@ -17,9 +17,8 @@ public class GridPanel extends JPanel {
     private Zoom zoom;
 
     private ElementMobile meubleSelectionne = null;
-
     private JPopupMenu menu;
-
+    private JPopupMenu menuPiece;
 
     private int toPixelYCell(int y){
         return (salle.getLength()-y-1)*CELLSIZE;
@@ -71,6 +70,30 @@ public class GridPanel extends JPanel {
         menu.add(miSupprimer);
         menu.add(miResize);
 
+        menuPiece = new JPopupMenu();
+        JMenuItem miResizeRoom = new JMenuItem("Redimensionner la pièce…");
+        miResizeRoom.addActionListener(e -> {
+            String wStr = JOptionPane.showInputDialog(this, "Nouvelle largeur (cases) :", salle.getWidth());
+            if (wStr == null) return;
+            String lStr = JOptionPane.showInputDialog(this, "Nouvelle longueur (cases) :", salle.getLength());
+            if (lStr == null) return;
+            try {
+                int nw = Math.max(1, Integer.parseInt(wStr.trim()));
+                int nl = Math.max(1, Integer.parseInt(lStr.trim()));
+                boolean ok = salle.redimensionner(nw, nl);
+                if (!ok) {
+                    JOptionPane.showMessageDialog(this,
+                            "Redimension impossible (au moins un meuble dépasserait).",
+                            "Refusé", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    repaint();
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Valeurs invalides.", "Erreur", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        menuPiece.add(miResizeRoom);
+
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) { handleClick(e); }
@@ -82,6 +105,8 @@ public class GridPanel extends JPanel {
                     updateSelectionFromMouse(e, false);
                     if (meubleSelectionne != null) {
                         menu.show(e.getComponent(), e.getX(), e.getY());
+                    }else {
+                        menuPiece.show(e.getComponent(), e.getX(), e.getY());
                     }
                     return;
                 }
