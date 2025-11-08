@@ -1,19 +1,26 @@
 /**
  * @file Meublier.java
- * @brief Ce fichier comporte les différentes caractéristique des meubles pouvant être
- * placés dans le quadriller. Elle contient toutes les fonctions pertinentes aux meubles
- *
- * @author Loïck Marcil
- * @date 2025-10-28
- * @version 1.0
+ * @brief Énumération représentant les différents types de meubles disponibles
+ *        dans la salle de bain, avec leurs caractéristiques physiques et techniques.
+ * Cette énumération centralise les propriétés des meubles pouvant être placés
+ * dans le quadrillage : dimensions (largeur/longueur), caractère chauffant ou non,
+ * et présence éventuelle d’un drain.
+ * Chaque type de meuble possède des attributs fixes définis lors de son initialisation
+ * et accessibles via des accesseurs publics.
  */
 package Domaine;
 
 /**
  * @enum Meublier
- * @brief Représente les meubles et leur caractéristique sous forme d'énumération
+ * @brief Représente les meubles disponibles et leurs caractéristiques.
  *
+ * Chaque valeur de l’énumération correspond à un type de meuble concret,
+ * défini par ses dimensions (en cases du quadrillage) et ses propriétés :
+ * - **chauffant** : indique si le meuble génère ou émet de la chaleur
+ * - **drain** : indique si le meuble est relié à un système d’évacuation d’eau
  *
+ * Cette énumération est utilisée dans la classe @ref ElementMobile pour instancier
+ * des objets meubles placés dans la salle de bain.
  */
 public enum Meublier {
 
@@ -28,17 +35,22 @@ public enum Meublier {
     CONVECTEUR(3,3,  true, false),
     CALORIFERE(3,3, true, false);
 
+    /** @brief Largeur du meuble (en cases). */
     private final int width;
+    /** @brief Longueur du meuble (en cases). */
     private final int length;
+    /** @brief Indique si le meuble est chauffant. */
     private final boolean chauffant;
+    /** @brief Indique si le meuble possède un drain. */
     private final boolean drain;
 
     /**
-     * @brief Construire un meublier
-     * @param width La largeur du meuble
-     * @param length La longueur du meuble
-     * @param chauffant Un boolean représentant si un meuble est chauffant
-     * @param drain Un boolean représentant si un meuble a un drain
+     * @brief Constructeur interne de l’énumération Meublier.
+     * Initialise un type de meuble avec ses caractéristiques fixes.
+     * @param width      Largeur du meuble (en nombre de cases).
+     * @param length     Longueur du meuble (en nombre de cases).
+     * @param chauffant  true si le meuble est chauffant, false sinon.
+     * @param drain      true si le meuble est relié à un drain, false sinon.
      */
     Meublier(int width, int length, boolean chauffant, boolean drain) {
         this.width = width;
@@ -48,32 +60,32 @@ public enum Meublier {
     }
 
     /**
-     * @brief Permet d'acccéder à la width du meuble
-     * @return La largeur(width) du meuble
+     * @brief Retourne la largeur du meuble.
+     * @return Largeur du meuble en nombre de cases.
      */
     public int getWidth() {
         return width;
     }
 
     /**
-     * @brief Permet d'acccéder à la length du meuble
-     * @return La longueur(length) du meuble
+     * @brief Retourne la longueur du meuble.
+     * @return Longueur du meuble en nombre de cases.
      */
     public int getLength() {
         return length;
     }
 
     /**
-     * @brief Permet de connaitre l'état chauffant du meuble
-     * @return Un booléen qui représente si le meuble est chauffant ou non
+     * @brief Indique si le meuble est un élément chauffant.
+     * @return true si le meuble est chauffant, false sinon.
      */
     public boolean getChauffant() {
         return chauffant;
     }
 
     /**
-     * @brief Permet de connaitre si le drain à un drain
-     * @return Un booléen qui représente si le meuble est avec drain ou non
+     * @brief Indique si le meuble possède un drain.
+     * @return true si le meuble possède un drain, false sinon.
      */
     public boolean getDrain() {
         return drain;

@@ -1,5 +1,21 @@
+/**
+ * @file GridPanel.java
+ * @brief Panneau Swing responsable de l’affichage de la grille de la pièce, des nœuds
+ *        (libres/occupés) et des meubles, avec gestion du zoom/pan et des menus contextuels.
+ * Fonctionnalités principales :
+ * - Rendu de la grille selon la taille de la pièce (width × length).
+ * - Coloration des nœuds : vert = disponible, rouge = occupé.
+ * - Affichage des meubles (rectangles bleus) et surbrillance jaune du meuble sélectionné.
+ * - Sélection/désélection d’un meuble au clic gauche (toggle).
+ * - Menu contextuel (clic droit) :
+ *      * sur un meuble : supprimer, redimensionner le meuble.
+ *      * sur la pièce (zone vide) : redimensionner la pièce.
+ * - Gestion du zoom et du déplacement (pan) via {@link Inputs.Zoom}.
+ * Convention d’axes :
+ * - L’origine logique (0,0) de la pièce est en bas à gauche.
+ * - Le rendu convertit en coordonnées écran (origine en haut à gauche) en inversant l’axe Y.
+ */
 package gui;
-
 
 import Domaine.SalleDeBain;
 import Domaine.Nodes;
@@ -12,22 +28,45 @@ import java.awt.event.*;
 
 public class GridPanel extends JPanel {
 
+    /** @brief Taille d’une cellule en pixels. */
     private int CELLSIZE = 50;
+    /** @brief Modèle de la pièce (grille + meubles). */
     private SalleDeBain salle;
+    /** @brief Gestionnaire de zoom et translation appliqués au rendu. */
     private Zoom zoom;
 
+    /** @brief Meuble actuellement sélectionné (null si aucun). */
     private ElementMobile meubleSelectionne = null;
+    /** @brief Menu contextuel affiché lorsqu’un meuble est sous le curseur. */
     private JPopupMenu menu;
+    /** @brief Menu contextuel affiché lorsqu’aucun meuble n’est sous le curseur (menu “pièce”). */
     private JPopupMenu menuPiece;
 
+    /**
+     * @brief Convertit un indice de cellule Y (origine en bas dans la logique) en Y pixel
+     *        (origine en haut pour l’affichage) pour le coin supérieur de la cellule.
+     * @param y Indice Y de la cellule (0 en bas).
+     * @return Position Y en pixels.
+     */
     private int toPixelYCell(int y){
         return (salle.getLength()-y-1)*CELLSIZE;
     }
 
+    /**
+     * @brief Convertit une position (y) et une hauteur (h) (en cellules) d’un meuble
+     *        en position Y pixel du coin supérieur gauche du rectangle rendu.
+     * @param y Position Y logique du meuble (0 en bas).
+     * @param h Hauteur logique du meuble (en cellules).
+     * @return Position Y en pixels.
+     */
     private int toPixelYRect(int y, int h){
         return(salle.getLength()-(y+h))*CELLSIZE;
     }
 
+    /**
+     * @brief Constructeur : initialise l’affichage, le gestionnaire de zoom et les menus contextuels.
+     * @param salle Référence vers le modèle de pièce à rendre.
+     */
     public GridPanel(SalleDeBain salle) {
         this.salle = salle;
         setBackground(Color.gray);
@@ -70,6 +109,7 @@ public class GridPanel extends JPanel {
         menu.add(miSupprimer);
         menu.add(miResize);
 
+        /** --- Menu contextuel "pièce" ---*/
         menuPiece = new JPopupMenu();
         JMenuItem miResizeRoom = new JMenuItem("Redimensionner la pièce…");
         miResizeRoom.addActionListener(e -> {
@@ -94,12 +134,17 @@ public class GridPanel extends JPanel {
         });
         menuPiece.add(miResizeRoom);
 
+        /** Gestion de la sélection et des menus contextuels */
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) { handleClick(e); }
             @Override
             public void mouseReleased(MouseEvent e) { handleClick(e); }
 
+            /**
+             * @brief Gère le clic : clic droit = menu, clic gauche = (dé)sélection toggle.
+             * @param e Événement souris.
+             */
             private void handleClick(MouseEvent e) {
                 if (e.isPopupTrigger()) {
                     updateSelectionFromMouse(e, false);
@@ -115,6 +160,11 @@ public class GridPanel extends JPanel {
                 }
             }
 
+            /**
+             * @brief Convertit la position souris → cellule et met à jour la sélection.
+             * @param e Événement souris.
+             * @param toggle Si vrai, re-clic sur le même meuble le désélectionne.
+             */
             private void updateSelectionFromMouse(MouseEvent e, boolean toggle) {
                 double worldX = (e.getX() - zoom.getTranslateX()) / zoom.getZoom();
                 double worldY = (e.getY() - zoom.getTranslateY()) / zoom.getZoom();
@@ -143,11 +193,19 @@ public class GridPanel extends JPanel {
         });
     }
 
+    /**
+     * @brief Accès à la taille d’une cellule (en pixels).
+     * @return Taille de cellule en pixels.
+     */
     public int getCellsize(){
         return CELLSIZE;
     }
 
-
+    /**
+     * @brief Rendu du panneau : applique pan/zoom, dessine la grille, les nœuds, les meubles
+     *        et la bordure de sélection si présente.
+     * @param g Contexte graphique fourni par Swing.
+     */
     @Override
     protected void paintComponent(Graphics g) {
         double zoomHandler = zoom.getZoom();
@@ -157,6 +215,7 @@ public class GridPanel extends JPanel {
 
         Graphics2D g2 = (Graphics2D) g.create();
 
+        /** Pan & zoom */
         g2.translate(zoom.getTranslateX(), zoom.getTranslateY());
         g2.scale(zoomHandler, zoomHandler);
 
@@ -187,6 +246,7 @@ public class GridPanel extends JPanel {
         int drawEndX   = Math.min(endX + CELLSIZE, gridMaxX);
         int drawEndY   = Math.min(endY + CELLSIZE, gridMaxY);
 
+        /** grille */
         for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
             g2.drawLine(x, 0, x, gridMaxY);
         }
@@ -195,7 +255,7 @@ public class GridPanel extends JPanel {
         }
         //fin chat GPT
 
-        //Remplir les nodes de vert ou rouge selon leur occupation
+        /** noeuds (vert/rouge) */
         int marge = CELLSIZE / 15;
 
         for (int x = 0; x < salle.getWidth(); x++){
@@ -212,7 +272,7 @@ public class GridPanel extends JPanel {
             }
         }
 
-        //Afficher l'emplacement des meubles
+        /** meubles (rectangle bleus) */
         for (ElementMobile meuble : salle.getMeubles()) {
             int px = meuble.getPosition().getPositionX() * CELLSIZE;
             int py = toPixelYRect(meuble.getPosition().getPositionY(), meuble.getLength());
@@ -223,6 +283,7 @@ public class GridPanel extends JPanel {
             g2.fillRect(px, py, widthMeuble, heightMeuble);
         }
 
+        /** contour sélection (jaune) */
         if (meubleSelectionne != null) {
             int px = meubleSelectionne.getPosition().getPositionX() * CELLSIZE;
             int py = toPixelYRect(meubleSelectionne.getPosition().getPositionY(),

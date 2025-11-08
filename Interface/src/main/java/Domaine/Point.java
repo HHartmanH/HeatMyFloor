@@ -1,14 +1,34 @@
+/**
+ * @file Point.java
+ * @brief Classe représentant un point dans le plan de la salle de bain.
+ * Cette classe encapsule une paire de coordonnées (x, y) correspondant à la position
+ * d’un objet (meuble, node, etc.) dans la grille de la salle de bain.
+ * Elle est utilisée dans plusieurs classes du domaine, notamment @ref ElementMobile
+ * et @ref SalleDeBain.
+ */
 package Domaine;
 
+/**
+ * @class Point
+ * @brief Représente une position bidimensionnelle dans le quadrillage.
+ * Un objet `Point` définit une position fixe à l’aide de deux entiers :
+ * - `positionX` : coordonnée sur l’axe des abscisses (horizontal),
+ * - `positionY` : coordonnée sur l’axe des ordonnées (vertical).
+ * Les points sont utilisés pour situer les meubles, les nodes et d’autres
+ * éléments spatiaux de la salle de bain.
+ */
 public class Point {
 
+    /** @brief Coordonnée X du point (axe des abscisses). */
     private int positionX;
+    /** @brief Coordonnée Y du point (axe des ordonnées). */
     private int positionY;
 
     /**
-     * @brief Constructeur de la classe Point
-     * @param positionX un entier qui représente la position sur l'axe des abscisses
-     * @param positionY un entier qui représente la position sur l'axe des ordonnées
+     * @brief Constructeur de la classe Point.
+     * Initialise un point à une position donnée dans le plan de la salle.
+     * @param positionX Coordonnée sur l’axe des abscisses (horizontal).
+     * @param positionY Coordonnée sur l’axe des ordonnées (vertical).
      */
     public Point(int positionX, int positionY) {
         this.positionX = positionX;
@@ -16,16 +36,16 @@ public class Point {
     }
 
     /**
-     * @brief Permet d'acccéder à la position de l'élément mobile selon l'axe des abscisses
-     * @return la position de l'élément mobile selon l'axe des abscisses
+     * @brief Retourne la coordonnée X du point.
+     * @return La position sur l’axe des abscisses.
      */
     public int getPositionX() {
         return positionX;
     }
 
     /**
-     * @brief Permet d'accéder à la position de l'élément mobile serlon l'axe des ordonées
-     * @return La position de l'élément mobile selon l'axe des abscisses
+     * @brief Retourne la coordonnée Y du point.
+     * @return La position sur l’axe des ordonnées.
      */
     public int getPositionY() {
         return positionY;
