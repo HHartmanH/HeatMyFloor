@@ -64,6 +64,13 @@ public class Main {
             gridPanel.setPreferredSize(new Dimension(850, 0));
             frame.add(gridPanel, BorderLayout.EAST);
 
+            //drag & drop
+            JLayeredPane layeredPane = frame.getLayeredPane();
+            gui.dragController controller = new gui.dragController(mainWindow,salle,gridPanel,layeredPane);
+
+            mainWindow.getToiletteButton().addMouseListener(controller);
+            mainWindow.getToiletteButton().addMouseMotionListener(controller);
+
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);

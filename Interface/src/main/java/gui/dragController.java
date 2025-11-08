@@ -24,8 +24,8 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
     private HashMap<JButton, Meublier> boutonEnum;
     private final JLayeredPane layeredPane;
 
-    JButton boutonActuel = null;
-    Meublier meubleActuel = null;
+    private JButton boutonActuel = null;
+    private Meublier meubleActuel = null;
 
 
 
@@ -64,13 +64,18 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         for (JButton clicButton : boutonEnum.keySet()) {
             //On prend le la source du components où la souris à cliqué
             if (clicButton == e.getSource()) {
-                Point p = SwingUtilities.convertPoint(clicButton.getParent(), clicButton.getLocation(), layeredPane);
-                boutonActuel = clicButton;
                 meubleActuel = boutonEnum.get(clicButton);
-                clicButton.setLocation(p);
-                layeredPane.add(clicButton, JLayeredPane.DRAG_LAYER);
+
+                boutonActuel = new JButton(clicButton.getText());
+                boutonActuel.setSize(clicButton.getSize());
+
+                Point p = SwingUtilities.convertPoint(clicButton.getParent(), clicButton.getLocation(), layeredPane);
+                boutonActuel.setLocation(p.x - clicButton.getWidth()/2,p.y - clicButton.getHeight()/2);
+                offset = new Point(clicButton.getWidth()/2,clicButton.getHeight()/2);
+
+                layeredPane.add(boutonActuel, JLayeredPane.DRAG_LAYER);
                 layeredPane.repaint();
-                break;
+                return;
             }
 
         }
@@ -95,7 +100,11 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
      */
     @Override
     public void mouseDragged(MouseEvent e) {
-        Point p = SwingUtilities.convertPoint(boutonActuel, e.getPoint(), layeredPane);
+        if(boutonActuel ==null) return;
+
+        Component source = (Component) e.getSource();
+        Point p = SwingUtilities.convertPoint(source, e.getPoint(), layeredPane);
+
         boutonActuel.setLocation(p.x - offset.x, p.y - offset.y);
         layeredPane.repaint();
     }
@@ -113,29 +122,24 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
 
         layeredPane.remove(boutonActuel);
 
-        ElementMobile meuble = new ElementMobile(null, meubleActuel);
+        Point dropPoint = SwingUtilities.convertPoint(layeredPane, boutonActuel.getLocation(),gridPanel);
 
-        int pixelToCoordX = boutonActuel.getX() / gridPanel.getCellsize();
-        int pixelToCoordY = boutonActuel.getY() / gridPanel.getCellsize();
+        int pixelToCoordX = (int) ((dropPoint.x - gridPanel.getTranslateX()) / (gridPanel.getCellsize()* gridPanel.getZoom()));
 
-        //ChatGPT -- début
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = pixelToCoordX;
-        gbc.gridy = pixelToCoordY;
+        int pixelToCoordY = (int) ((dropPoint.y - gridPanel.getTranslateY()) / (gridPanel.getCellsize()* gridPanel.getZoom()));
 
-        gridPanel.add(boutonActuel, gbc);
+        Domaine.Point position = new Domaine.Point(pixelToCoordX, pixelToCoordY);
+        ElementMobile meuble = new ElementMobile(position, meubleActuel);
 
-        gridPanel.revalidate();
-        gridPanel.repaint();
-        //ChatGPT -- fin
+        boolean disponible = salle.placerMeuble(meuble);
 
-        //boolean disponible = salle.placerMeuble(meuble, pixelToCoordX, pixelToCoordY);
-
-/*
         if (!disponible) {
             boutonActuel.setLocation(initX, initY);
         }
-*/
+
+        gridPanel.revalidate();
+        gridPanel.repaint();
+
         boutonActuel = null;
         meubleActuel = null;
     }

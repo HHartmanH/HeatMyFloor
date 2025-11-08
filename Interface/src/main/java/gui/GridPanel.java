@@ -147,4 +147,8 @@ public class GridPanel extends JPanel implements MouseWheelListener {
 
         g2.dispose();
     }
+
+    public double getZoom(){return zoom;}
+    public double getTranslateX() {return translateX;}
+    public double getTranslateY(){return translateY;}
 }
