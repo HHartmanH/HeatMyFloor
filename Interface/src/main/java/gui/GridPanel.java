@@ -219,8 +219,6 @@ public class GridPanel extends JPanel {
         g2.translate(zoom.getTranslateX(), zoom.getTranslateY());
         g2.scale(zoomHandler, zoomHandler);
 
-        g2.setColor(Color.darkGray);
-
 
 
         /**  Section en partie fournie par ChatGPT - 2025-10-12
@@ -246,6 +244,9 @@ public class GridPanel extends JPanel {
         int drawEndX   = Math.min(endX + CELLSIZE, gridMaxX);
         int drawEndY   = Math.min(endY + CELLSIZE, gridMaxY);
 
+
+        g2.setColor(Color.darkGray);
+
         /** grille */
         for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
             g2.drawLine(x, 0, x, gridMaxY);
@@ -255,6 +256,16 @@ public class GridPanel extends JPanel {
         }
         //fin chat GPT
 
+        /** Contour */
+
+        int contourX = (drawEndX -  drawStartX) + 20;
+        int contourY = (drawEndY -  drawStartY) + 20;
+
+        g2.setColor(Color.BLACK);
+        g2.setStroke(new BasicStroke(15));
+        g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
+
+
         /** noeuds (vert/rouge) */
         int marge = CELLSIZE / 15;
 
@@ -262,8 +273,8 @@ public class GridPanel extends JPanel {
             for (int y = 0; y < salle.getLength(); y++){
                 Nodes node = salle.getNode(x, y);
                 if (node.isZoneDisponible()) {
-                    if (node.isOccupe()) g2.setColor(Color.red);
-                    else g2.setColor(Color.green);
+                    if (node.isOccupe()) g2.setColor(new Color(255, 107, 109));
+                    else g2.setColor(new Color(78, 198, 103));
 
                     int px = x * CELLSIZE;
                     int py =  toPixelYCell(y);
@@ -281,6 +292,7 @@ public class GridPanel extends JPanel {
 
             g2.setColor(Color.BLUE);
             g2.fillRect(px, py, widthMeuble, heightMeuble);
+
         }
 
         /** contour sélection (jaune) */

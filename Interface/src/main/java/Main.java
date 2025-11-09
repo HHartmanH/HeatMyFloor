@@ -48,7 +48,7 @@ public class Main {
             controleur.ajouterMeuble(47, 47, Meublier.BAIN);
             //controleur.ajouterMeuble(0, 47, Meublier.VANITE);
             //controleur.ajouterMeuble(47, 0, Meublier.PLINTHE);
-            controleur.deplacerMeuble(armoire, 25, 25);
+            controleur.deplacerMeuble(armoire, 0, 0);
 
             /*
             //SalleDeBain salle = new SalleDeBain(50, 50);

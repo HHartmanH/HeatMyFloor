@@ -33,6 +33,9 @@ public class SalleDeBain {
     private int width;
     /** @brief Longueur de la salle de bain (nombre de cellules sur l’axe Y). */
     private int length;
+
+    final int buffer = 3;
+
     /** @brief Grille de nodes représentant la salle de bain. */
     private Nodes[][] grid;
     /** @brief Liste des meubles présents dans la salle. */
@@ -124,11 +127,15 @@ public class SalleDeBain {
      * @param l Longueur de la zone.
      * @return true si toutes les nodes sont disponibles.
      */
-    private boolean zoneLibre(int x, int y, int w, int l) {
-        if (x < 0 || y < 0 || x + w > width || y + l > length) return false;
-        for (int dx = 0; dx < w; dx++) {
-            for (int dy = 0; dy < l; dy++) {
-                if (!nodeDisponible(x + dx, y + dy)) return false;
+    private boolean zoneLibre(int x, int y, int w, int l, int buffer) {
+        int startX = Math.max(0, x-buffer);
+        int startY = Math.max(0, y-buffer);
+        int endX = Math.min(width, x + w + buffer);
+        int endY = Math.min(length, y + l + buffer);
+
+        for (int i = startX; i < endX; i++) {
+            for (int j = startY; j < endY; j++) {
+                if (!nodeDisponible(i, j)) return false;
             }
         }
         return true;
@@ -142,10 +149,22 @@ public class SalleDeBain {
      * @param l Longueur en cellules.
      * @param occupe true pour marquer la zone occupée, false pour la libérer.
      */
-    private void setOccupeZone(int x, int y, int w, int l, boolean occupe) {
+    private void setOccupeZone(int x, int y, int w, int l, boolean occupe, int buffer) {
         for (int dx = 0; dx < w; dx++) {
             for (int dy = 0; dy < l; dy++) {
                 grid[x + dx][y + dy].setOccupe(occupe);
+            }
+        }
+
+        if (buffer > 0){
+            for (int i = x - buffer; i <= x + w + buffer -1; i++) {
+                for (int j = y - buffer; j <= y + l + buffer -1; j++) {
+                    if (i >=0 && i < width && j >= 0 && j < length ) {
+                        if (i < x || i >= x + w || j < y || j >= y + l) {
+                            grid[i][j].setOccupe(occupe);
+                        }
+                    }
+                }
             }
         }
     }
@@ -162,10 +181,12 @@ public class SalleDeBain {
         int x = meuble.getPosition().getPositionX();
         int y = meuble.getPosition().getPositionY();
 
-        if (!zoneLibre(x, y, w, l)) {
+        final int buffer = 3;
+
+        if (!zoneLibre(x, y, w, l, buffer)) {
             return false;
         }
-        setOccupeZone(x, y, w, l, true);
+        setOccupeZone(x, y, w, l, true, buffer);
         meubles.add(meuble);
         return true;
     }
@@ -183,7 +204,9 @@ public class SalleDeBain {
         int w = meuble.getWidth();
         int l = meuble.getLength();
 
-        setOccupeZone(x, y, w, l, false);
+        final int buffer = 3;
+
+        setOccupeZone(x, y, w, l, false, buffer);
         meubles.remove(meuble);
         return true;
     }
@@ -209,13 +232,15 @@ public class SalleDeBain {
         int w = cible.getWidth();
         int l = cible.getLength();
 
-        setOccupeZone(oldX, oldY, w, l, false);
-        if (!zoneLibre(x, y, w, l)) {
-            setOccupeZone(oldX, oldY, w, l, true);
+        final int buffer = 3;
+
+        setOccupeZone(oldX, oldY, w, l, false, buffer);
+        if (!zoneLibre(x, y, w, l, buffer)) {
+            setOccupeZone(oldX, oldY, w, l, true, buffer);
             return false;
         }
         cible.setPosition(x, y);
-        setOccupeZone(x, y, w, l, true);
+        setOccupeZone(x, y, w, l, true, buffer);
         return true;
 
     }
@@ -237,15 +262,17 @@ public class SalleDeBain {
         int oldW = m.getWidth();
         int oldL = m.getLength();
 
-        setOccupeZone(x, y, oldW, oldL, false);
+        final int buffer = 3;
 
-        if (!zoneLibre(x, y, newW, newL)) {
-            setOccupeZone(x, y, oldW, oldL, true);
+        setOccupeZone(x, y, oldW, oldL, false, buffer);
+
+        if (!zoneLibre(x, y, newW, newL, buffer)) {
+            setOccupeZone(x, y, oldW, oldL, true, buffer);
             return false;
         }
 
         m.setCustomSize(newW, newL);
-        setOccupeZone(x, y, newW, newL, true);
+        setOccupeZone(x, y, newW, newL, true, buffer);
         return true;
     }
 
@@ -259,6 +286,7 @@ public class SalleDeBain {
      * @return true si la redimension a été effectuée avec succès, false sinon.
      */
     public synchronized boolean redimensionner(int newWidth, int newLength) {
+        final int buffer = 3;
         if (newWidth < 1 || newLength < 1) return false;
         for (ElementMobile m : meubles) {
             int x = m.getPosition().getPositionX();
@@ -278,7 +306,7 @@ public class SalleDeBain {
             int y = m.getPosition().getPositionY();
             int w = m.getWidth();
             int l = m.getLength();
-            setOccupeZone(x, y, w, l, true);
+            setOccupeZone(x, y, w, l, true, buffer);
         }
         return true;
     }
