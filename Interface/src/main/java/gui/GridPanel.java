@@ -63,6 +63,10 @@ public class GridPanel extends JPanel {
         return(salle.getLength()-(y+h))*CELLSIZE;
     }
 
+    public void setMeubleHover(ElementMobile meubleHover){
+        this.meubleSelectionne = meubleHover;
+    }
+
     /**
      * @brief Constructeur : initialise l’affichage, le gestionnaire de zoom et les menus contextuels.
      * @param salle Référence vers le modèle de pièce à rendre.
@@ -311,7 +315,4 @@ public class GridPanel extends JPanel {
         g2.dispose();
     }
 
-    public double getZoom(){return zoom.getZoom();}
-    public double getTranslateX() {return zoom.getTranslateX();}
-    public double getTranslateY(){return zoom.getTranslateY();}
 }

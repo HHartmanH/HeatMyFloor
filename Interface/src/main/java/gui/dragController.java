@@ -19,6 +19,8 @@ import Domaine.Meublier;
 import Domaine.SalleDeBain;
 import Domaine.ElementMobile;
 
+import Inputs.Zoom;
+
 import javax.swing.*;
 
 /**
@@ -44,6 +46,10 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
     private HashMap<JButton, Meublier> boutonEnum;
     /** @brief Panneau superposé permettant d’afficher le bouton en mode “drag”. */
     private final JLayeredPane layeredPane;
+    /** @brief Zoom du gridPanel */
+    private final Zoom zoom;
+
+    private ElementMobile meubleSelectionne = null;
 
     /** @brief Bouton actuellement en déplacement (null si aucun). */
     JButton boutonActuel = null;
@@ -69,10 +75,11 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
      * @param layeredPane  Couche Swing utilisée pour afficher l’élément en survol.
      */
     public dragController(gui_HeatMyFloor gui, SalleDeBain salle, GridPanel gridPanel,
-                          JLayeredPane layeredPane) {
+                          JLayeredPane layeredPane, Zoom zoom) {
         this.salle = salle;
         this.gridPanel = gridPanel;
         this.gui = gui;
+        this.zoom = zoom;
         this.boutonEnum = new HashMap<>();
         this.layeredPane = layeredPane;
         boutonEnum.put(gui.getToiletteButton(), Meublier.TOLETTE);
@@ -155,8 +162,8 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         Point dropPoint = SwingUtilities.convertPoint(source, e.getPoint(), gridPanel);
 
         //calcul des coordonnées de grille (avec traduction du zoom)
-        double worldX = (dropPoint.x - gridPanel.getTranslateX())/ gridPanel.getZoom();
-        double worldY = (dropPoint.y - gridPanel.getTranslateY())/ gridPanel.getZoom();
+        double worldX = (dropPoint.x - zoom.getTranslateX())/ zoom.getZoom();
+        double worldY = (dropPoint.y - zoom.getTranslateY())/ zoom.getZoom();
 
         int pixelToCoordX = (int)(worldX / gridPanel.getCellsize());
         int cellYFromTop = (int)(worldY / gridPanel.getCellsize());
@@ -181,13 +188,15 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         meubleActuel = null;
     }
 
+
     /** @brief Clic simple (non utilisé ici). */
     @Override
     public void mouseClicked(MouseEvent e) {}
 
     /** @brief Entrée de souris (non utilisé ici). */
     @Override
-    public void mouseEntered(MouseEvent e) {}
+    public void mouseEntered(MouseEvent e) {
+    }
 
     /** @brief Sortie de souris (non utilisé ici). */
     @Override

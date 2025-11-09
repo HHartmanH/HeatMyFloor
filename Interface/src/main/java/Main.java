@@ -1,4 +1,5 @@
 import Domaine.Meublier;
+import Inputs.Zoom;
 import gui.GridPanel;
 import gui.gui_HeatMyFloor;
 import static gui.gui_HeatMyFloor.createMenuBar;
@@ -48,7 +49,7 @@ public class Main {
             controleur.ajouterMeuble(47, 47, Meublier.BAIN);
             //controleur.ajouterMeuble(0, 47, Meublier.VANITE);
             //controleur.ajouterMeuble(47, 0, Meublier.PLINTHE);
-            controleur.deplacerMeuble(armoire, 0, 0);
+            controleur.deplacerMeuble(armoire, 25, 25);
 
             /*
             //SalleDeBain salle = new SalleDeBain(50, 50);
@@ -68,9 +69,15 @@ public class Main {
             gridPanel.setPreferredSize(new Dimension(850, 0));
             frame.add(gridPanel, BorderLayout.EAST);
 
+
+            //Hover
+            gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(salle, new Zoom(gridPanel), gridPanel);
+            gridPanel.addMouseMotionListener(hover);
+
             //drag & drop
             JLayeredPane layeredPane = frame.getLayeredPane();
-            gui.dragController controller = new gui.dragController(mainWindow,salle,gridPanel,layeredPane);
+            gui.dragController controller = new gui.dragController(mainWindow,salle,gridPanel,
+                    layeredPane, new Zoom(gridPanel));
 
             mainWindow.getToiletteButton().addMouseListener(controller);
             mainWindow.getToiletteButton().addMouseMotionListener(controller);
