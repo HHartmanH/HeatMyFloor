@@ -5,6 +5,7 @@ import javax.swing.*;
 
 
 public class gui_HeatMyFloor {
+
     public JPanel getHeatMyFloor() {
         return HeatMyFloor;
     }
@@ -49,14 +50,54 @@ public class gui_HeatMyFloor {
     };
 
     private JButton lavaboButton;
+    public JButton getLavaboButton() {
+        return lavaboButton;
+    }
+
     private JButton doucheButton;
+    public JButton getDoucheButton() {
+        return doucheButton;
+    }
     private JButton bainButton;
+    public JButton getBinButton() {
+        return bainButton;
+    }
     private JButton vanitéButton;
+
+    public JButton getVaniteButton() {
+        return vanitéButton;
+    }
+
     private JButton armoireButton;
+    public JButton getArmoireButton() {
+        return armoireButton;
+    }
+
     private JButton calorifèreButton;
+    public JButton getCalorifereButton() {
+        return calorifèreButton;
+    }
+
     private JButton sècheServietteButton;
+    public JButton getSecheServiteButton() {
+        return sècheServietteButton;
+    }
+
     private JButton plintheButton;
+    public JButton getPlintheButton() {
+        return plintheButton;
+    }
+
     private JButton convecteurButton;
+    public JButton getConvecteurButton() {
+        return convecteurButton;
+    }
+
+    private JButton comptoirButton;
+    public JButton getComptoirButton() {
+        return comptoirButton;
+    }
+
     private JTextField textField3; //Longueur piece
     private JTextField textField1; //largeur piece
     private JButton tracerLesMursButton;
@@ -67,7 +108,6 @@ public class gui_HeatMyFloor {
     private JButton déplacerLaMembraneButton;
     private JButton déplacerLeFilsButton;
     private JTextField textField5;
-    private JButton comptoirButton;
     private JButton apply;
     private  JMenuBar utilGeneralMenuBar;
     private  JMenu fileMenu;

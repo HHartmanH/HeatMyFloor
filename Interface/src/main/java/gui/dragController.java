@@ -43,7 +43,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
     /** @brief Panneau de grille (rendu visuel et utilitaires comme @c getCellsize). */
     private final GridPanel gridPanel;
     /** @brief Association bouton → type de meuble à instancier. */
-    private HashMap<JButton, Meublier> boutonEnum;
+    public HashMap<JButton, Meublier> boutonEnum;
     /** @brief Panneau superposé permettant d’afficher le bouton en mode “drag”. */
     private final JLayeredPane layeredPane;
     /** @brief Zoom du gridPanel */
@@ -83,6 +83,20 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         this.boutonEnum = new HashMap<>();
         this.layeredPane = layeredPane;
         boutonEnum.put(gui.getToiletteButton(), Meublier.TOLETTE);
+        boutonEnum.put(gui.getLavaboButton(), Meublier.LAVABO);
+        boutonEnum.put(gui.getSecheServiteButton(), Meublier.SECHESERVIETTE);
+        boutonEnum.put(gui.getArmoireButton(), Meublier.ARMOIRE);
+        boutonEnum.put(gui.getCalorifereButton(), Meublier.CALORIFERE);
+        boutonEnum.put(gui.getPlintheButton(), Meublier.PLINTHE);
+        boutonEnum.put(gui.getConvecteurButton(), Meublier.CONVECTEUR);
+        boutonEnum.put(gui.getDoucheButton(), Meublier.DOUCHE);
+        boutonEnum.put(gui.getVaniteButton(), Meublier.VANITE);
+        boutonEnum.put(gui.getComptoirButton(), Meublier.COMPTOIR);
+
+        for (var bouton : boutonEnum.keySet()) {
+            bouton.addMouseListener(this);
+            bouton.addMouseMotionListener(this);
+        }
 
     }
 

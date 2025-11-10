@@ -79,8 +79,6 @@ public class Main {
             gui.dragController controller = new gui.dragController(mainWindow,salle,gridPanel,
                     layeredPane, new Zoom(gridPanel));
 
-            mainWindow.getToiletteButton().addMouseListener(controller);
-            mainWindow.getToiletteButton().addMouseMotionListener(controller);
 
             frame.pack();
             frame.setLocationRelativeTo(null);

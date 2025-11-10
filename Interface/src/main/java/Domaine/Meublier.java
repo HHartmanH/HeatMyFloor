@@ -29,6 +29,7 @@ public enum Meublier {
     DOUCHE(3,3, false, true),
     TOLETTE(3,3, false, true),
     BAIN(3,3, false, true),
+    LAVABO(3, 3, false, true),
     VANITE(3,3, false, true),
     SECHESERVIETTE(3,3, true, false),
     PLINTHE(3,3, true, false),
