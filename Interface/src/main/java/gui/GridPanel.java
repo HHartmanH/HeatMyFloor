@@ -1,91 +1,227 @@
+/**
+ * @file GridPanel.java
+ * @brief Panneau Swing responsable de l’affichage de la grille de la pièce, des nœuds
+ *        (libres/occupés) et des meubles, avec gestion du zoom/pan et des menus contextuels.
+ * Fonctionnalités principales :
+ * - Rendu de la grille selon la taille de la pièce (width × length).
+ * - Coloration des nœuds : vert = disponible, rouge = occupé.
+ * - Affichage des meubles (rectangles bleus) et surbrillance jaune du meuble sélectionné.
+ * - Sélection/désélection d’un meuble au clic gauche (toggle).
+ * - Menu contextuel (clic droit) :
+ *      * sur un meuble : supprimer, redimensionner le meuble.
+ *      * sur la pièce (zone vide) : redimensionner la pièce.
+ * - Gestion du zoom et du déplacement (pan) via {@link Inputs.Zoom}.
+ * Convention d’axes :
+ * - L’origine logique (0,0) de la pièce est en bas à gauche.
+ * - Le rendu convertit en coordonnées écran (origine en haut à gauche) en inversant l’axe Y.
+ */
 package gui;
-
 
 import Domaine.SalleDeBain;
 import Domaine.Nodes;
-import Domaine.elementMobile;
+import Domaine.ElementMobile;
+import Inputs.Zoom;
+
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import javax.swing.JPanel;
 
-public class GridPanel extends JPanel implements MouseWheelListener {
+public class GridPanel extends JPanel {
 
+    /** @brief Taille d’une cellule en pixels. */
     private int CELLSIZE = 50;
-    private double zoom = 1.0;
-    private double translateX = 0;
-    private double translateY = 0;
-    private Point dragDebut;
+    /** @brief Modèle de la pièce (grille + meubles). */
     private SalleDeBain salle;
+    /** @brief Gestionnaire de zoom et translation appliqués au rendu. */
+    private Zoom zoom;
 
+    /** @brief Meuble actuellement sélectionné (null si aucun). */
+    private ElementMobile meubleSelectionne = null;
+    /** @brief Menu contextuel affiché lorsqu’un meuble est sous le curseur. */
+    private JPopupMenu menu;
+    /** @brief Menu contextuel affiché lorsqu’aucun meuble n’est sous le curseur (menu “pièce”). */
+    private JPopupMenu menuPiece;
+
+    /**
+     * @brief Convertit un indice de cellule Y (origine en bas dans la logique) en Y pixel
+     *        (origine en haut pour l’affichage) pour le coin supérieur de la cellule.
+     * @param y Indice Y de la cellule (0 en bas).
+     * @return Position Y en pixels.
+     */
+    private int toPixelYCell(int y){
+        return (salle.getLength()-y-1)*CELLSIZE;
+    }
+
+    /**
+     * @brief Convertit une position (y) et une hauteur (h) (en cellules) d’un meuble
+     *        en position Y pixel du coin supérieur gauche du rectangle rendu.
+     * @param y Position Y logique du meuble (0 en bas).
+     * @param h Hauteur logique du meuble (en cellules).
+     * @return Position Y en pixels.
+     */
+    private int toPixelYRect(int y, int h){
+        return(salle.getLength()-(y+h))*CELLSIZE;
+    }
+
+    public void setMeubleHover(ElementMobile meubleHover){
+        this.meubleSelectionne = meubleHover;
+    }
+
+    /**
+     * @brief Constructeur : initialise l’affichage, le gestionnaire de zoom et les menus contextuels.
+     * @param salle Référence vers le modèle de pièce à rendre.
+     */
     public GridPanel(SalleDeBain salle) {
         this.salle = salle;
         setBackground(Color.gray);
 
-        addMouseWheelListener(this);
+        zoom = new Zoom(this);
 
-        addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed (MouseEvent e){
-                dragDebut = e.getPoint();
-            }
-        });
+        menu = new JPopupMenu();
 
-        addMouseMotionListener(new MouseMotionAdapter() {
-            @Override
-            public void mouseDragged(MouseEvent e){
-                int x = e.getX() -dragDebut.x;
-                int y = e.getY() -dragDebut.y;
-
-                translateX += x;
-                translateY += y;
-
-                dragDebut = e.getPoint();
+        JMenuItem miSupprimer = new JMenuItem("Supprimer");
+        miSupprimer.addActionListener(e -> {
+            if (meubleSelectionne != null) {
+                salle.enleverMeuble(meubleSelectionne);
+                meubleSelectionne = null;
                 repaint();
             }
         });
 
+        JMenuItem miResize = new JMenuItem("Redimensionner…");
+        miResize.addActionListener(e -> {
+            if (meubleSelectionne != null) {
+                String wStr = JOptionPane.showInputDialog(this, "Nouvelle largeur (cases) :", meubleSelectionne.getWidth());
+                if (wStr == null) return;
+                String lStr = JOptionPane.showInputDialog(this, "Nouvelle longueur (cases) :", meubleSelectionne.getLength());
+                if (lStr == null) return;
+                try {
+                    int nw = Math.max(1, Integer.parseInt(wStr.trim()));
+                    int nl = Math.max(1, Integer.parseInt(lStr.trim()));
+                    boolean ok = salle.modifierTailleMeuble(meubleSelectionne, nw, nl);
+                    if (!ok) {
+                        JOptionPane.showMessageDialog(this, "Espace insuffisant pour cette taille.", "Impossible", JOptionPane.WARNING_MESSAGE);
+                    } else {
+                        repaint();
+                    }
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(this, "Valeurs invalides.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+        menu.add(miSupprimer);
+        menu.add(miResize);
+
+        /** --- Menu contextuel "pièce" ---*/
+        menuPiece = new JPopupMenu();
+        JMenuItem miResizeRoom = new JMenuItem("Redimensionner la pièce…");
+        miResizeRoom.addActionListener(e -> {
+            String wStr = JOptionPane.showInputDialog(this, "Nouvelle largeur (cases) :", salle.getWidth());
+            if (wStr == null) return;
+            String lStr = JOptionPane.showInputDialog(this, "Nouvelle longueur (cases) :", salle.getLength());
+            if (lStr == null) return;
+            try {
+                int nw = Math.max(1, Integer.parseInt(wStr.trim()));
+                int nl = Math.max(1, Integer.parseInt(lStr.trim()));
+                boolean ok = salle.redimensionner(nw, nl);
+                if (!ok) {
+                    JOptionPane.showMessageDialog(this,
+                            "Redimension impossible (au moins un meuble dépasserait).",
+                            "Refusé", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    repaint();
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Valeurs invalides.", "Erreur", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        menuPiece.add(miResizeRoom);
+
+        /** Gestion de la sélection et des menus contextuels */
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) { handleClick(e); }
+            @Override
+            public void mouseReleased(MouseEvent e) { handleClick(e); }
+
+            /**
+             * @brief Gère le clic : clic droit = menu, clic gauche = (dé)sélection toggle.
+             * @param e Événement souris.
+             */
+            private void handleClick(MouseEvent e) {
+                if (e.isPopupTrigger()) {
+                    updateSelectionFromMouse(e, false);
+                    if (meubleSelectionne != null) {
+                        menu.show(e.getComponent(), e.getX(), e.getY());
+                    }else {
+                        menuPiece.show(e.getComponent(), e.getX(), e.getY());
+                    }
+                    return;
+                }
+                if (e.getButton() == MouseEvent.BUTTON1) {
+                    updateSelectionFromMouse(e, true);
+                }
+            }
+
+            /**
+             * @brief Convertit la position souris → cellule et met à jour la sélection.
+             * @param e Événement souris.
+             * @param toggle Si vrai, re-clic sur le même meuble le désélectionne.
+             */
+            private void updateSelectionFromMouse(MouseEvent e, boolean toggle) {
+                double worldX = (e.getX() - zoom.getTranslateX()) / zoom.getZoom();
+                double worldY = (e.getY() - zoom.getTranslateY()) / zoom.getZoom();
+                int cellX = (int)(worldX / CELLSIZE);
+                int cellYFromTop = (int)(worldY / CELLSIZE);
+                int cellY = salle.getLength() - 1 - cellYFromTop;
+
+                ElementMobile nouveau = null;
+                for (ElementMobile m : salle.getMeubles()) {
+                    int mx = m.getPosition().getPositionX();
+                    int my = m.getPosition().getPositionY();
+                    int w  = m.getWidth();
+                    int l  = m.getLength();
+                    if (cellX >= mx && cellX < mx + w && cellY >= my && cellY < my + l) {
+                        nouveau = m;
+                        break;
+                    }
+                }
+                if (toggle) {
+                    meubleSelectionne = (nouveau == meubleSelectionne) ? null : nouveau;
+                } else {
+                    meubleSelectionne = nouveau;
+                }
+                repaint();
+            }
+        });
     }
 
+    /**
+     * @brief Accès à la taille d’une cellule (en pixels).
+     * @return Taille de cellule en pixels.
+     */
     public int getCellsize(){
         return CELLSIZE;
     }
 
-
-    @Override
-    public void mouseWheelMoved(MouseWheelEvent e) {
-
-        double oldZoom = zoom;
-        if  (e.getWheelRotation() < 0) {
-            zoom *= 1.1;
-        } else {
-            zoom /= 1.1;
-        }
-
-        zoom = Math.max(0.2, Math.min(zoom, 5.0));
-
-        double mouseX = e.getX();
-        double mouseY = e.getY();
-
-        translateX = mouseX - (mouseX - translateX) * (zoom / oldZoom);
-        translateY = mouseY - (mouseY - translateY) * (zoom / oldZoom);
-
-        repaint();
-
-    }
-
+    /**
+     * @brief Rendu du panneau : applique pan/zoom, dessine la grille, les nœuds, les meubles
+     *        et la bordure de sélection si présente.
+     * @param g Contexte graphique fourni par Swing.
+     */
     @Override
     protected void paintComponent(Graphics g) {
+        double zoomHandler = zoom.getZoom();
+        double zoomX = zoom.getTranslateX();
+        double zoomY = zoom.getTranslateY();
         super.paintComponent(g);
-
-
 
         Graphics2D g2 = (Graphics2D) g.create();
 
-        g2.translate(translateX, translateY);
-        g2.scale(zoom, zoom);
-
-
-        g2.setColor(Color.darkGray);
+        /** Pan & zoom */
+        g2.translate(zoom.getTranslateX(), zoom.getTranslateY());
+        g2.scale(zoomHandler, zoomHandler);
 
 
 
@@ -93,11 +229,11 @@ public class GridPanel extends JPanel implements MouseWheelListener {
          * Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
          * La logique des for loop a été prise de chat GPT
          */
-        int width = (int) (getWidth() / zoom);
-        int height = (int) (getHeight() / zoom);
+        int width = (int) (getWidth() / zoomHandler);
+        int height = (int) (getHeight() / zoomHandler);
 
-        int startX = (int) (-translateX / zoom);
-        int startY = (int) (-translateY / zoom);
+        int startX = (int) (-zoomX / zoomHandler);
+        int startY = (int) (-zoomY / zoomHandler);
 
         int endX = startX + width + CELLSIZE;
         int endY = startY + height + CELLSIZE;
@@ -105,13 +241,17 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         int gridMinX = 0;
         int gridMinY = 0;
         int gridMaxX = salle.getWidth() * CELLSIZE;
-        int gridMaxY = salle.getHeight() * CELLSIZE;
+        int gridMaxY = salle.getLength() * CELLSIZE;
 
         int drawStartX = Math.max(startX - (startX % CELLSIZE), gridMinX);
         int drawStartY = Math.max(startY - (startY % CELLSIZE), gridMinY);
         int drawEndX   = Math.min(endX + CELLSIZE, gridMaxX);
         int drawEndY   = Math.min(endY + CELLSIZE, gridMaxY);
 
+
+        g2.setColor(Color.darkGray);
+
+        /** grille */
         for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
             g2.drawLine(x, 0, x, gridMaxY);
         }
@@ -120,36 +260,59 @@ public class GridPanel extends JPanel implements MouseWheelListener {
         }
         //fin chat GPT
 
-        //Remplir les nodes de vert ou rouge selon leur occupation
+        /** Contour */
+
+        int contourX = (drawEndX -  drawStartX) + 20;
+        int contourY = (drawEndY -  drawStartY) + 20;
+
+        g2.setColor(Color.BLACK);
+        g2.setStroke(new BasicStroke(15));
+        g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
+
+
+        /** noeuds (vert/rouge) */
         int marge = CELLSIZE / 15;
 
         for (int x = 0; x < salle.getWidth(); x++){
-            for (int y = 0; y < salle.getHeight(); y++){
+            for (int y = 0; y < salle.getLength(); y++){
                 Nodes node = salle.getNode(x, y);
                 if (node.isZoneDisponible()) {
-                    if (node.isOccupe()) g2.setColor(Color.red);
-                    else g2.setColor(Color.green);
+                    if (node.isOccupe()) g2.setColor(new Color(255, 107, 109));
+                    else g2.setColor(new Color(78, 198, 103));
 
                     int px = x * CELLSIZE;
-                    int py =  y * CELLSIZE;
+                    int py =  toPixelYCell(y);
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
                 }
             }
         }
 
-        //Afficher l'emplacement des meubles
-        for (elementMobile meuble : salle.getMeubles()) {
-            int px = meuble.getX() * CELLSIZE;
-            int py = meuble.getY() * CELLSIZE;
+        /** meubles (rectangle bleus) */
+        for (ElementMobile meuble : salle.getMeubles()) {
+            int px = meuble.getPosition().getPositionX() * CELLSIZE;
+            int py = toPixelYRect(meuble.getPosition().getPositionY(), meuble.getLength());
             int widthMeuble = meuble.getWidth()* CELLSIZE;
-            int heightMeuble = meuble.getHeight() * CELLSIZE;
+            int heightMeuble = meuble.getLength() * CELLSIZE;
 
             g2.setColor(Color.BLUE);
             g2.fillRect(px, py, widthMeuble, heightMeuble);
+
+        }
+
+        /** contour sélection (jaune) */
+        if (meubleSelectionne != null) {
+            int px = meubleSelectionne.getPosition().getPositionX() * CELLSIZE;
+            int py = toPixelYRect(meubleSelectionne.getPosition().getPositionY(),
+                    meubleSelectionne.getLength());
+            int w = meubleSelectionne.getWidth() * CELLSIZE;
+            int h = meubleSelectionne.getLength() * CELLSIZE;
+
+            g2.setColor(Color.YELLOW);
+            g2.setStroke(new BasicStroke(3));
+            g2.drawRect(px, py, w, h);
         }
 
         g2.dispose();
     }
-
 
 }
