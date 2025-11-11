@@ -45,27 +45,6 @@ public class Main {
             SalleDeBain salle = controleur.createSalleDeBain(50,50);
             GridPanel gridPanel = new GridPanel(salle);
             mainWindow.connecterSalle(salle, gridPanel);
-            //controleur.ajouterMeuble(0, 0, Meublier.DOUCHE);
-            controleur.ajouterMeuble(47, 47, Meublier.BAIN);
-            //controleur.ajouterMeuble(0, 47, Meublier.VANITE);
-            //controleur.ajouterMeuble(47, 0, Meublier.PLINTHE);
-            controleur.deplacerMeuble(armoire, 25, 25);
-
-            /*
-            //SalleDeBain salle = new SalleDeBain(50, 50);
-            //ElementMobile bain   = new ElementMobile(Position_bain, Meublier.BAIN);
-
-
-            //salle.placerMeuble(douche);
-            //salle.placerMeuble(bain);
-            List<ElementMobile> meubles = salle.getMeubles();
-
-            System.out.println("Nombre de meubles dans la salle : " + meubles.size());
-
-            for (ElementMobile meuble : meubles) {
-                meuble.showInfoMeuble();
-            };
-            */
             gridPanel.setPreferredSize(new Dimension(850, 0));
             frame.add(gridPanel, BorderLayout.EAST);
 
