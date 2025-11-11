@@ -65,8 +65,6 @@ public class RightSidebarPanel extends JPanel {
         // --- Onglet 2 : Fil (placer / modifier) ---
         JPanel filRoot = new JPanel(new BorderLayout(0,8));
         JTabbedPane filTabs = new JTabbedPane();
-        filTabs.addTab("Placer", placeholder("À venir"));
-        filTabs.addTab("Modifier", placeholder("À venir"));
         filRoot.add(filTabs, BorderLayout.CENTER);
 
         // --- Onglet 3 : Pièce (auto / personnalisée) ---
@@ -100,7 +98,6 @@ public class RightSidebarPanel extends JPanel {
 
 
         root.add(Box.createVerticalStrut(8));
-        root.add(separator("Choisissez un meuble dans la liste ci-dessous"));
 
         // Formulaire simple avec JComboBox (nom pré-rempli)
         JPanel form = new JPanel(new GridLayout(0,2,6,6));

@@ -1,314 +1,160 @@
-/**
- * @file SalleDeBain.java
- * @brief Représente la salle de bain sous forme d’une grille bidimensionnelle.
- *
- * Cette classe modélise une salle de bain composée d’un quadrillage de cellules (@ref Nodes)
- * où peuvent être placés, déplacés et retirés des meubles (@ref ElementMobile).
- *
- * Chaque cellule peut être libre, occupée ou restreinte.
- * La classe gère :
- * - la création et l’initialisation de la grille ;
- * - la vérification de disponibilité d’espace ;
- * - la gestion de la position et de la taille des meubles ;
- * - la redimension de la salle de bain avec préservation du contenu.
- */
 package Domaine;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
-/**
- * @class SalleDeBain
- * @brief Modélise une salle de bain représentée par une grille de @ref Nodes.
- * Cette classe contient l’ensemble des fonctionnalités nécessaires à la gestion
- * d’une pièce quadrillée, incluant :
- * - la création de la grille ;
- * - le placement et le retrait des meubles ;
- * - la vérification de l’espace disponible avant placement ;
- * - la modification dynamique des dimensions de la salle.
- */
+
 public class SalleDeBain {
+    private Forme forme;
+    private final List<MeublesSansDrain> meubles;
 
-    /** @brief Largeur de la salle de bain (nombre de cellules sur l’axe X). */
-    private int width;
-    /** @brief Longueur de la salle de bain (nombre de cellules sur l’axe Y). */
-    private int length;
+    /** marge de sécurité (en cellules) autour des meubles */
+    private static final int BUFFER = 1;
+    /** grille d’occupation des cellules */
+    private OccupancyGrid grid;
 
-    final int buffer = 3;
-
-    /** @brief Grille de nodes représentant la salle de bain. */
-    private Nodes[][] grid;
-    /** @brief Liste des meubles présents dans la salle. */
-    private List<ElementMobile> meubles;
-
-    /**
-     * @brief Constructeur principal de la salle de bain.
-     * Initialise la salle avec une grille vide de dimensions données.
-     * @param width  Largeur de la salle (en cellules).
-     * @param length Longueur de la salle (en cellules).
-     */
-    public SalleDeBain(int width, int length) {
-        this.width = width;
-        this.length = length;
-        this.grid = new Nodes[width][length];
+    public SalleDeBain(Forme forme) {
+        if (forme == null) throw new IllegalArgumentException("Forme obligatoire");
+        this.forme = forme;
         this.meubles = new ArrayList<>();
-        initGrid();
+        this.grid = new OccupancyGrid(forme.getWidth(), forme.getLength());
     }
 
-    /**
-     * @brief Initialise la grille de nodes.
-     * Chaque cellule est marquée comme disponible par défaut.
-     */
-    private void initGrid() {
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < length; y++) {
-                grid[x][y] = new Nodes(x, y, true);
-            }
+    public int getWidth()  { return forme.getWidth(); }
+    public int getLength() { return forme.getLength(); }
+
+    public OccupancyGrid getGrid() {
+        return grid; }
+
+    private void rebuildGrid() {
+        this.grid = new OccupancyGrid(forme.getWidth(), forme.getLength());
+        for (MeublesSansDrain m : meubles) {
+            grid.markRect(m.getX(), m.getY(), m.getLargeur(), m.getLongueur(), true, BUFFER);
         }
     }
+    /** ---------- CRUD meubles ---------- */
 
-    /**
-     * @brief Retourne la node correspondant aux coordonnées spécifiées.
-     * @param x Position sur l’axe des abscisses.
-     * @param y Position sur l’axe des ordonnées.
-     * @return L’objet @ref Nodes correspondant ou `null` si hors limite.
-     */
-    public Nodes getNode(int x, int y) {
-        if (x < 0 || y < 0 || x >= width || y >= length) {
-            return null;
+    public void ajouterMeuble(String nom, int positionX, int positionY, int largeur, int longueur) {
+        // l’intérieur de la pièce
+        if (!forme.rectInside(positionX, positionY, largeur, longueur)) {
+            throw new IllegalArgumentException("Le meuble dépasse la pièce");
         }
-        return grid[x][y];
-    }
-
-    /**
-     * @brief Vérifie si une zone est interdite à l’utilisation.
-     * @param x Coordonnée X.
-     * @param y Coordonnée Y.
-     * @return false (fonction prête à être étendue ultérieurement).
-     */
-    public boolean estZoneInterdite(int x, int y) {
-        return false;
-    }
-
-    /** @brief Retourne la largeur de la salle (en cellules). */
-    public int getWidth() {
-        return width;
-    }
-
-    /** @brief Retourne la longueur de la salle (en cellules). */
-    public int getLength() {
-        return length;
-    }
-
-    /**
-     * @brief Vérifie si une node donnée est disponible.
-     * @param x Coordonnée X.
-     * @param y Coordonnée Y.
-     * @return true si la node n’est pas occupée et est disponible.
-     */
-    public boolean nodeDisponible(int x, int y) {
-        Nodes node = getNode(x, y);
-        return node != null && !node.isOccupe() && node.isZoneDisponible();
-    }
-
-    /**
-     * @brief Retourne la liste des meubles actuellement présents dans la salle.
-     * @return Une liste d’objets @ref ElementMobile.
-     */
-    public List<ElementMobile> getMeubles() {
-        return meubles;
-    }
-
-    /**
-     * @brief Vérifie si une zone rectangulaire est libre d’occupation.
-     * @param x Coordonnée X de départ.
-     * @param y Coordonnée Y de départ.
-     * @param w Largeur de la zone.
-     * @param l Longueur de la zone.
-     * @return true si toutes les nodes sont disponibles.
-     */
-    private boolean zoneLibre(int x, int y, int w, int l, int buffer) {
-        int startX = Math.max(0, x-buffer);
-        int startY = Math.max(0, y-buffer);
-        int endX = Math.min(width, x + w + buffer);
-        int endY = Math.min(length, y + l + buffer);
-
-        for (int i = startX; i < endX; i++) {
-            for (int j = startY; j < endY; j++) {
-                if (!nodeDisponible(i, j)) return false;
-            }
+        // zone libre (meubles + tampon)
+        if (!grid.isFreeRect(positionX, positionY, largeur, longueur, BUFFER)) {
+            throw new IllegalArgumentException("Zone occupée ou trop proche d’un autre meuble");
         }
-        return true;
+        // ajout + marquage
+        MeublesSansDrain m = new MeublesSansDrain(nom, positionX, positionY, largeur, longueur);
+        meubles.add(m);
+        grid.markRect(positionX, positionY, largeur, longueur, true, BUFFER);
     }
 
-    /**
-     * @brief Modifie l’état d’occupation d’une zone rectangulaire.
-     * @param x Coordonnée X de départ.
-     * @param y Coordonnée Y de départ.
-     * @param w Largeur en cellules.
-     * @param l Longueur en cellules.
-     * @param occupe true pour marquer la zone occupée, false pour la libérer.
-     */
-    private void setOccupeZone(int x, int y, int w, int l, boolean occupe, int buffer) {
-        for (int dx = 0; dx < w; dx++) {
-            for (int dy = 0; dy < l; dy++) {
-                grid[x + dx][y + dy].setOccupe(occupe);
-            }
-        }
+    public boolean deplacerMeuble(String id, int newX, int newY) {
+        Optional<MeublesSansDrain> opt = trouver(id);
+        if (opt.isEmpty()) return false;
 
-        if (buffer > 0){
-            for (int i = x - buffer; i <= x + w + buffer -1; i++) {
-                for (int j = y - buffer; j <= y + l + buffer -1; j++) {
-                    if (i >=0 && i < width && j >= 0 && j < length ) {
-                        if (i < x || i >= x + w || j < y || j >= y + l) {
-                            grid[i][j].setOccupe(occupe);
-                        }
-                    }
-                }
-            }
-        }
-    }
+        MeublesSansDrain m = opt.get();
+        int w = m.getLargeur(), l = m.getLongueur();
 
-    /**
-     * @brief Place un meuble dans la salle s’il y a suffisamment d’espace.
-     * @param meuble L’objet @ref ElementMobile à placer.
-     * @return true si le placement a réussi, false sinon.
-     */
-    public boolean placerMeuble(ElementMobile meuble) {
-        //Récuération des différents paramètre du meuble
-        int w = meuble.getWidth();
-        int l = meuble.getLength();
-        int x = meuble.getPosition().getPositionX();
-        int y = meuble.getPosition().getPositionY();
+        // hors salle ?
+        if (!forme.rectInside(newX, newY, w, l)) return false;
 
-        final int buffer = 3;
-
-        if (!zoneLibre(x, y, w, l, buffer)) {
+        // libérer l’ancienne zone, tester la nouvelle, sinon restaurer
+        grid.markRect(m.getX(), m.getY(), w, l, false, BUFFER);
+        boolean libre = grid.isFreeRect(newX, newY, w, l, BUFFER);
+        if (!libre) {
+            grid.markRect(m.getX(), m.getY(), w, l, true, BUFFER);
             return false;
         }
-        setOccupeZone(x, y, w, l, true, buffer);
-        meubles.add(meuble);
+        m.setPosition(newX, newY);
+        grid.markRect(newX, newY, w, l, true, BUFFER);
         return true;
     }
 
-    /**
-     * @brief Retire un meuble de la salle et libère sa zone.
-     * @param meuble L’objet @ref ElementMobile à retirer.
-     * @return true si le meuble a été retiré avec succès.
-     */
-    public boolean enleverMeuble(ElementMobile meuble) {
-        if(!meubles.contains(meuble)) return false;
+    public boolean redimensionnerMeuble(String id, int newLongueur, int newLargeur) {
+        Optional<MeublesSansDrain> opt = trouver(id);
+        if (opt.isEmpty()) return false;
+        MeublesSansDrain m = opt.get();
 
-        int x = meuble.getPosition().getPositionX();
-        int y = meuble.getPosition().getPositionY();
-        int w = meuble.getWidth();
-        int l = meuble.getLength();
+        int x = m.getX(), y = m.getY();
 
-        final int buffer = 3;
+        // vérifier que la nouvelle taille reste dans la salle
+        if (!forme.rectInside(x, y, newLargeur, newLongueur)) return false;
 
-        setOccupeZone(x, y, w, l, false, buffer);
-        meubles.remove(meuble);
-        return true;
-    }
-
-    /**
-     * @brief Déplace un meuble vers une nouvelle position.
-     * Libère la zone actuelle, vérifie la disponibilité du nouvel emplacement,
-     * et met à jour la position si le déplacement est possible.
-     * @param meuble L’objet @ref ElementMobile à déplacer.
-     * @param x Nouvelle coordonnée X.
-     * @param y Nouvelle coordonnée Y.
-     * @return true si le déplacement est réussi, false sinon.
-     */
-    public boolean modifierPositionMeuble(ElementMobile meuble, int x, int y) {
-        ElementMobile cible = null;
-        for (ElementMobile m : meubles) {
-            if (m == meuble) { cible = m; break; }
-        }
-        if (cible == null) return false;
-
-        int oldX = cible.getPosition().getPositionX();
-        int oldY = cible.getPosition().getPositionY();
-        int w = cible.getWidth();
-        int l = cible.getLength();
-
-        final int buffer = 3;
-
-        setOccupeZone(oldX, oldY, w, l, false, buffer);
-        if (!zoneLibre(x, y, w, l, buffer)) {
-            setOccupeZone(oldX, oldY, w, l, true, buffer);
-            return false;
-        }
-        cible.setPosition(x, y);
-        setOccupeZone(x, y, w, l, true, buffer);
-        return true;
-
-    }
-
-    /**
-     * @brief Modifie la taille d’un meuble existant si l’espace le permet.
-     * @param m L’objet @ref ElementMobile à redimensionner.
-     * @param newW Nouvelle largeur (en cellules).
-     * @param newL Nouvelle longueur (en cellules).
-     * @return true si le redimensionnement est réussi, false sinon.
-     */
-    public boolean modifierTailleMeuble(ElementMobile m, int newW, int newL) {
-
-        if (!meubles.contains(m)) return false;
-
-        int x = m.getPosition().getPositionX();
-        int y = m.getPosition().getPositionY();
-
-        int oldW = m.getWidth();
-        int oldL = m.getLength();
-
-        final int buffer = 3;
-
-        setOccupeZone(x, y, oldW, oldL, false, buffer);
-
-        if (!zoneLibre(x, y, newW, newL, buffer)) {
-            setOccupeZone(x, y, oldW, oldL, true, buffer);
+        // libérer l’ancienne, tester la nouvelle, sinon restaurer
+        grid.markRect(x, y, m.getLargeur(), m.getLongueur(), false, BUFFER);
+        boolean libre = grid.isFreeRect(x, y, newLargeur, newLongueur, BUFFER);
+        if (!libre) {
+            grid.markRect(x, y, m.getLargeur(), m.getLongueur(), true, BUFFER);
             return false;
         }
 
-        m.setCustomSize(newW, newL);
-        setOccupeZone(x, y, newW, newL, true, buffer);
+
+        m.setDimensions(newLargeur, newLongueur);
+        grid.markRect(x, y, newLargeur, newLongueur, true, BUFFER);
         return true;
     }
 
-    /**
-     * @brief Redimensionne la salle tout en préservant les meubles existants.
-     * Vérifie d’abord qu’aucun meuble ne dépasserait les nouvelles limites.
-     * Si la redimension est possible, la grille est réinitialisée avec les
-     * nouvelles dimensions et les meubles sont réappliqués à leur position.
-     * @param newWidth  Nouvelle largeur de la salle (en cellules).
-     * @param newLength Nouvelle longueur de la salle (en cellules).
-     * @return true si la redimension a été effectuée avec succès, false sinon.
-     */
-    public synchronized boolean redimensionner(int newWidth, int newLength) {
-        final int buffer = 3;
-        if (newWidth < 1 || newLength < 1) return false;
-        for (ElementMobile m : meubles) {
-            int x = m.getPosition().getPositionX();
-            int y = m.getPosition().getPositionY();
-            int w = m.getWidth();
-            int l = m.getLength();
-            if (x + w > newWidth || y + l > newLength) {
-                return false; // un meuble dépasserait -> on refuse
+    public boolean supprimerMeuble(String id) {
+        Optional<MeublesSansDrain> opt = trouver(id);
+        if (opt.isEmpty()) return false;
+        MeublesSansDrain m = opt.get();
+        grid.markRect(m.getX(), m.getY(), m.getLargeur(), m.getLongueur(), false, BUFFER);
+        return meubles.remove(m);
+    }
+
+    /** ---------- Redimension de la pièce ---------- */
+
+    public boolean redimensionnerSalleDeBain(int newWidth, int newLength) {
+        if (newWidth <= 0 || newLength <= 0) return false;
+
+        //  simuler la nouvelle forme
+        Forme simulation = new Rectangulaire(newWidth, newLength);
+
+        //  s’assurer que tous les meubles restent à l’intérieur
+        for (MeublesSansDrain m : meubles) {
+            if (!simulation.rectInside(m.getX(), m.getY(), m.getLargeur(), m.getLongueur())) {
+                return false;
             }
         }
-        this.width  = newWidth;
-        this.length = newLength;
-        this.grid   = new Nodes[newWidth][newLength];
-        initGrid();
-        for (ElementMobile m : meubles) {
-            int x = m.getPosition().getPositionX();
-            int y = m.getPosition().getPositionY();
-            int w = m.getWidth();
-            int l = m.getLength();
-            setOccupeZone(x, y, w, l, true, buffer);
+
+        //  appliquer la nouvelle forme
+        boolean ok = forme.redimensionner(newWidth, newLength);
+        if (!ok) return false;
+
+        //  reconstruire la grille et remapper les rectangles (corps + tampon)
+        this.grid = new OccupancyGrid(getWidth(), getLength());
+        for (MeublesSansDrain m : meubles) {
+            grid.markRect(m.getX(), m.getY(), m.getLargeur(), m.getLongueur(), true, BUFFER);
         }
         return true;
+    }
+
+    // Dans domain.SalleDeBain
+
+
+/** Largeur/longueur existent déjà, tu les gardes. */
+
+
+    /** ---------- Utilitaires ---------- */
+
+    public List<MeublesSansDrain> getMeubles() {
+        return Collections.unmodifiableList(meubles);
+    }
+
+    private Optional<MeublesSansDrain> trouver(String id) {
+        return meubles.stream().filter(m -> m.getId().equals(id)).findFirst();
+    }
+
+    // Dans class SalleDeBain (package domain)
+    public boolean isCoreCell(int x, int y) {
+        return grid != null && grid.isCoreCell(x, y);
+    }
+
+    public boolean isBufferCell(int x, int y) {
+        return grid != null && grid.isBufferCell(x, y);
     }
 
 }

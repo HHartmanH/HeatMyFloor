@@ -1,122 +1,55 @@
-/**
- * @file ElementMobile.java
- * @brief Classe représentant un meuble mobile placé dans la salle de bain.
- * Cette classe encapsule les caractéristiques d’un meuble (type, position, taille, options).
- * Elle permet d’ajuster dynamiquement sa position, sa taille (personnalisée ou par défaut),
- * ainsi que de vérifier certaines propriétés (présence de drain, élément chauffant, etc.).
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Domaine;
 
-public class ElementMobile {
-    /** @brief Position actuelle du meuble dans la salle (coordonnées x, y). */
-    private Point position;
-    /** @brief Référence vers l’objet Meublier associé (type du meuble). */
-    private Meublier meuble;
-    /** @brief Largeur personnalisée du meuble (si différente de la valeur par défaut). */
-    private Integer customWidth = null;
-    /** @brief Longueur personnalisée du meuble (si différente de la valeur par défaut). */
-    private Integer customLength = null;
+import java.util.UUID;
 
-    /**
-     * @brief Constructeur de la classe ElementMobile.
-     * Crée un meuble mobile à une position donnée avec un type de meuble spécifique.
-     * @param position Objet de la classe @ref Point représentant la position initiale du meuble.
-     * @param meuble   Élément de l’énumération @ref Meublier représentant le meuble choisi.
-     */
-    public ElementMobile(Point position, Meublier meuble) {
-        this.position = position;
-        this.meuble = meuble;
+/**
+ *
+ * @author danga
+ */
+public abstract class ElementMobile
+{
+    private final String id = UUID.randomUUID().toString();
+    private String nom;
+    private int positionX, positionY;
+    private int largeur;
+    private int longueur;
+
+    protected ElementMobile(String nom, int positionX, int positionY, int largeur, int longueur)
+    {
+        setNom(nom);
+        setPosition(positionX, positionY);
+        setDimensions(largeur, longueur);
     }
 
-    /**
-     * @brief Retourne la position actuelle du meuble.
-     * @return Objet @ref Point correspondant à la position (x, y) du meuble.
-     */
-    public Point getPosition() {
-        return position;
+    public void setNom(String nom) {
+        if (nom == null || nom.isBlank()) throw new IllegalArgumentException("Nom invalide");
+        this.nom = nom.trim();
     }
 
-    /**
-     * @brief Retourne le type du meuble.
-     * @return Objet @ref Meublier représentant le type du meuble (ex. DOUCHE, BAIN, etc.).
-     */
-    public Meublier getMeuble() {
-        return meuble;
+    public void setPosition(int x, int y) {
+        if (x < 0 || y < 0) throw new IllegalArgumentException("Position invalide");
+        this.positionX = x; this.positionY = y;
     }
 
-    /**
-     * @brief Obtient la largeur effective du meuble.
-     * Si une largeur personnalisée est définie (via @ref setCustomSize), elle est utilisée.
-     * Sinon, la largeur par défaut du type de meuble (définie dans @ref Meublier) est retournée.
-     * @return Largeur du meuble en nombre de cases.
-     */
-    public int getWidth() {
-        return (customWidth != null) ? customWidth : meuble.getWidth();
-    }
-
-    /**
-     * @brief Obtient la longueur effective du meuble.
-     * Si une longueur personnalisée est définie (via @ref setCustomSize), elle est utilisée.
-     * Sinon, la longueur par défaut du type de meuble (définie dans @ref Meublier) est retournée.
-     * @return Longueur du meuble en nombre de cases.
-     */
-    public int getLength() {
-        return (customLength != null) ? customLength : meuble.getLength();
-    }
-
-    /**
-     * @brief Définit une nouvelle taille personnalisée pour le meuble.
-     * Cette méthode permet de modifier dynamiquement la largeur et la longueur du meuble,
-     * indépendamment des valeurs définies dans @ref Meublier.
-     * @param w Nouvelle largeur du meuble (en nombre de cases).
-     * @param l Nouvelle longueur du meuble (en nombre de cases).
-     */
-    public void setCustomSize(int w, int l) {
-        this.customWidth = w;
-        this.customLength = l;
-    }
-
-    /**
-     * @brief Réinitialise la taille du meuble à ses dimensions par défaut.
-     */
-    public void clearCustomSize() {
-        this.customWidth = null;
-        this.customLength = null;
-    }
-
-    /**
-     * @brief Indique si le meuble possède un drain.
-     * @return true si le meuble comporte un drain, false sinon.
-     */
-    public boolean isDrain(){
-        return meuble.getDrain();
-    }
-
-    /**
-     * @brief Indique si le meuble est un élément chauffant.
-     * @return true si le meuble est chauffant, false sinon.
-     */
-    public boolean isChauffant(){
-        return meuble.getChauffant();
-    }
-
-    /**
-     * @brief Met à jour la position du meuble.
-     * Cette méthode remplace la position actuelle par une nouvelle instance de @ref Point.
-     * @param positionX Nouvelle coordonnée X (abscisse).
-     * @param positionY Nouvelle coordonnée Y (ordonnée).
-     */
-    public void setPosition(int positionX, int positionY){
-        this.position =  new Point(positionX, positionY);
-    }
-
-    /**
-     * @brief Permet d'afficher les informations sur la position des meubles dans la console
-     */
-    public void showInfoMeuble(){
-
-        System.out.println("Meuble : " + getMeuble() +
-                ", position : (" + position.getPositionX() + "," + position.getPositionY() + ")");
+    public void setDimensions(int largeur, int longueur) {
+        if (largeur <= 0 || longueur <= 0)
+            throw new IllegalArgumentException("Dimensions invalides");
+        this.largeur   = largeur;
+        this.longueur= longueur;
 
     }
+    public String getId()           { return id; }
+    public String getNom()          { return nom; }
+    public int getX()               { return positionX; }
+    public int getY()               { return positionY; }
+    public int getLargeur()         { return largeur; }
+    public int getLongueur()      { return longueur; }
+
+
+
 }
+
