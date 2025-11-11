@@ -1,17 +1,18 @@
 import Domaine.Meublier;
+import Inputs.Zoom;
 import gui.GridPanel;
 import gui.gui_HeatMyFloor;
 import static gui.gui_HeatMyFloor.createMenuBar;
 
-import Domaine.Nodes;
 import Domaine.SalleDeBain;
-import Domaine.elementMobile;
+import Domaine.ElementMobile;
+import Domaine.Point;
+import Domaine.Controleur;
 
 import javax.swing.JFrame;
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
-import java.util.ArrayList;
 
 
 /*
@@ -35,28 +36,27 @@ public class Main {
 
             frame.add(mainWindow.getHeatMyFloor(), BorderLayout.CENTER);
 
-            SalleDeBain salle = new SalleDeBain(50, 50);
-            elementMobile douche = new elementMobile(Meublier.DOUCHE);
-            elementMobile bain   = new elementMobile(Meublier.BAIN);
+            Point Position_douche = new Point(0,0);
+            //Point Position_bain = new Point(23,5);
+            ElementMobile armoire = new ElementMobile(Position_douche,Meublier.DOUCHE);
 
-            salle.placerMeuble(douche, 1, 1);
-            salle.placerMeuble(bain, 0, 0);
-            List<elementMobile> meubles = salle.getMeubles();
-
-            System.out.println("Nombre de meubles dans la salle : " + meubles.size());
-
-            for (elementMobile meuble : meubles) {
-                System.out.println("Meuble : " + meuble.getMeuble() +
-                        ", position : (" + meuble.getX() + "," + meuble.getY() + ")");
-            };
-
-
+            //Test création de la salle de bain + ajouter meuble avec le controleur
+            Controleur controleur = new Controleur();
+            SalleDeBain salle = controleur.createSalleDeBain(50,50);
             GridPanel gridPanel = new GridPanel(salle);
-
-
+            mainWindow.connecterSalle(salle, gridPanel);
             gridPanel.setPreferredSize(new Dimension(850, 0));
             frame.add(gridPanel, BorderLayout.EAST);
 
+
+            //Hover
+            gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(salle, new Zoom(gridPanel), gridPanel);
+            gridPanel.addMouseMotionListener(hover);
+
+            //drag & drop
+            JLayeredPane layeredPane = frame.getLayeredPane();
+            gui.dragController controller = new gui.dragController(mainWindow,salle,gridPanel,
+                    layeredPane, new Zoom(gridPanel));
 
 
             frame.pack();
