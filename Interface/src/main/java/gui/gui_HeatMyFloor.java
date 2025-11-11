@@ -59,7 +59,7 @@ public class gui_HeatMyFloor {
         return doucheButton;
     }
     private JButton bainButton;
-    public JButton getBinButton() {
+    public JButton getBainButton() {
         return bainButton;
     }
     private JButton vanitéButton;

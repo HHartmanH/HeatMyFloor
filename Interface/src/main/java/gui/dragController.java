@@ -92,6 +92,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         boutonEnum.put(gui.getDoucheButton(), Meublier.DOUCHE);
         boutonEnum.put(gui.getVaniteButton(), Meublier.VANITE);
         boutonEnum.put(gui.getComptoirButton(), Meublier.COMPTOIR);
+        boutonEnum.put(gui.getBainButton(), Meublier.BAIN);
 
         for (var bouton : boutonEnum.keySet()) {
             bouton.addMouseListener(this);
