@@ -29,5 +29,5 @@ Application de conception de salle de bain avec placement de meubles par drag & 
 2. Inscire la longueur et la largeur de la pièce dans les cases 
 3. Appliquer les modification grâce au bouton "Appliqué"
 
-###Selectionner un meuble
+### Selectionner un meuble
 1. Faire un clic droit sur un meuble pour le selectionner
