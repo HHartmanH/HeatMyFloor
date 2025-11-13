@@ -1,10 +1,15 @@
 package gui;
 
+import Controleur.Controleur;
+import DomaineDTO.SalleDeBainDTO;
+
 import javax.swing.*;
 
 
 
 public class gui_HeatMyFloor {
+
+    private Controleur salleDeBainCtrl;
 
     public JPanel getHeatMyFloor() {
         return HeatMyFloor;
@@ -42,6 +47,8 @@ public class gui_HeatMyFloor {
     private JTabbedPane tabbedPane2;
     private JTabbedPane tabbedPane3;
     private JTabbedPane tabbedPane4;
+
+
 
     //Bouton toilette
     private JButton toiletteButton;
@@ -118,13 +125,13 @@ public class gui_HeatMyFloor {
     private JMenuItem redoButton;
     private JMenu editMenu;
 
-    public void connecterSalle(Domaine.SalleDeBain salle, gui.GridPanel gridPanel) {
+    public void connecterSalle(SalleDeBainDTO salle, gui.GridPanel gridPanel) {
         apply.addActionListener(e -> {
             try {
                 int longueur = Integer.parseInt(textField3.getText().trim()); // Longueur
                 int largeur = Integer.parseInt(textField1.getText().trim());  // Largeur
 
-                boolean ok = salle.redimensionner(largeur, longueur);
+                boolean ok = salleDeBainCtrl.redimensionnerSalleDeBain(largeur, longueur);
                 if (!ok) {
                     JOptionPane.showMessageDialog(null,
                             "Redimension impossible : un meuble dépasserait la nouvelle zone.",

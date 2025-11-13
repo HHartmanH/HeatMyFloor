@@ -3,25 +3,30 @@ package gui;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 
+import Controleur.Controleur;
 import Domaine.ElementMobile;
 import Domaine.SalleDeBain;
+import DomaineDTO.MeubleDTO;
+import DomaineDTO.SalleDeBainDTO;
 import Inputs.Zoom;
 
 public class MeubleHoverHandler extends MouseMotionAdapter {
 
     private GridPanel gridPanel;
-    private SalleDeBain salle;
+   private Controleur salleDeBainCtrl;
     private Zoom zoom;
-    private ElementMobile meubleSurvoler;
+    private MeubleDTO meubleSurvoler;
+    private SalleDeBainDTO salle;
 
-    public MeubleHoverHandler(SalleDeBain salle, Zoom zoom, GridPanel gridPanel) {
-        this.salle = salle;
+    public MeubleHoverHandler(Controleur controleur, Zoom zoom, GridPanel gridPanel) {
+        this.salleDeBainCtrl=controleur;
+        this.salle = salleDeBainCtrl.getSalleDeBain();
         this.zoom = zoom;
         this.gridPanel = gridPanel;
     }
 
     public void mouseMoved(MouseEvent e) {
-        ElementMobile elementHovered = getElementHovered(e);
+        MeubleDTO elementHovered = getElementHovered(e);
 
         if (elementHovered != meubleSurvoler) {
             meubleSurvoler = elementHovered;
@@ -30,14 +35,14 @@ public class MeubleHoverHandler extends MouseMotionAdapter {
         }
     }
 
-    private ElementMobile getElementHovered(MouseEvent e) {
+    private MeubleDTO getElementHovered(MouseEvent e) {
         double worldX = (e.getX() - zoom.getTranslateX()) / zoom.getZoom();
         double worldY = (e.getY() - zoom.getTranslateY()) / zoom.getZoom();
         int cellX = (int)(worldX / gridPanel.getCellsize());
         int cellYFromTop = (int)(worldY / gridPanel.getCellsize());
         int cellY = salle.getLength() - 1 - cellYFromTop;
 
-        for (ElementMobile m : salle.getMeubles()) {
+        for (MeubleDTO m : salleDeBainCtrl.getListeMeubleDTO()) {
             if (survolMeuble(cellX, cellY, m) ) {
                 return m;
             }
@@ -46,11 +51,11 @@ public class MeubleHoverHandler extends MouseMotionAdapter {
 
     }
 
-    private boolean survolMeuble(int cellX, int cellY, ElementMobile m) {
-        int x = m.getPosition().getPositionX();
-        int y = m.getPosition().getPositionY();
-        int w = m.getWidth();
-        int l = m.getLength();
+    private boolean survolMeuble(int cellX, int cellY, MeubleDTO m) {
+        int x = m.getPositionMeubleDTO_X();
+        int y = m.getPositionMeubleDTO_Y();
+        int w = m.getWidthDTO();
+        int l = m.getLengthDTO();
 
         return cellX >= x && cellX < x + w && cellY >= y && cellY < y + l;
     }
@@ -63,7 +68,7 @@ public class MeubleHoverHandler extends MouseMotionAdapter {
         }
     }
 
-    public ElementMobile getMeubleHovered() {
+    public MeubleDTO getMeubleHovered() {
         return meubleSurvoler;
     }
 }

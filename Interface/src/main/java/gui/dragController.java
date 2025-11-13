@@ -15,10 +15,13 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionAdapter;
 import java.util.HashMap;
 
+import Controleur.Controleur;
 import Domaine.Meublier;
 import Domaine.SalleDeBain;
 import Domaine.ElementMobile;
 
+import DomaineDTO.MeubleDTO;
+import DomaineDTO.SalleDeBainDTO;
 import Inputs.Zoom;
 
 import javax.swing.*;
@@ -39,7 +42,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
     /** @brief Référence à l’interface principale (générée par l’UI Designer). */
     private final gui_HeatMyFloor gui;
     /** @brief Modèle de la salle (grille logique et meubles). */
-    private final SalleDeBain salle;
+    private final SalleDeBainDTO salle;
     /** @brief Panneau de grille (rendu visuel et utilitaires comme @c getCellsize). */
     private final GridPanel gridPanel;
     /** @brief Association bouton → type de meuble à instancier. */
@@ -48,7 +51,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
     private final JLayeredPane layeredPane;
     /** @brief Zoom du gridPanel */
     private final Zoom zoom;
-
+    private Controleur salleCtrl;
     private ElementMobile meubleSelectionne = null;
 
     /** @brief Bouton actuellement en déplacement (null si aucun). */
@@ -70,13 +73,14 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
     /**
      * @brief Constructeur du contrôleur de Drag & Drop.
      * @param gui          Référence à l’UI principale.
-     * @param salle        Modèle de salle pour placer/valider les meubles.
+     * @param controleur        Modèle de salle pour placer/valider les meubles.
      * @param gridPanel    Grille de rendu où déposer les meubles.
      * @param layeredPane  Couche Swing utilisée pour afficher l’élément en survol.
      */
-    public dragController(gui_HeatMyFloor gui, SalleDeBain salle, GridPanel gridPanel,
+    public dragController(gui_HeatMyFloor gui, Controleur controleur, GridPanel gridPanel,
                           JLayeredPane layeredPane, Zoom zoom) {
-        this.salle = salle;
+        this.salleCtrl = controleur;
+        this.salle = salleCtrl.getSalleDeBain();
         this.gridPanel = gridPanel;
         this.gui = gui;
         this.zoom = zoom;
@@ -185,12 +189,12 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         int pixelToCoordY = salle.getLength() - 1 - cellYFromTop;
 
 
-        //créer le meuble avec sa position
+        //créer et placer le meuble avec sa position
         Domaine.Point position = new Domaine.Point(pixelToCoordX, pixelToCoordY);
-        ElementMobile meuble = new ElementMobile(position, meubleActuel);
+        //MeubleDTO meuble = new MeubleDTO(position, meubleActuel, 6, 8 );
 
-        //placer le meuble
-        boolean disponible = salle.placerMeuble(meuble);
+
+        boolean disponible = salleCtrl.ajouterMeuble(meubleActuel.name(), position.getPositionX(), position.getPositionY(), 6,8);
 
         if (!disponible) {
             JOptionPane.showMessageDialog(null, "Impossible de placer le meuble");}
