@@ -23,7 +23,6 @@ package Domaine;
  * des objets meubles placés dans la salle de bain.
  */
 public enum Meublier {
-//
 
     COMPTOIR,
     ARMOIRE,

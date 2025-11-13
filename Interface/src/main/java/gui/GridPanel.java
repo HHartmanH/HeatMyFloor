@@ -82,7 +82,7 @@ public class GridPanel extends JPanel {
         setBackground(Color.gray);
 
         this.zoom = new Zoom(this);
-
+//      this  this.meubleSelectionne = salleDeBainCtrl.
         menuMeuble = new JPopupMenu();
 
         JMenuItem miSupprimer = new JMenuItem("Supprimer");
