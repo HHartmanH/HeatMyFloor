@@ -9,8 +9,11 @@
  */
 package Domaine;
 
+import DomaineDTO.MeubleDTO;
+
 import java.util.ArrayList;
 import java.util.List;
+
 
 
 /**
@@ -26,16 +29,13 @@ import java.util.List;
  */
 public class Nodes {
 
-    /** @brief Coordonnée X de la node dans la grille. */
     int x;
-    /** @brief Coordonnée Y de la node dans la grille. */
     int y;
-    /** @brief Indique si la zone (cellule) est disponible pour y placer un objet. */
     boolean zoneDisponible;
-    /** @brief Indique si la zone (cellule) est actuellement occupée. */
     boolean occupe;
-    /** @brief Liste des nodes voisines (utile pour certaines opérations spatiales). */
     List<Nodes> voisin;
+
+
 
     /**
      * @brief Constructeur d’une node (cellule) du quadrillage.
@@ -107,6 +107,7 @@ public class Nodes {
     public void setOccupe(boolean espaceLibre) {
         this.occupe = espaceLibre;
     }
+
 
     /**
      * @brief Vérifie si la cellule est occupée.

@@ -32,19 +32,13 @@ import java.awt.event.*;
 
 public class GridPanel extends JPanel {
 
-    /** @brief Taille d’une cellule en pixels. */
+
     private int CELLSIZE = 50;
-    /** @brief Modèle de la pièce (grille + meubles). */
     private Controleur salleDeBainCtrl;
-    /** @brief Gestionnaire de zoom et translation appliqués au rendu. */
     private Zoom zoom;
 
-
-    /** @brief Meuble actuellement sélectionné (null si aucun). */
     private MeubleDTO meubleSelectionne;
-    /** @brief Menu contextuel affiché lorsqu’un meuble est sous le curseur. */
     private JPopupMenu menuMeuble;
-    /** @brief Menu contextuel affiché lorsqu’aucun meuble n’est sous le curseur (menu “pièce”). */
     private JPopupMenu menuPiece;
 
     /**
@@ -226,16 +220,11 @@ public class GridPanel extends JPanel {
 
         Graphics2D g2 = (Graphics2D) g.create();
 
-        /** Pan & zoom */
+        //Pan & zoom
         g2.translate(zoom.getTranslateX(), zoom.getTranslateY());
         g2.scale(zoomHandler, zoomHandler);
 
 
-
-        /**  Section en partie fournie par ChatGPT - 2025-10-12
-         * Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
-         * La logique des for loop a été prise de chat GPT
-         */
         int width = (int) (getWidth() / zoomHandler);
         int height = (int) (getHeight() / zoomHandler);
 
@@ -258,7 +247,10 @@ public class GridPanel extends JPanel {
 
         g2.setColor(Color.darkGray);
 
-        /** grille */
+        //Section en partie fournie par ChatGPT - 2025-10-12
+        // Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
+        // La logique des for loop a été prise de chat GPT
+        //grille
         for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
             g2.drawLine(x, 0, x, gridMaxY);
         }
@@ -267,8 +259,7 @@ public class GridPanel extends JPanel {
         }
         //fin chat GPT
 
-        /** Contour */
-
+        //Contour
         int contourX = (drawEndX -  drawStartX) + 20;
         int contourY = (drawEndY -  drawStartY) + 20;
 
@@ -277,16 +268,18 @@ public class GridPanel extends JPanel {
         g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
 
 
-        /** noeuds (vert/rouge) */
+        //noeuds (vert/rouge)
         int marge = CELLSIZE / 15;
 
         for (int x = 0; x < salleDeBainCtrl.getSalleDeBain().getWitdh(); x++){
             for (int y = 0; y < salleDeBainCtrl.getSalleDeBain().getLength(); y++){
                 NodesDTO nodeDTO = salleDeBainCtrl.getNode(x, y);
+                if (nodeDTO.getX() >= 0 && nodeDTO.getX() <= 2){
+                    nodeDTO.setOccupe(true);
+                }
                 if (nodeDTO.isZoneDisponible()) {
                     if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));
                     else g2.setColor(new Color(78, 198, 103));
-
                     int px = x * CELLSIZE;
                     int py =  toPixelYCell(y);
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
@@ -294,7 +287,7 @@ public class GridPanel extends JPanel {
             }
         }
 
-        /** meubles (rectangle bleus) */
+        //meubles (rectangle bleus)
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
             int px = meuble.getPositionMeubleDTO_X() * CELLSIZE;
             int py = toPixelYRect(meuble.getPositionMeubleDTO_Y(), meuble.getLengthDTO());
@@ -306,7 +299,7 @@ public class GridPanel extends JPanel {
 
         }
 
-        /** contour sélection (jaune) */
+        //contour sélection (jaune)
         if (meubleSelectionne != null) {
             int px = meubleSelectionne.getPositionMeubleDTO_X() * CELLSIZE;
             int py = toPixelYRect(meubleSelectionne.getPositionMeubleDTO_Y(),

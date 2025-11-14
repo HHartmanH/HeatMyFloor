@@ -156,7 +156,7 @@ public class SalleDeBain {
             }
         }
 
-        if (buffer > 0){
+        if (buffer > 0) {
             for (int i = x - buffer; i <= x + w + buffer -1; i++) {
                 for (int j = y - buffer; j <= y + l + buffer -1; j++) {
                     if (i >=0 && i < width && j >= 0 && j < length ) {
@@ -165,6 +165,14 @@ public class SalleDeBain {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private void setOcccupeZoneFil(int x, int y, int w, int l, boolean occupe){
+        for (int dx = 0; dx < w; dx++) {
+            for (int dy = 0; dy < l; dy++) {
+                grid[x + dx][y + dy].setOccupe(occupe);
             }
         }
     }

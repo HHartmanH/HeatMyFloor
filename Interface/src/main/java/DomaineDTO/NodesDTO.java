@@ -27,4 +27,7 @@ public class NodesDTO
     public int getY(){return y;}
     public boolean isZoneDisponible(){return zoneDisponible;}
     public boolean isOccupe(){return occupe;}
+    public void setOccupe(boolean espaceLibre) {
+        this.occupe = espaceLibre;
+    }
 }
