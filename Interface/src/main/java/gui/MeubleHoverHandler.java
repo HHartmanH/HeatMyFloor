@@ -13,7 +13,7 @@ import Inputs.Zoom;
 public class MeubleHoverHandler extends MouseMotionAdapter {
 
     private GridPanel gridPanel;
-   private Controleur salleDeBainCtrl;
+    private Controleur salleDeBainCtrl;
     private Zoom zoom;
     private MeubleDTO meubleSurvoler;
     private SalleDeBainDTO salle;

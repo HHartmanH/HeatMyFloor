@@ -53,7 +53,9 @@ public class Main {
 
             //Hover
             gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(controleur, new Zoom(gridPanel), gridPanel);
+            Inputs.selectionManager select = new Inputs.selectionManager(salle, controleur, new Zoom(gridPanel), gridPanel);
             gridPanel.addMouseMotionListener(hover);
+            gridPanel.addMouseListener(select);
 
             //drag & drop
             JLayeredPane layeredPane = frame.getLayeredPane();

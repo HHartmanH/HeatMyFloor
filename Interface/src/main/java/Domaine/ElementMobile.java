@@ -12,15 +12,13 @@ import java.util.UUID;
 public class ElementMobile {
     /** @brief Position actuelle du meuble dans la salle (coordonnées x, y). */
     private Point position;
-    /** @brief Référence vers l’objet Meublier associé (type du meuble). */
     private Meublier meuble;
-    /** @brief Largeur personnalisée du meuble (si différente de la valeur par défaut). */
     private Integer meublewidth = null;
-    /** @brief Longueur personnalisée du meuble (si différente de la valeur par défaut). */
     private Integer meubleLength = null;
     private final String id = UUID.randomUUID().toString();
     private boolean isDrain = false;
     private boolean isChauffant = false;
+    private boolean selectionne;
     /**
      * @brief Constructeur de la classe ElementMobile.
      * Crée un meuble mobile à une position donnée avec un type de meuble spécifique.
@@ -126,4 +124,16 @@ public class ElementMobile {
 
     }
     public String getId()  { return id; }
+
+    /**
+     * @brief Getter de la variable selectionne
+     * @return Retourne l'état du boolean de la variable selectionne
+     */
+    public boolean getSelectionne() { return selectionne; }
+
+    /**
+     * @brief Donne un valeur boolean à la variable selectionne
+     * @param selectionne Un boolean représentant l'état selectionne
+     */
+    public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
 }

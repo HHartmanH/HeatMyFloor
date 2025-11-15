@@ -1,10 +1,6 @@
 package DomaineDTO;
 
 import Domaine.ElementMobile;
-import Domaine.Meublier;
-import Domaine.Point;
-
-import java.util.UUID;
 
 public class MeubleDTO {
     public int positionX;
@@ -12,12 +8,16 @@ public class MeubleDTO {
     public int width;
     public int length;
     public String id;
+    private boolean selectionne;
+
+
     public MeubleDTO(ElementMobile meuble) {
         this.id = meuble.getId();
         this.width= meuble.getWidth();
         this.length = meuble.getLength();
         this.positionX=meuble.getPosition().getPositionX();
         this.positionY=meuble.getPosition().getPositionY();
+        this.selectionne = meuble.getSelectionne();
 
     }
 
@@ -26,4 +26,6 @@ public class MeubleDTO {
     public int getPositionMeubleDTO_Y() { return positionY; }
     public int getWidthDTO() { return width; }
     public int getLengthDTO() { return length; }
+    public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
+    public boolean getSelectionne() { return selectionne; }
 }

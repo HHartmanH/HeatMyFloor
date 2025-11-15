@@ -274,9 +274,6 @@ public class GridPanel extends JPanel {
         for (int x = 0; x < salleDeBainCtrl.getSalleDeBain().getWitdh(); x++){
             for (int y = 0; y < salleDeBainCtrl.getSalleDeBain().getLength(); y++){
                 NodesDTO nodeDTO = salleDeBainCtrl.getNode(x, y);
-                if (nodeDTO.getX() >= 0 && nodeDTO.getX() <= 2){
-                    nodeDTO.setOccupe(true);
-                }
                 if (nodeDTO.isZoneDisponible()) {
                     if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));
                     else g2.setColor(new Color(78, 198, 103));
@@ -310,6 +307,19 @@ public class GridPanel extends JPanel {
             g2.setColor(Color.YELLOW);
             g2.setStroke(new BasicStroke(3));
             g2.drawRect(px, py, w, h);
+        }
+
+        if (meubleSelectionne != null) {
+            int px = meubleSelectionne.getPositionMeubleDTO_X() * CELLSIZE;
+            int py = toPixelYRect(meubleSelectionne.getPositionMeubleDTO_Y(),
+                    meubleSelectionne.getLengthDTO());
+            int w = meubleSelectionne.getWidthDTO() * CELLSIZE;
+            int h = meubleSelectionne.getLengthDTO() * CELLSIZE;
+
+            g2.setColor(Color.ORANGE);
+            g2.setStroke(new BasicStroke(3));
+            g2.drawRect(px, py, w, h);
+
         }
 
         g2.dispose();
