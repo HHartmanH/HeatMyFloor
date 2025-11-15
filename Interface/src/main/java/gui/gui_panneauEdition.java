@@ -1,15 +1,12 @@
 package gui;
 
 import Controleur.Controleur;
-import Domaine.ElementMobile;
 import DomaineDTO.MeubleDTO;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import static java.util.logging.Level.parse;
 
 public class gui_panneauEdition extends JPanel
 {
@@ -43,20 +40,20 @@ public class gui_panneauEdition extends JPanel
         JTabbedPane sub = new JTabbedPane();
 
         // Map des tailles par défaut: {nom -> [w,l]}
-        Map<String,int[]> SANS_DRAIN = new LinkedHashMap<>();
-        SANS_DRAIN.put("Comptoir",       new int[]{3,3});
-        SANS_DRAIN.put("Armoire",        new int[]{3,3});
-        SANS_DRAIN.put("Sèche-serviette",new int[]{3,1});
-        SANS_DRAIN.put("Plinthe",        new int[]{4,1});
-        SANS_DRAIN.put("Convecteur",     new int[]{3,1});
-        SANS_DRAIN.put("Calorifère",     new int[]{3,1});
+        Map<String,String> SANS_DRAIN = new LinkedHashMap<>();
+        SANS_DRAIN.put("Comptoir",       "COMPTOIR");
+        SANS_DRAIN.put("Armoire",        "AMOIRE");
+        SANS_DRAIN.put("Sèche-serviette","SECHESERVIETTE");
+        SANS_DRAIN.put("Plinthe",        "PLINTHE");
+        SANS_DRAIN.put("Convecteur",     "CONVECTEUR");
+        SANS_DRAIN.put("Calorifère",     "CALORIFERE");
 
-        Map<String,int[]> AVEC_DRAIN = new LinkedHashMap<>();
-        AVEC_DRAIN.put("Douche",  new int[]{3,3});
-        AVEC_DRAIN.put("Bain",    new int[]{3,3});
-        AVEC_DRAIN.put("Lavabo",  new int[]{2,2});
-        AVEC_DRAIN.put("Toilette",new int[]{2,3});
-        AVEC_DRAIN.put("Vanité",   new int[]{3,2}); // ajuste si besoin
+        Map<String,String> AVEC_DRAIN = new LinkedHashMap<>();
+        AVEC_DRAIN.put("Douche",  "DOUCHE");
+        AVEC_DRAIN.put("Bain",    "BAIN");
+        AVEC_DRAIN.put("Lavabo",  "LAVABO");
+        AVEC_DRAIN.put("Toilette","TOILETTE");
+        AVEC_DRAIN.put("Vanité",   "VANITE");
 
         sub.addTab("Meubles sans drain",
                 makeElementsSubTab("Sans drain", SANS_DRAIN));
@@ -70,7 +67,7 @@ public class gui_panneauEdition extends JPanel
         add(tabs, BorderLayout.CENTER);
     }
     /** Sous-onglet Éléments : palette + formulaire d’ajout (même contrôleur que le formulaire d’origine). */
-    private JComponent makeElementsSubTab(String title, Map<String,int[]> defaults)
+    private JComponent makeElementsSubTab(String title, Map<String, String> defaults)
     {
         JPanel root = new JPanel();
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
@@ -95,18 +92,23 @@ public class gui_panneauEdition extends JPanel
         JButton bAdd = new JButton("Ajouter");
         bAdd.addActionListener(e -> {
             String nom = String.valueOf(cbNom.getSelectedItem());
+
             try
             {
                 int x = parse(tfX), y = parse(tfY), w = parse(tfW), l = parse(tfL);
+
                 if (!controleur.ajouterMeuble(nom, x, y, w, l)) {
                     JOptionPane.showMessageDialog(this,
-                            "Placement impossible (hors salle ou zone tampon).");
+                                    "Hors zone ou Décalez de oldlarg ou Oldlong + 6 entre deux meubles.");
                 } else {
                     gridPanel.repaint();
+
+
                 }
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(this, "Entrées non valides.");
             }
+
         });
 
         JPanel formWrap = new JPanel();

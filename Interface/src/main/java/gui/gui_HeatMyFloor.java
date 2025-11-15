@@ -125,7 +125,7 @@ public class gui_HeatMyFloor {
     private JMenuItem redoButton;
     private JMenu editMenu;
 
-    public void connecterSalle(SalleDeBainDTO salle, gui.GridPanel gridPanel) {
+    public void connecterSalle(Controleur salleDeBainCtrl, gui.GridPanel gridPanel) {
         apply.addActionListener(e -> {
             try {
                 int longueur = Integer.parseInt(textField3.getText().trim()); // Longueur

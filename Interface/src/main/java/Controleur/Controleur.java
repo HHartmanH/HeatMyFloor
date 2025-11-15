@@ -77,6 +77,7 @@ public class Controleur {
      */
     public boolean ajouterMeuble(String nom,int positionX, int positionY,int widht, int length)
     {
+
         //Créer un objet point représentant la position
         Point position = new Point(positionX, positionY);
 
@@ -92,9 +93,12 @@ public class Controleur {
 
         //Ajouter le meuble
         try {
-            boolean ok = PieceCree.placerMeuble(meublePlace);
+            PieceCree.placerMeuble(meublePlace);
+
             notifier();
+
             return true;
+
         } catch (IllegalArgumentException ex) {
             return false;
         }
@@ -175,8 +179,6 @@ public class Controleur {
         return new NodesDTO(PieceCree.getNode(x, y));
     }
 
-//    private boolean checkSalle() {
-//        return salle != null;
-//    }
+
 
 }

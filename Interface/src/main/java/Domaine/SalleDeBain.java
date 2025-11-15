@@ -192,7 +192,8 @@ public class SalleDeBain {
         final int buffer = 3;
 
         if (!zoneLibre(x, y, w, l, buffer)) {
-            return false;
+            throw new IllegalArgumentException("Zone occupée ou trop proche d’un autre meuble");
+
         }
         setOccupeZone(x, y, w, l, true, buffer);
         meubles.add(meuble);

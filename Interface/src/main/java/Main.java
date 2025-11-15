@@ -32,12 +32,12 @@ public class Main {
             //Test création de la salle de bain + ajouter meuble avec le controleur
 
             controleur.createSalleDeBain(50,50);
-            controleur.ajouterMeuble("DOUCHE",Position_douche.getPositionX(), Position_douche.getPositionY(), 6,8);
+         //   controleur.ajouterMeuble("DOUCHE",Position_douche.getPositionX(), Position_douche.getPositionY(), 6,8);
             GridPanel gridPanel = new GridPanel(controleur);
 
             gui_HeatMyFloor mainWindow = new gui_HeatMyFloor();
 
-            mainWindow.connecterSalle(salle, gridPanel);
+            mainWindow.connecterSalle(controleur, gridPanel);
             gridPanel.setPreferredSize(new Dimension(850, 0));
 
             JFrame frame = new JFrame("Heat My Floor");
