@@ -19,6 +19,7 @@ package gui;
 
 //import Domaine.Controleur;
 import Domaine.Nodes;
+import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.NodesDTO;
 import Inputs.Zoom;
@@ -32,12 +33,11 @@ import java.awt.event.*;
 
 public class GridPanel extends JPanel {
 
-
     private int CELLSIZE = 50;
     private Controleur salleDeBainCtrl;
     private Zoom zoom;
-
     private MeubleDTO meubleSelectionne;
+    private DrainDTO  drainSelectionne;
     private JPopupMenu menuMeuble;
     private JPopupMenu menuPiece;
 
@@ -69,21 +69,21 @@ public class GridPanel extends JPanel {
 
     /**
      * @brief Constructeur : initialise l’affichage, le gestionnaire de zoom et les menus contextuels.
-     //* @param salle Référence vers le modèle de pièce à rendre.
+    //* @param salle Référence vers le modèle de pièce à rendre.
      */
     public GridPanel(Controleur salleDeBainCtrl) {
         this.salleDeBainCtrl = salleDeBainCtrl;
         setBackground(Color.gray);
 
         this.zoom = new Zoom(this);
-//      this  this.meubleSelectionne = salleDeBainCtrl.
+
         menuMeuble = new JPopupMenu();
 
         JMenuItem miSupprimer = new JMenuItem("Supprimer");
         miSupprimer.addActionListener(e -> {
             if (meubleSelectionne != null) {
 
-                this.salleDeBainCtrl.supprimerMeuble(meubleSelectionne.getIdDTO());
+                this.salleDeBainCtrl.supprimerMeubleDrain(meubleSelectionne.getIdDTO(), meubleSelectionne.getIdDTO());
                 meubleSelectionne = null;
                 repaint();
             }
@@ -220,11 +220,16 @@ public class GridPanel extends JPanel {
 
         Graphics2D g2 = (Graphics2D) g.create();
 
-        //Pan & zoom
+        /** Pan & zoom */
         g2.translate(zoom.getTranslateX(), zoom.getTranslateY());
         g2.scale(zoomHandler, zoomHandler);
 
 
+
+        /**  Section en partie fournie par ChatGPT - 2025-10-12
+         * Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
+         * La logique des for loop a été prise de chat GPT
+         */
         int width = (int) (getWidth() / zoomHandler);
         int height = (int) (getHeight() / zoomHandler);
 
@@ -247,10 +252,7 @@ public class GridPanel extends JPanel {
 
         g2.setColor(Color.darkGray);
 
-        //Section en partie fournie par ChatGPT - 2025-10-12
-        // Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
-        // La logique des for loop a été prise de chat GPT
-        //grille
+        /** grille */
         for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
             g2.drawLine(x, 0, x, gridMaxY);
         }
@@ -259,7 +261,8 @@ public class GridPanel extends JPanel {
         }
         //fin chat GPT
 
-        //Contour
+        /** Contour */
+
         int contourX = (drawEndX -  drawStartX) + 20;
         int contourY = (drawEndY -  drawStartY) + 20;
 
@@ -268,7 +271,7 @@ public class GridPanel extends JPanel {
         g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
 
 
-        //noeuds (vert/rouge)
+        /** noeuds (vert/rouge) */
         int marge = CELLSIZE / 15;
 
         for (int x = 0; x < salleDeBainCtrl.getSalleDeBain().getWitdh(); x++){
@@ -277,6 +280,7 @@ public class GridPanel extends JPanel {
                 if (nodeDTO.isZoneDisponible()) {
                     if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));
                     else g2.setColor(new Color(78, 198, 103));
+
                     int px = x * CELLSIZE;
                     int py =  toPixelYCell(y);
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
@@ -284,7 +288,7 @@ public class GridPanel extends JPanel {
             }
         }
 
-        //meubles (rectangle bleus)
+        /** meubles (rectangle bleus) */
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
             int px = meuble.getPositionMeubleDTO_X() * CELLSIZE;
             int py = toPixelYRect(meuble.getPositionMeubleDTO_Y(), meuble.getLengthDTO());
@@ -293,10 +297,18 @@ public class GridPanel extends JPanel {
 
             g2.setColor(Color.BLUE);
             g2.fillRect(px, py, widthMeuble, heightMeuble);
-
         }
 
-        //contour sélection (jaune)
+        for (DrainDTO drain : salleDeBainCtrl.getListeDrainDTO()) {
+            int positionX = drain.getPositionDrainDTOX() * CELLSIZE;
+            int positionY = toPixelYRect(drain.getPositionDrainDTOY(), drain.getDiametreDTO());
+            int diametre = drain.getDiametreDTO() * CELLSIZE;
+
+            g2.setColor(Color.BLACK);
+            g2.fillRect(positionX, positionY, diametre, diametre);
+        }
+
+        /** contour sélection (jaune) */
         if (meubleSelectionne != null) {
             int px = meubleSelectionne.getPositionMeubleDTO_X() * CELLSIZE;
             int py = toPixelYRect(meubleSelectionne.getPositionMeubleDTO_Y(),
@@ -307,19 +319,6 @@ public class GridPanel extends JPanel {
             g2.setColor(Color.YELLOW);
             g2.setStroke(new BasicStroke(3));
             g2.drawRect(px, py, w, h);
-        }
-
-        if (meubleSelectionne != null) {
-            int px = meubleSelectionne.getPositionMeubleDTO_X() * CELLSIZE;
-            int py = toPixelYRect(meubleSelectionne.getPositionMeubleDTO_Y(),
-                    meubleSelectionne.getLengthDTO());
-            int w = meubleSelectionne.getWidthDTO() * CELLSIZE;
-            int h = meubleSelectionne.getLengthDTO() * CELLSIZE;
-
-            g2.setColor(Color.ORANGE);
-            g2.setStroke(new BasicStroke(3));
-            g2.drawRect(px, py, w, h);
-
         }
 
         g2.dispose();
@@ -336,5 +335,13 @@ public class GridPanel extends JPanel {
 
     public MeubleDTO getMeubleCourant() {
         return meubleSelectionne;
+    }
+
+    /**
+     * @brief Permet de récupérer le drain courant sous forme de DTO
+     * @return le drain courant sous forme de DTO
+     */
+    public DrainDTO getDrainCourant() {
+        return drainSelectionne;
     }
 }

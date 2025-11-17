@@ -19,6 +19,7 @@ public class ElementMobile {
     private boolean isDrain = false;
     private boolean isChauffant = false;
     private boolean selectionne;
+
     /**
      * @brief Constructeur de la classe ElementMobile.
      * Crée un meuble mobile à une position donnée avec un type de meuble spécifique.

@@ -27,7 +27,7 @@ public enum Meublier {
     COMPTOIR,
     ARMOIRE,
     DOUCHE,
-    TOLETTE,
+    TOILETTE,
     BAIN,
     LAVABO,
     VANITE,

@@ -9,7 +9,8 @@
  * La classe gère :
  * - la création et l’initialisation de la grille ;
  * - la vérification de disponibilité d’espace ;
- * - la gestion de la position et de la taille des meubles ;
+ * - la modification de la position et de la taille des meubles ;
+ * - la modification de la position et de la taille des drain
  * - la redimension de la salle de bain avec préservation du contenu.
  */
 package Domaine;
@@ -40,6 +41,7 @@ public class SalleDeBain {
     private Nodes[][] grid;
     /** @brief Liste des meubles présents dans la salle. */
     private List<ElementMobile> meubles;
+    private List<Drain> drains_presents;
 
     /**
      * @brief Constructeur principal de la salle de bain.
@@ -52,6 +54,7 @@ public class SalleDeBain {
         this.length = length;
         this.grid = new Nodes[width][length];
         this.meubles = new ArrayList<>();
+        this.drains_presents = new ArrayList<>();
         initGrid();
     }
 
@@ -112,11 +115,19 @@ public class SalleDeBain {
     }
 
     /**
-     * @brief Retourne la liste des meubles actuellement présents dans la salle.
+     * @brief Retourne la liste des meubles présents dans la salle.
      * @return Une liste d’objets @ref ElementMobile.
      */
     public List<ElementMobile> getMeubles() {
         return meubles;
+    }
+
+    /**
+     * @brief Permet de récupérer la liste des drains présents dans la salle
+     * @return Une liste d'objet contenant des objets Drain
+     */
+    public List<Drain> getDrains() {
+        return drains_presents;
     }
 
     /**
@@ -150,6 +161,8 @@ public class SalleDeBain {
      * @param occupe true pour marquer la zone occupée, false pour la libérer.
      */
     private void setOccupeZone(int x, int y, int w, int l, boolean occupe, int buffer) {
+
+
         for (int dx = 0; dx < w; dx++) {
             for (int dy = 0; dy < l; dy++) {
                 grid[x + dx][y + dy].setOccupe(occupe);
@@ -178,18 +191,24 @@ public class SalleDeBain {
     }
 
     /**
-     * @brief Place un meuble dans la salle s’il y a suffisamment d’espace.
+     * @brief Permet de placer un meuble ou un élément chauffant dans la salle s’il y a suffisamment d’espace.
      * @param meuble L’objet @ref ElementMobile à placer.
      * @return true si le placement a réussi, false sinon.
      */
     public boolean placerMeuble(ElementMobile meuble) {
-        //Récuération des différents paramètre du meuble
+        //Récuération des différents paramètres du meuble
         int w = meuble.getWidth();
         int l = meuble.getLength();
         int x = meuble.getPosition().getPositionX();
         int y = meuble.getPosition().getPositionY();
+        boolean chauffant = meuble.isChauffant();
 
-        final int buffer = 3;
+        if (chauffant) {
+            int buffer = 8;
+        }
+        else{
+            int buffer = 3;
+        }
 
         if (!zoneLibre(x, y, w, l, buffer)) {
             throw new IllegalArgumentException("Zone occupée ou trop proche d’un autre meuble");
@@ -232,7 +251,7 @@ public class SalleDeBain {
     public boolean modifierPositionMeuble(ElementMobile meuble, int x, int y) {
         ElementMobile cible = null;
         for (ElementMobile m : meubles) {
-            if (m == meuble) { cible = m; break; }
+            if (m == meuble) { cible = m; break;}
         }
         if (cible == null) return false;
 
@@ -251,7 +270,6 @@ public class SalleDeBain {
         cible.setPosition(x, y);
         setOccupeZone(x, y, w, l, true, buffer);
         return true;
-
     }
 
     /**
@@ -271,6 +289,19 @@ public class SalleDeBain {
         int oldW = m.getWidth();
         int oldL = m.getLength();
 
+        String id = m.getId();
+
+        Drain cibleDrain = null;
+        for (Drain d : drains_presents) {
+            if(d.getId().equals(id)) {
+                cibleDrain = d;
+                int diam = d.getDiametre();
+                int bufferDrain = d.getBuffer();
+                setOccupeZone(x, y, diam, diam, false, bufferDrain);
+                break;
+            }
+        }
+
         final int buffer = 3;
 
         setOccupeZone(x, y, oldW, oldL, false, buffer);
@@ -282,6 +313,12 @@ public class SalleDeBain {
 
         m.setCustomSize(newW, newL);
         setOccupeZone(x, y, newW, newL, true, buffer);
+
+        if(cibleDrain != null) {
+            int diamDrain = cibleDrain.getDiametre();
+            int bufferDrain = cibleDrain.getBuffer();
+            setOccupeZone(x, y, diamDrain, diamDrain, true, bufferDrain);
+        }
         return true;
     }
 
@@ -294,7 +331,7 @@ public class SalleDeBain {
      * @param newLength Nouvelle longueur de la salle (en cellules).
      * @return true si la redimension a été effectuée avec succès, false sinon.
      */
-    public synchronized boolean redimensionner(int newWidth, int newLength) {
+    public synchronized boolean redimensionnerSalle(int newWidth, int newLength) {
         final int buffer = 3;
         if (newWidth < 1 || newLength < 1) return false;
         for (ElementMobile m : meubles) {
@@ -303,7 +340,7 @@ public class SalleDeBain {
             int w = m.getWidth();
             int l = m.getLength();
             if (x + w > newWidth || y + l > newLength) {
-                return false; // un meuble dépasserait -> on refuse
+                return false;
             }
         }
         this.width  = newWidth;
@@ -317,6 +354,113 @@ public class SalleDeBain {
             int l = m.getLength();
             setOccupeZone(x, y, w, l, true, buffer);
         }
+        return true;
+    }
+
+    /**
+     * @brief Permet de placer des meubles avec un drain
+     * @param drain un objet Drain à placer
+     * @param meuble un objet ElementMobile à placer.
+     * @return Un booléen indiquant si le drain et le meuble ont été placés avec succès
+     */
+    public boolean placerMeubleDrain(Drain drain, ElementMobile meuble) {
+        int position_y = drain.getPositionY();
+        int position_x = drain.getPositionX();
+        int longeurDrain = drain.getDiametre();
+        int largeurDrain = drain.getDiametre();
+        int largeurMeuble = meuble.getWidth();
+        int longeurMeuble = meuble.getLength();
+        String id = meuble.getId();
+
+        drain.setID(id);
+
+        if (meuble.getMeublier() == Meublier.TOILETTE){
+            drain.setBuffer(10);
+        }
+
+       int bufferDrain = drain.getBuffer();
+       int bufferMeuble = 3;
+
+        if (!zoneLibre(position_x, position_y, largeurDrain, longeurDrain, buffer)) {
+            return false;
+        }
+
+
+        setOccupeZone(position_x, position_y, largeurDrain, longeurDrain, true, bufferDrain);
+        setOccupeZone(position_x, position_y, largeurMeuble, longeurMeuble, true, bufferMeuble);
+
+        drains_presents.add(drain);
+        meubles.add(meuble);
+
+        return true;
+    }
+
+    /**
+     * @brief Retire un meuble et son drain de la salle et libère sa zone.
+     * @param meuble L’objet lementMobile à retirer.
+     * @param drain L'objet Drain à retirer
+     * @return un boolean indiquant si le meuble et son drain ont été retirés avec succès.
+     */
+    public boolean enleverMeubleDrain(ElementMobile meuble, Drain drain) {
+        if(!meubles.contains(meuble) && !drains_presents.contains(drain)) return false;
+
+        int x = meuble.getPosition().getPositionX();
+        int y = meuble.getPosition().getPositionY();
+        int w = meuble.getWidth();
+        int l = meuble.getLength();
+
+        int xDrain = drain.getPositionX();
+        int yDrain = drain.getPositionY();
+        int diametre = drain.getDiametre();
+
+        int bufferMeuble = 3;
+        int bufferDrain = drain.getBuffer();
+
+        setOccupeZone(x, y, w, l, false, bufferMeuble);
+        setOccupeZone(xDrain, yDrain, diametre, diametre, false, bufferDrain);
+
+        meubles.remove(meuble);
+        drains_presents.remove(drain);
+
+        return true;
+    }
+
+    /**
+     * @brief Permet de modifier la position d'un drain
+     * @param drain un objet Drain représentant le drain à déplacer
+     * @param newPositionX un entier indiquant la nouvelle position du drain selon l'axe des abcisses
+     * @param newPositionY un entier indiquant la nouvelle position du drain selon l'axe des ordonnées
+     * @return un booléen indiquant si la modification a été effectuée avec succès ou non
+     */
+    public boolean modifierPositionDrain(Drain drain, int newPositionX, int newPositionY) {
+
+        Drain cible = null;
+
+        int buffer = drain.getBuffer();
+        int diametre = drain.getDiametre();
+
+        for (Drain dr: drains_presents) {
+            if (dr == drain) {
+                cible = dr;
+                break;
+            }
+        }
+
+        if (!zoneLibre(newPositionX, newPositionY, diametre, diametre, buffer) || cible == null) {
+            return false;
+        }
+
+        drains_presents.remove(cible);
+
+        int oldPositionX = drain.getPositionX();
+        int oldPositionY = drain.getPositionY();
+        setOccupeZone(oldPositionX, oldPositionY, diametre, diametre, false, buffer);
+
+        setOccupeZone(newPositionX, newPositionY, diametre, diametre, true, buffer);
+        cible.setPosition(newPositionX, newPositionY);
+
+        drains_presents.add(cible);
+
         return true;
     }
 

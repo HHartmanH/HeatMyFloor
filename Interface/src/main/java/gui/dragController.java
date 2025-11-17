@@ -86,7 +86,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         this.zoom = zoom;
         this.boutonEnum = new HashMap<>();
         this.layeredPane = layeredPane;
-        boutonEnum.put(gui.getToiletteButton(), Meublier.TOLETTE);
+        boutonEnum.put(gui.getToiletteButton(), Meublier.TOILETTE);
         boutonEnum.put(gui.getLavaboButton(), Meublier.LAVABO);
         boutonEnum.put(gui.getSecheServiteButton(), Meublier.SECHESERVIETTE);
         boutonEnum.put(gui.getArmoireButton(), Meublier.ARMOIRE);
@@ -102,7 +102,6 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
             bouton.addMouseListener(this);
             bouton.addMouseMotionListener(this);
         }
-
     }
 
     /**
@@ -112,7 +111,6 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
     @Override
     public void mousePressed(MouseEvent e) {
 
-        //Boucle pour choisir les caractérisqtiques du meubles selon le bouton choisi
         for (JButton clicButton : boutonEnum.keySet()) {
             //On prend le la source du components où la souris à cliqué
             if (clicButton == e.getSource()) {
@@ -197,7 +195,9 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         boolean disponible = salleCtrl.ajouterMeuble(meubleActuel.name(), position.getPositionX(), position.getPositionY(), 6,8);
 
         if (!disponible) {
-            JOptionPane.showMessageDialog(null, "Impossible de placer le meuble");}
+            JOptionPane.showMessageDialog(null, "Impossible de placer le meuble");
+        }
+
 
         //redessiner
         gridPanel.repaint();

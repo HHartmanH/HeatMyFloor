@@ -1,12 +1,16 @@
 package gui;
 
 import Controleur.Controleur;
+import Domaine.ElementMobile;
+import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
+
+import static java.util.logging.Level.parse;
 
 public class gui_panneauEdition extends JPanel
 {
@@ -40,20 +44,20 @@ public class gui_panneauEdition extends JPanel
         JTabbedPane sub = new JTabbedPane();
 
         // Map des tailles par défaut: {nom -> [w,l]}
-        Map<String,String> SANS_DRAIN = new LinkedHashMap<>();
-        SANS_DRAIN.put("Comptoir",       "COMPTOIR");
-        SANS_DRAIN.put("Armoire",        "AMOIRE");
-        SANS_DRAIN.put("Sèche-serviette","SECHESERVIETTE");
-        SANS_DRAIN.put("Plinthe",        "PLINTHE");
-        SANS_DRAIN.put("Convecteur",     "CONVECTEUR");
-        SANS_DRAIN.put("Calorifère",     "CALORIFERE");
+        Map<String,int[]> SANS_DRAIN = new LinkedHashMap<>();
+        SANS_DRAIN.put("Comptoir",       new int[]{3,3});
+        SANS_DRAIN.put("Armoire",        new int[]{3,3});
+        SANS_DRAIN.put("Sèche-serviette",new int[]{3,1});
+        SANS_DRAIN.put("Plinthe",        new int[]{4,1});
+        SANS_DRAIN.put("Convecteur",     new int[]{3,1});
+        SANS_DRAIN.put("Calorifère",     new int[]{3,1});
 
-        Map<String,String> AVEC_DRAIN = new LinkedHashMap<>();
-        AVEC_DRAIN.put("Douche",  "DOUCHE");
-        AVEC_DRAIN.put("Bain",    "BAIN");
-        AVEC_DRAIN.put("Lavabo",  "LAVABO");
-        AVEC_DRAIN.put("Toilette","TOILETTE");
-        AVEC_DRAIN.put("Vanité",   "VANITE");
+        Map<String,int[]> AVEC_DRAIN = new LinkedHashMap<>();
+        AVEC_DRAIN.put("Douche",  new int[]{3,3});
+        AVEC_DRAIN.put("Bain",    new int[]{3,3});
+        AVEC_DRAIN.put("Lavabo",  new int[]{2,2});
+        AVEC_DRAIN.put("Toilette",new int[]{2,3});
+        AVEC_DRAIN.put("Vanité",   new int[]{3,2}); // ajuste si besoin
 
         sub.addTab("Meubles sans drain",
                 makeElementsSubTab("Sans drain", SANS_DRAIN));
@@ -66,8 +70,9 @@ public class gui_panneauEdition extends JPanel
         tabs.addTab("Éléments", elementsRoot);
         add(tabs, BorderLayout.CENTER);
     }
+
     /** Sous-onglet Éléments : palette + formulaire d’ajout (même contrôleur que le formulaire d’origine). */
-    private JComponent makeElementsSubTab(String title, Map<String, String> defaults)
+    private JComponent makeElementsSubTab(String title, Map<String,int[]> defaults)
     {
         JPanel root = new JPanel();
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
@@ -89,26 +94,44 @@ public class gui_panneauEdition extends JPanel
         form.add(new JLabel("Largeur :")); form.add(tfW);
         form.add(new JLabel("Longueur :"));form.add(tfL);
 
+        JTextField inputDiametre = null;
+
+        if ("Avec drain".equals(title)){
+            inputDiametre = new JTextField("2", 4);
+
+            form.add(new JLabel("Diamètre drain : "));
+            form.add(inputDiametre);
+        }
+
+        JTextField inputDiamFinal = inputDiametre;
+
         JButton bAdd = new JButton("Ajouter");
         bAdd.addActionListener(e -> {
             String nom = String.valueOf(cbNom.getSelectedItem());
-
-            try
-            {
+            try {
                 int x = parse(tfX), y = parse(tfY), w = parse(tfW), l = parse(tfL);
 
-                if (!controleur.ajouterMeuble(nom, x, y, w, l)) {
-                    JOptionPane.showMessageDialog(this,
-                                    "Hors zone ou Décalez de oldlarg ou Oldlong + 6 entre deux meubles.");
+                if ("Avec drain".equals(title)) {
+
+                    int diam = parse(inputDiamFinal);
+                    if (!controleur.ajouterMeubleDrain(nom, x, y, w, l, diam)) {
+                        JOptionPane.showMessageDialog(this,
+                                "Placement impossible avec drain (hors salle ou zone tampon)");
+                    } else {
+                        gridPanel.repaint();
+                    }
                 } else {
-                    gridPanel.repaint();
 
-
+                    if (!controleur.ajouterMeuble(nom, x, y, w, l)) {
+                        JOptionPane.showMessageDialog(this,
+                                "Placement impossible (hors salle ou zone tampon).");
+                    } else {
+                        gridPanel.repaint();
+                    }
                 }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Entrées non valides.");
-            }
-
+            }catch (NumberFormatException ex) {
+                        JOptionPane.showMessageDialog(this, "Entrées non valides.");
+                    }
         });
 
         JPanel formWrap = new JPanel();
@@ -135,9 +158,9 @@ public class gui_panneauEdition extends JPanel
         JPanel move = new JPanel(new GridLayout(0,2,6,6));
         move.add(new JLabel("new x :")); move.add(tfMoveX);
         move.add(new JLabel("new y :")); move.add(tfMoveY);
+
         JButton bMove = new JButton("Déplacer");
-        bMove.addActionListener(e ->
-        {
+        bMove.addActionListener(e -> {
 
             if (meuble == null) { msg("Clique d'abord un meuble."); return; }
             try {
@@ -149,8 +172,8 @@ public class gui_panneauEdition extends JPanel
         JButton bDel = new JButton("Supprimer");
         bDel.addActionListener(e -> {
             String id = gridPanel.getSelectedId();
-            if (id == null) { msg("Clique d'abord un meuble."); return; }
-            if (controleur.supprimerMeuble(meuble.getIdDTO())) gridPanel.clearSelection();
+            if (id == null) { msg("Clique d'abord un meuble."); return;}
+            if (controleur.supprimerMeubleDrain(meuble.getIdDTO(), meuble.getIdDTO())) gridPanel.clearSelection();
         });
 
         JPanel resize = new JPanel(new GridLayout(0,2,6,6));
@@ -173,13 +196,6 @@ public class gui_panneauEdition extends JPanel
         p.add(row1); p.add(row2); p.add(row3);
         return p;
     }
-
-
-
-
-
-
-
 
 
     // ---------- utilitaires UI ----------

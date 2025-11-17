@@ -5,7 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 
 public class Zoom extends MouseAdapter implements MouseWheelListener {
-    private double zoom = 1.0;
+    private double zoom = 0.1;
     private double translateX = 0;
     private double translateY = 0;
     private Point dragDebut;
@@ -29,7 +29,7 @@ public class Zoom extends MouseAdapter implements MouseWheelListener {
             zoom /= 1.1;
         }
 
-        zoom = Math.max(0.2, Math.min(zoom, 5.0));
+        if (zoom < 1e-9) zoom = 1e-9;
 
         double mouseX = e.getX();
         double mouseY = e.getY();
@@ -61,5 +61,4 @@ public class Zoom extends MouseAdapter implements MouseWheelListener {
     public double getZoom() {return zoom;}
     public double getTranslateX() {return translateX;}
     public double getTranslateY() {return translateY;}
-
 }

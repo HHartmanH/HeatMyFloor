@@ -9,6 +9,7 @@
 package Controleur;
 
 import Domaine.*;
+import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.NodesDTO;
 import DomaineDTO.SalleDeBainDTO;
@@ -25,9 +26,12 @@ public class Controleur {
     private SalleDeBain PieceCree;
     private  Meublier meublier;
     private ElementMobile element;
+    private Drain drain;
     private boolean nonChauffant = true;
     private boolean sansDrain = true;
-    List<MeubleDTO> listeMeublesDTO;
+    private List<MeubleDTO> listeMeublesDTO;
+    private List<DrainDTO> listeDrainDTO;
+
 
     /**
      * @brief Crée une nouvelle instance de salle de bain.
@@ -43,90 +47,182 @@ public class Controleur {
     }
 
     /** Convertiseurs d'objets du domaine en DTO de sortie*/
-
-    private MeubleDTO toDTO(ElementMobile m)
-    {
-
+    private MeubleDTO toDTO(ElementMobile m) {
         return new MeubleDTO(m);
+    }
+    private DrainDTO toDTO(Drain d){
+        return new DrainDTO(d);
     }
     private SalleDeBainDTO toDTO() {
         if (PieceCree == null) return null;
         listeMeublesDTO = PieceCree.getMeubles().stream().map(this::toDTO).toList();
+        listeDrainDTO = PieceCree.getDrains().stream().map(this::toDTO).toList();
         return new SalleDeBainDTO(PieceCree.getWidth(), PieceCree.getLength());
     }
 
-    public SalleDeBainDTO getSalleDeBain()
-    {
+
+    /**
+     * @brief Permet de récupérer l'objet SalleDeBain du DTO
+     * @return L'objet SalleDeBain en DTO
+     */
+    public SalleDeBainDTO getSalleDeBain() {
         return toDTO();
     }
-     public List<MeubleDTO>  getListeMeubleDTO()
-     {
+
+    /**
+     * @brief Permet de récupérer la liste des meubles présents à partir du DTO
+     * @return la liste des meubles présents sous forme de MeubleDTO
+     */
+    public List<MeubleDTO>  getListeMeubleDTO() {
          return (PieceCree == null)
                  ? List.of()
                  : PieceCree.getMeubles().stream().map(this::toDTO).toList();
-     }
+    }
+
+    /**
+     * @brief Permet de récupérer la liste des drains présents à partir du DTO
+     * @return la liste des drains présents sous forme de DrainDTO
+     */
+    public List<DrainDTO> getListeDrainDTO() {
+        return (PieceCree == null)
+                ? List.of()
+                : PieceCree.getDrains().stream().map(this::toDTO).toList();
+    }
+
     /**
      * @brief Ajoute un meuble dans la salle de bain.
      * Cette méthode instancie un nouvel objet @ref ElementMobile à la position spécifiée,
      * puis le place dans la salle via la méthode @ref SalleDeBain.placerMeuble().
      * @param positionX Coordonnée X du meuble (abscisse).
      * @param positionY Coordonnée Y du meuble (ordonnée).
-     * @param  nom correspondant a Élément de l’énumération @ref Meublier représentant le meuble à placer.
-     *              correspondant a la latgeur du meuble;
-     *             correspondant a la longueur du meuble;
+     * @param  nom correspondant a Élément de l’énumération Meublier représentant le meuble à placer.
+     * @param width correspondant a la largeur du meuble;
+     * @param length correspondant a la longueur du meuble;
      */
-    public boolean ajouterMeuble(String nom,int positionX, int positionY,int widht, int length)
-    {
-
-        //Créer un objet point représentant la position
+    public boolean ajouterMeuble(String nom, int positionX, int positionY,int width, int length) {
         Point position = new Point(positionX, positionY);
 
         for (Meublier m : Meublier.values()) {
             if (m.name().equalsIgnoreCase(nom)) {
                 meublier = m;
-
                 break;
             }
         }
-        //Créer un objet élément mobile
-        ElementMobile meublePlace = new ElementMobile(position, meublier, widht, length);
 
-        //Ajouter le meuble
+        ElementMobile meublePlace = new ElementMobile(position, meublier, width, length);
+
         try {
-            PieceCree.placerMeuble(meublePlace);
-
-            notifier();
-
-            return true;
-
+            boolean ok = PieceCree.placerMeuble(meublePlace);
+            if (ok) {
+                notifier();
+                return true;
+            }
+            else{
+                return false;
+            }
         } catch (IllegalArgumentException ex) {
             return false;
         }
     }
 
-    private ElementMobile findMeuble(String id_meuble)
-    {
+    /**
+     * @brief Permet de rajouter des meubles avec drain dans la salle de baion
+     * @param nom un String représentant le nom du meuble à ajouter
+     * @param positionX Coordonnée X du meuble et du drain (abscisse).
+     * @param positionY Coordonnée Y du meuble et du drain (ordonnée).
+     * @param width un entier correspondant à la largeur du meuble
+     * @param length un entier correspondant à la longeur du meuble
+     * @param diametre un entier correspondant au diametre du drain
+     * @return un booléen indiquant si le meuble ET le drain ont été ajoutés
+     */
+    public boolean ajouterMeubleDrain(String nom, int positionX, int positionY, int width, int length, int diametre){
+
+        Point position = new Point(positionX, positionY);
+
+        for (Meublier m : Meublier.values()) {
+            if (m.name().equalsIgnoreCase(nom)) {
+                meublier = m;
+                break;
+            }
+        }
+
+        ElementMobile meublePlace = new ElementMobile(position, meublier, width, length);
+        Drain drainPlace = new Drain(position, diametre);
+
+        try{
+            boolean meubleDrain = PieceCree.placerMeubleDrain(drainPlace, meublePlace);
+            if (meubleDrain) {
+                notifier();
+                return true;
+            }
+            else{
+                return false;
+            }
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+
+    }
+
+    /**
+     * @brief Permet de trouver un meuble dans la liste des meubles placés
+     * @param id_meuble un String représentant l'identifiant unique possédé par le meuble recherché
+     * @return un objet ElementMobile qui représente le meuble recherché
+     */
+    private ElementMobile findMeuble(String id_meuble) {
 
         for(ElementMobile e : PieceCree.getMeubles())
         {
-            if (e.getId().equals(id_meuble)) { element=e;}
+            if (e.getId().equals(id_meuble)){
+                element=e;
+                break;
+            }
+            else{
+                element = null;
+            }
         }
         return element;
     }
 
     /**
-     * @brief Supprime un meuble existant de la salle de bain.
-     * Cette méthode retire un objet @ref ElementMobile de la salle en appelant
-     * @ref SalleDeBain.enleverMeuble().
-     * @param id_meuble Objet @ref ElementMobile représentant le meuble à supprimer.
+     * @brief Permet de trouver un drain dans la liste des drain placés
+     * @param id_drain un String représentant l'identifiant unique possédé par le meuble recherché
+     * @return un objet Drain qui représente le drain recherché
      */
-    public boolean supprimerMeuble(String id_meuble)
-    {
-        element =  findMeuble(id_meuble);
-        boolean ok =PieceCree.enleverMeuble(element);
-        if(ok) notifier();
+    private Drain findDrain(String id_drain) {
+
+        for (Drain d : PieceCree.getDrains()){
+            if (d.getId().equals(id_drain)){
+                drain=d;
+                break;
+            }
+            else{
+                drain = null;
+            }
+        }
+        return drain;
+    }
+
+    /**
+     * @brief Supprime un meuble ainsi que son drain de la salle de bain
+     * @param id_meuble un String indiquant l'identifiant du meuble
+     * @param id_drain  un String indiquant l'identifiant du drain à supprimer
+     * @return Un boolean indiquant si la suppression a été effectuée avec succès ou non
+     */
+    public boolean supprimerMeubleDrain(String id_meuble, String id_drain) {
+        element = findMeuble(id_meuble);
+        drain = findDrain(id_drain);
+        boolean ok = false;
+        if (drain == null){
+            ok = PieceCree.enleverMeuble(element);
+        }
+        else{
+            ok = PieceCree.enleverMeubleDrain(element, drain);
+        }
+        if (ok) notifier();
         return ok;
     }
+
 
     /**
      * @brief Déplace un meuble déjà existant dans la salle.
@@ -136,14 +232,20 @@ public class Controleur {
      * @param positionX Nouvelle position du meuble sur l'axe des abscisses.
      * @param positionY Nouvelle position du meuble sur l'axe des ordonnées.
      */
-    public boolean deplacerMeuble(String id_meuble, int positionX, int positionY)
-    {
+    public boolean deplacerMeuble(String id_meuble, int positionX, int positionY) {
         element =  findMeuble(id_meuble);
         boolean ok = PieceCree.modifierPositionMeuble(element, positionX, positionY);
         if(ok) notifier();
         return ok;
     }
 
+    /**
+     * @brief Permet de modifier les dimensions d'un meuble
+     * @param id_meuble un string indiquant le nom du meuble
+     * @param newWidth un entier indiquant la nouvelle largeur du meuble
+     * @param newLength un entier indiquant la nouvelle longeur du meuble
+     * @return Un booléen indiquant si le meuble a bine été redimensionné ou non
+     */
     public boolean redimensionnerMeuble(String id_meuble, int newWidth, int newLength)
     {
         for(ElementMobile e : PieceCree.getMeubles())
@@ -155,16 +257,57 @@ public class Controleur {
         return ok;
     }
 
-    public boolean redimensionnerSalleDeBain(int newWidth, int newLength)
-    {
-       boolean ok= PieceCree.redimensionner(newWidth, newLength);
+    /**
+     * @brief Permet de modifier les dimensions de la salle de bain
+     * @param newWidth un entier indiquant la nouvelle largeur de la salle de bain
+     * @param newLength un entier indiquant la nouvelle longeur de la salle de bain
+     * @return un booléen indiquant si la redimension s'est effectuée avec succès
+     */
+    public boolean redimensionnerSalleDeBain(int newWidth, int newLength) {
+       boolean ok= PieceCree.redimensionnerSalle(newWidth, newLength);
        if(ok) notifier();
        return ok;
     }
 
+    /**
+     * @brief Permet de placer un drain dans la salle de bain
+     * @param positionX un entier représentant la coordonnée X du meuble (abscisse).
+     * @param positionY un entier représentant la coordonnée Y du meuble (ordonnée).
+     * @param diametre un entier représentant le diametre du drain
+     * @return un booléen indiquant si le drain a été placé avec succès ou non
+     */
+    /*
+    public boolean placerDrain(int positionX, int positionY, int diametre) {
+
+        Point positionDrain = new Point(positionX, positionY);
+
+        Drain drainPlace = new Drain(positionDrain, diametre);
+
+        boolean ok = PieceCree.placerDrain(drainPlace);
+        if(ok) notifier();
+        return ok;
+    }
+    */
+
+    /**
+     * @brief Permet de déplacer un drain qui se trouve déjà dans la salle de bain
+     * @param idDrain un String qui représente l'identifiant du drain
+     * @param newPositionX un entier représentant la coordonnée X du meuble (abscisse).
+     * @param newPositionY un entier représentant la coordonnée Y du meuble (ordonnée).
+     * @return un boolean indiquant si le drain a été déplacé avec succès ou non
+     */
+    public boolean deplacerDrain(String idDrain, int newPositionX, int newPositionY) {
+
+        Drain drainDeplace = findDrain(idDrain);
+
+        boolean ok = PieceCree.modifierPositionDrain(drainDeplace, newPositionX, newPositionY);
+        if (ok) notifier();
+        return ok;
+    }
+
+
 
     /** --------- Listeners vue --------- */
-
     public void onChange(Runnable listener) {
         listeners.add(listener);
     }
@@ -179,6 +322,8 @@ public class Controleur {
         return new NodesDTO(PieceCree.getNode(x, y));
     }
 
-
+//    private boolean checkSalle() {
+//        return salle != null;
+//    }
 
 }

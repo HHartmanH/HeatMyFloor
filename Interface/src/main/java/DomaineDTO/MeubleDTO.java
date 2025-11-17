@@ -18,7 +18,6 @@ public class MeubleDTO {
         this.positionX=meuble.getPosition().getPositionX();
         this.positionY=meuble.getPosition().getPositionY();
         this.selectionne = meuble.getSelectionne();
-
     }
 
     public String getIdDTO() { return id; }
