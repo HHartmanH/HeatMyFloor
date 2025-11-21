@@ -1,7 +1,10 @@
 package gui;
 
 import Controleur.SalleDeBainControleur;
+import Domaine.Rectangulaire;
+import Domaine.SalleDeBain;
 import Drawing.DrawingPanel;
+import Inputs.Zoom;
 
 import javax.swing.*;
 import java.awt.*;
@@ -86,15 +89,19 @@ public class RightSidebarPanel extends JPanel {
     // -------- sous-vues --------
 
     /** Sous-onglet Éléments : palette + formulaire d’ajout (même contrôleur que le formulaire d’origine). */
-    private JComponent makeElementsSubTab(String title, Map<String,int[]> defaults) {
+    private JComponent makeElementsSubTab(String title, Map<String,int[]> defaults)
+    {
         JPanel root = new JPanel();
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
 
         // Palette drag & drop
         PalettePanel palette = new PalettePanel();
         add(palette, BorderLayout.NORTH);
+//        gui_HeatMyFloor heat = new gui_HeatMyFloor();
+//        add(heat, BorderLayout.WEST);
 
-        grid.setTransferHandler(new DragController(controleur, grid));
+
+        // grid.setTransferHandler(new dragController(controleur, grid));
 
 
         root.add(Box.createVerticalStrut(8));

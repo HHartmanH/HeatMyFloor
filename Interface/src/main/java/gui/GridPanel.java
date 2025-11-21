@@ -10,6 +10,7 @@ package gui;
  */
 
 import Controleur.SalleDeBainControleur;
+import Domaine.ElementMobile;
 import Domaine.Nodes;
 import Inputs.Zoom;
 import DomaineDTO.MeubleDTO;
@@ -45,13 +46,15 @@ public class GridPanel extends JPanel {
     private final Zoom zoom;
 
     /** ID du meuble sélectionné (ou null). */
-    private String selectedId = null;
+     private String selectedId = null;
 
     /** Menus contextuels. */
     private final JPopupMenu menuMeuble = new JPopupMenu();
     private final JPopupMenu menuPiece  = new JPopupMenu();
+    private ElementMobile meubleSelectionne;
 
-    public GridPanel(SalleDeBainControleur ctrl) {
+    public GridPanel(SalleDeBainControleur ctrl)
+    {
         this.ctrl = ctrl;
         setBackground(Color.GRAY);
         this.zoom = new Zoom(this);
@@ -346,4 +349,7 @@ public class GridPanel extends JPanel {
         repaint();
     }
 
+    public void setMeubleHover(ElementMobile meubleHover){
+        this.meubleSelectionne = meubleHover;
+    }
 }

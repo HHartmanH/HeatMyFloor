@@ -28,12 +28,12 @@ public class PalettePanel extends JPanel {
     }
 
     /** Crée un bouton, lui attache l’export DnD (texte) et l’ajoute à la palette. */
-    private void addButton(String name) {
+    private JButton addButton(String name) {
         JButton b = new JButton(name);
         b.setFocusPainted(false);
 
 
-        b.setTransferHandler(new TransferHandler("text"));
+        b.setTransferHandler(new TransferHandler("Armoire"));
 
 
         b.addMouseMotionListener(new MouseMotionAdapter() {
@@ -47,7 +47,32 @@ public class PalettePanel extends JPanel {
 
         buttons.put(name, b);
         add(b);
+        return b;
     }
+
+    public JButton getArmoireButton() {
+        return addButton("Armoire");
+    };
+
+    public JButton getComptoirButton() {
+        return addButton("Comptoir  ");
+    };
+
+    public JButton getVaniteButton() {
+        return addButton("Vanité");
+    };
+
+    public JButton getConvecteurButton() {
+        return addButton("Convecteur");
+    };
+
+    public JButton getPlintheButton() {
+        return addButton("Plinthe");
+    };
+
+    public JButton getSecheServietteButton() {
+        return addButton("Sèche-serviette");
+    };
 
     /** Expose la map des boutons (nom → bouton) si besoin (optionnel). */
     public Map<String, JButton> getButtons() {
