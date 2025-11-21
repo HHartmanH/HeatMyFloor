@@ -30,16 +30,16 @@ import java.util.List;
  */
 public class SalleDeBain {
 
-    /** @brief Largeur de la salle de bain (nombre de cellules sur l’axe X). */
+    // @brief Largeur de la salle de bain (nombre de cellules sur l’axe X).
     private int width;
-    /** @brief Longueur de la salle de bain (nombre de cellules sur l’axe Y). */
+    // @brief Longueur de la salle de bain (nombre de cellules sur l’axe Y).
     private int length;
 
     final int buffer = 3;
 
-    /** @brief Grille de nodes représentant la salle de bain. */
+    // @brief Grille de nodes représentant la salle de bain. */
     private Nodes[][] grid;
-    /** @brief Liste des meubles présents dans la salle. */
+    // @brief Liste des meubles présents dans la salle. */
     private List<ElementMobile> meubles;
     private List<Drain> drains_presents;
 
@@ -93,12 +93,12 @@ public class SalleDeBain {
         return false;
     }
 
-    /** @brief Retourne la largeur de la salle (en cellules). */
+    // @brief Retourne la largeur de la salle (en cellules). */
     public int getWidth() {
         return width;
     }
 
-    /** @brief Retourne la longueur de la salle (en cellules). */
+    //@brief Retourne la longueur de la salle (en cellules). */
     public int getLength() {
         return length;
     }

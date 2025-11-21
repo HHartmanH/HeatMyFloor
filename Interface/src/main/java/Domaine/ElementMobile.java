@@ -10,7 +10,7 @@ package Domaine;
 import java.util.UUID;
 
 public class ElementMobile {
-    /** @brief Position actuelle du meuble dans la salle (coordonnées x, y). */
+    // @brief Position actuelle du meuble dans la salle (coordonnées x, y). */
     private Point position;
     private Meublier meuble;
     private Integer meublewidth = null;

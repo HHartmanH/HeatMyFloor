@@ -19,9 +19,9 @@ package Domaine;
  */
 public class Point {
 
-    /** @brief Coordonnée X du point (axe des abscisses). */
+    // @brief Coordonnée X du point (axe des abscisses). */
     private int positionX;
-    /** @brief Coordonnée Y du point (axe des ordonnées). */
+    // @brief Coordonnée Y du point (axe des ordonnées). */
     private int positionY;
 
     /**
