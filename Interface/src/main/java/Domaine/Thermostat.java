@@ -37,4 +37,18 @@ public class Thermostat {
     public void setPosition(int x, int y) {
         this.position = new Point(x, y);
     }
+
+    /**
+     * @brief Retourne la coordonnée X du thermostat.
+     */
+    public int getPositionX() {
+        return position.getPositionX();
+    }
+
+    /**
+     * @brief Retourne la coordonnée Y du thermostat.
+     */
+    public int getPositionY() {
+        return position.getPositionY();
+    }
 }

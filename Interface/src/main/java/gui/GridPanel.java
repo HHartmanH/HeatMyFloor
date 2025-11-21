@@ -25,6 +25,8 @@ import DomaineDTO.NodesDTO;
 import Inputs.Zoom;
 import Controleur.Controleur;
 import DomaineDTO.SalleDeBainDTO;
+import DomaineDTO.ThermostatDTO;
+
 
 
 import javax.swing.*;
@@ -306,6 +308,16 @@ public class GridPanel extends JPanel {
 
             g2.setColor(Color.BLACK);
             g2.fillRect(positionX, positionY, diametre, diametre);
+        }
+
+        /** thermostat (carré orange 1x1) */
+        ThermostatDTO thermostat = salleDeBainCtrl.getThermostatDTO();
+        if (thermostat != null) {
+            int tx = thermostat.getPositionX() * CELLSIZE;
+            int ty = toPixelYRect(thermostat.getPositionY(), 1); // hauteur logique = 1
+
+            g2.setColor(Color.ORANGE);
+            g2.fillRect(tx, ty, CELLSIZE, CELLSIZE);
         }
 
         /** contour sélection (jaune) */

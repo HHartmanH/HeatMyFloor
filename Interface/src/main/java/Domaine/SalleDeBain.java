@@ -42,6 +42,8 @@ public class SalleDeBain {
     // @brief Liste des meubles présents dans la salle. */
     private List<ElementMobile> meubles;
     private List<Drain> drains_presents;
+    private Thermostat thermostat = null;
+
 
     /**
      * @brief Constructeur principal de la salle de bain.
@@ -92,7 +94,6 @@ public class SalleDeBain {
     public boolean estZoneInterdite(int x, int y) {
         return false;
     }
-
     // @brief Retourne la largeur de la salle (en cellules). */
     public int getWidth() {
         return width;
@@ -460,6 +461,59 @@ public class SalleDeBain {
         cible.setPosition(newPositionX, newPositionY);
 
         drains_presents.add(cible);
+
+        return true;
+    }
+
+    public Thermostat getThermostat() {
+        return thermostat;
+    }
+
+    public boolean placerThermostat(Thermostat t) {
+        int x = t.getPositionX();
+        int y = t.getPositionY();
+
+        // Un seul thermostat autorisé
+        if (thermostat != null) return false;
+
+        // Vérifie disponibilité de la case
+        if (!nodeDisponible(x, y)) return false;
+
+        // Placer thermostat (1 × 1)
+        thermostat = t;
+        grid[x][y].setOccupe(true);
+
+        return true;
+    }
+
+    public boolean enleverThermostat() {
+        if (thermostat == null) return false;
+
+        int x = thermostat.getPositionX();
+        int y = thermostat.getPositionY();
+
+        grid[x][y].setOccupe(false);
+        thermostat = null;
+
+        return true;
+    }
+
+    public boolean modifierPositionThermostat(int newX, int newY) {
+        if (thermostat == null) return false;
+
+        // vérifie disponibilité
+        if (!nodeDisponible(newX, newY)) return false;
+
+        // libère l'ancienne case
+        int oldX = thermostat.getPositionX();
+        int oldY = thermostat.getPositionY();
+        grid[oldX][oldY].setOccupe(false);
+
+        // occupe la nouvelle case
+        grid[newX][newY].setOccupe(true);
+
+        // met à jour l’objet
+        thermostat.setPosition(newX, newY);
 
         return true;
     }

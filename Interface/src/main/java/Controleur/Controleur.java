@@ -13,6 +13,8 @@ import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.NodesDTO;
 import DomaineDTO.SalleDeBainDTO;
+import Domaine.Thermostat;
+import DomaineDTO.ThermostatDTO;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +29,7 @@ public class Controleur {
     private  Meublier meublier;
     private ElementMobile element;
     private Drain drain;
+    private Thermostat thermostat;
     private boolean nonChauffant = true;
     private boolean sansDrain = true;
     private List<MeubleDTO> listeMeublesDTO;
@@ -88,6 +91,18 @@ public class Controleur {
                 ? List.of()
                 : PieceCree.getDrains().stream().map(this::toDTO).toList();
     }
+
+    /**
+     * @brief Permet de récupérer le thermostat sous forme de DTO.
+     * @return Un ThermostatDTO ou null s'il n'y a pas de thermostat dans la salle.
+     */
+    public ThermostatDTO getThermostatDTO() {
+        if (PieceCree == null) return null;
+        Thermostat t = PieceCree.getThermostat();
+        if (t == null) return null;
+        return new ThermostatDTO(t);
+    }
+
 
     /**
      * @brief Ajoute un meuble dans la salle de bain.
@@ -163,6 +178,27 @@ public class Controleur {
         }
 
     }
+
+    /**
+     * @brief Ajoute un thermostat de taille 1x1 dans la salle de bain.
+     * Il ne peut y avoir qu'un seul thermostat dans la pièce.
+     * @param positionX Coordonnée X du thermostat.
+     * @param positionY Coordonnée Y du thermostat.
+     * @return true si le placement a réussi, false sinon.
+     */
+    public boolean ajouterThermostat(int positionX, int positionY) {
+        if (PieceCree == null) return false;
+
+        Thermostat t = new Thermostat(new Point(positionX, positionY));
+        boolean ok = PieceCree.placerThermostat(t);
+
+        if (ok) {
+            this.thermostat = t;
+            notifier();
+        }
+        return ok;
+    }
+
 
     /**
      * @brief Permet de trouver un meuble dans la liste des meubles placés
@@ -305,7 +341,36 @@ public class Controleur {
         return ok;
     }
 
+    /**
+     * @brief Déplace le thermostat s'il existe.
+     * @param newX Nouvelle coordonnée X.
+     * @param newY Nouvelle coordonnée Y.
+     * @return true si le déplacement a réussi, false sinon.
+     */
+    public boolean deplacerThermostat(int newX, int newY) {
+        if (PieceCree == null) return false;
+        if (PieceCree.getThermostat() == null) return false;
 
+        boolean ok = PieceCree.modifierPositionThermostat(newX, newY);
+        if (ok) notifier();
+        return ok;
+    }
+
+    /**
+     * @brief Supprime le thermostat présent dans la salle, s'il existe.
+     * @return true si la suppression a réussi, false sinon.
+     */
+    public boolean supprimerThermostat() {
+        if (PieceCree == null) return false;
+        if (PieceCree.getThermostat() == null) return false;
+
+        boolean ok = PieceCree.enleverThermostat();
+        if (ok) {
+            this.thermostat = null;
+            notifier();
+        }
+        return ok;
+    }
 
     /** --------- Listeners vue --------- */
     public void onChange(Runnable listener) {
