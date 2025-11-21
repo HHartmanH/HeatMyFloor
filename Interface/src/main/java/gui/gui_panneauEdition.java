@@ -21,8 +21,8 @@ public class gui_panneauEdition extends JPanel
 
 
     // champs communs “Opérations sur la sélection”
-    private final JTextField tfMoveX = new JTextField("100", 4);
-    private final JTextField tfMoveY = new JTextField("100", 4);
+    private final JTextField tfMoveX = new JTextField("9", 4);
+    private final JTextField tfMoveY = new JTextField("5", 4);
     private final JTextField tfResizeW = new JTextField("80", 4);
     private final JTextField tfResizeL = new JTextField("60", 4);
 
@@ -83,7 +83,7 @@ public class gui_panneauEdition extends JPanel
         form.setAlignmentX(LEFT_ALIGNMENT);
 
         JComboBox<String> cbNom = new JComboBox<>(defaults.keySet().toArray(String[]::new));
-        JTextField tfX = new JTextField("2", 4);
+        JTextField tfX = new JTextField("5", 4);
         JTextField tfY = new JTextField("2", 4);
         JTextField tfW = new JTextField("3", 4);
         JTextField tfL = new JTextField("3", 4);
@@ -151,7 +151,7 @@ public class gui_panneauEdition extends JPanel
     private JComponent buildSelectionOpsPanel()
     {
         JPanel p = new JPanel();
-        MeubleDTO meuble = gridPanel.getMeubleCourant();
+//        MeubleDTO meuble = gridPanel.getMeubleCourant();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
         p.add(separator("Opérations sur la sélection"));
 
@@ -161,18 +161,25 @@ public class gui_panneauEdition extends JPanel
 
         JButton bMove = new JButton("Déplacer");
         bMove.addActionListener(e -> {
+            MeubleDTO meuble = gridPanel.getMeubleCourant();
 
             if (meuble == null) { msg("Clique d'abord un meuble."); return; }
             try {
                 boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), parse(tfMoveX), parse(tfMoveY));
-                if (!ok) msg("Déplacement impossible (hors salle ou zone tampon).");
+
+                if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
+                } else {
+                    gridPanel.repaint();
+                }
+
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
         });
 
         JButton bDel = new JButton("Supprimer");
         bDel.addActionListener(e -> {
+            MeubleDTO meuble = gridPanel.getMeubleCourant();
             String id = gridPanel.getSelectedId();
-            if (id == null) { msg("Clique d'abord un meuble."); return;}
+            if (meuble.getIdDTO() == null) { msg("Clique d'abord un meuble."); return;}
             if (controleur.supprimerMeubleDrain(meuble.getIdDTO(), meuble.getIdDTO())) gridPanel.clearSelection();
         });
 
@@ -181,11 +188,15 @@ public class gui_panneauEdition extends JPanel
         resize.add(new JLabel("new longueur :")); resize.add(tfResizeL);
         JButton bResize = new JButton("Redimensionner");
         bResize.addActionListener(e -> {
-            String id = gridPanel.getSelectedId();
-            if (id == null) { msg("Clique d'abord un meuble."); return; }
+            MeubleDTO meuble = gridPanel.getMeubleCourant();
+
+            if (meuble.getIdDTO() == null) { msg("Clique d'abord un meuble."); return; }
             try {
                 boolean ok = controleur.redimensionnerMeuble(meuble.getIdDTO(), parse(tfResizeW), parse(tfResizeL));
-                if (!ok) msg("Taille impossible (hors salle ou zone tampon).");
+                if (!ok)
+                { msg("Taille impossible (hors salle ou zone tampon).");
+                }
+                else{gridPanel.repaint();}
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
         });
 

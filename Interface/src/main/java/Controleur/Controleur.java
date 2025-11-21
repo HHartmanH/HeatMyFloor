@@ -271,7 +271,9 @@ public class Controleur {
     public boolean deplacerMeuble(String id_meuble, int positionX, int positionY) {
         element =  findMeuble(id_meuble);
         boolean ok = PieceCree.modifierPositionMeuble(element, positionX, positionY);
-        if(ok) notifier();
+        if(ok) {
+            notifier();
+        }
         return ok;
     }
 

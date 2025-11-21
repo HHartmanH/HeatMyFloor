@@ -184,7 +184,8 @@ public class GridPanel extends JPanel {
                 if (e.isPopupTrigger()) {
                     updateSelectionFromMouse(e, false);
 
-                    if (meubleSelectionne != null) {
+                     if (meubleSelectionne != null) {
+                   // if (selectedId!=null){
                         menuMeuble.show(e.getComponent(), e.getX(), e.getY());
                     } else if (thermostatSelectionne != null) {
                         menuThermostat.show(e.getComponent(), e.getX(), e.getY());
@@ -400,15 +401,23 @@ public class GridPanel extends JPanel {
 
         /** contour sélection (jaune) */
         if (meubleSelectionne != null) {
-            int px = meubleSelectionne.getPositionMeubleDTO_X() * CELLSIZE;
-            int py = toPixelYRect(meubleSelectionne.getPositionMeubleDTO_Y(),
-                    meubleSelectionne.getLengthDTO());
-            int w = meubleSelectionne.getWidthDTO() * CELLSIZE;
-            int h = meubleSelectionne.getLengthDTO() * CELLSIZE;
+            for(MeubleDTO m : salleDeBainCtrl.getListeMeubleDTO()) {
+                if (m.getIdDTO().equals(meubleSelectionne.getIdDTO())) {
 
-            g2.setColor(Color.YELLOW);
-            g2.setStroke(new BasicStroke(3));
-            g2.drawRect(px, py, w, h);
+                    int px = m.getPositionMeubleDTO_X() * CELLSIZE;
+                    int py = toPixelYRect(m.getPositionMeubleDTO_Y(),
+                            m.getLengthDTO());
+                    int w = m.getWidthDTO() * CELLSIZE;
+                    int h = m.getLengthDTO() * CELLSIZE;
+
+                    g2.setColor(Color.YELLOW);
+                    g2.setStroke(new BasicStroke(3));
+                    g2.drawRect(px, py, w, h);
+
+                    break;
+                }
+            }
+
         }
 
         g2.dispose();
@@ -434,4 +443,6 @@ public class GridPanel extends JPanel {
     public DrainDTO getDrainCourant() {
         return drainSelectionne;
     }
+
+
 }
