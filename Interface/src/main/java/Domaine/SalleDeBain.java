@@ -387,7 +387,7 @@ public class SalleDeBain {
         }
 
 
-        setOccupeZone(position_x, position_y, largeurDrain, longeurDrain, true, bufferDrain);
+       // setOccupeZone(position_x, position_y, largeurDrain, longeurDrain, true, bufferDrain);
         setOccupeZone(position_x, position_y, largeurMeuble, longeurMeuble, true, bufferMeuble);
 
         drains_presents.add(drain);
