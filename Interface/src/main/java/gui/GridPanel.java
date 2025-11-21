@@ -40,8 +40,12 @@ public class GridPanel extends JPanel {
     private Zoom zoom;
     private MeubleDTO meubleSelectionne;
     private DrainDTO  drainSelectionne;
+    private ThermostatDTO thermostatSelectionne;
+
     private JPopupMenu menuMeuble;
     private JPopupMenu menuPiece;
+    private JPopupMenu menuThermostat;
+
 
     /**
      * @brief Convertit un indice de cellule Y (origine en bas dans la logique) en Y pixel
@@ -79,8 +83,9 @@ public class GridPanel extends JPanel {
 
         this.zoom = new Zoom(this);
 
+        /** --- Menu popup meuble ---*/
+        /** --- Menu popup supprimer meuble ---*/
         menuMeuble = new JPopupMenu();
-
         JMenuItem miSupprimer = new JMenuItem("Supprimer");
         miSupprimer.addActionListener(e -> {
             if (meubleSelectionne != null) {
@@ -90,7 +95,7 @@ public class GridPanel extends JPanel {
                 repaint();
             }
         });
-
+        /** --- Menu popup redimensionner meuble ---*/
         JMenuItem miResize = new JMenuItem("Redimensionner…");
         miResize.addActionListener(e -> {
             if (meubleSelectionne != null) {
@@ -112,11 +117,10 @@ public class GridPanel extends JPanel {
                 }
             }
         });
-
         menuMeuble.add(miSupprimer);
         menuMeuble.add(miResize);
 
-        /** --- Menu contextuel "pièce" ---*/
+        /** --- Menu popup pièce ---*/
         menuPiece = new JPopupMenu();
         JMenuItem miResizeRoom = new JMenuItem("Redimensionner la pièce…");
         miResizeRoom.addActionListener(e -> {
@@ -141,6 +145,27 @@ public class GridPanel extends JPanel {
         });
         menuPiece.add(miResizeRoom);
 
+        /** menu popup suprimer thermostat */
+        menuThermostat = new JPopupMenu();
+        JMenuItem miSupprThermo = new JMenuItem("Supprimer le thermostat");
+        miSupprThermo.addActionListener(e -> {
+            // S’il n’y a pas de thermostat, on ne fait rien de spécial
+            if (salleDeBainCtrl.getThermostatDTO() == null) {
+                JOptionPane.showMessageDialog(this,
+                        "Aucun thermostat à supprimer.");
+                return;
+            }
+
+            boolean ok = salleDeBainCtrl.supprimerThermostat();
+            if (ok) {
+                thermostatSelectionne = null; // comme pour meubleSelectionne
+                repaint();
+            }
+        });
+        menuThermostat.add(miSupprThermo);
+
+
+
         /** Gestion de la sélection et des menus contextuels */
         addMouseListener(new MouseAdapter() {
             @Override
@@ -155,9 +180,12 @@ public class GridPanel extends JPanel {
             private void handleClick(MouseEvent e) {
                 if (e.isPopupTrigger()) {
                     updateSelectionFromMouse(e, false);
+
                     if (meubleSelectionne != null) {
                         menuMeuble.show(e.getComponent(), e.getX(), e.getY());
-                    }else {
+                    } else if (thermostatSelectionne != null) {
+                        menuThermostat.show(e.getComponent(), e.getX(), e.getY());
+                    } else {
                         menuPiece.show(e.getComponent(), e.getX(), e.getY());
                     }
                     return;
@@ -179,6 +207,22 @@ public class GridPanel extends JPanel {
                 int cellYFromTop = (int)(worldY / CELLSIZE);
                 int cellY = GridPanel.this.salleDeBainCtrl.getSalleDeBain().length - 1 - cellYFromTop;
 
+                // Sélection du thermostat
+                ThermostatDTO t = salleDeBainCtrl.getThermostatDTO();
+                if (t != null && cellX == t.getPositionX() && cellY == t.getPositionY()) {
+                    if (toggle) {
+                        // clic gauche : toggle sélection
+                        thermostatSelectionne = (thermostatSelectionne == t) ? null : t;
+                    } else {
+                        // clic droit : juste sélectionner
+                        thermostatSelectionne = t;
+                    }
+                    // si on clique sur le thermostat, on désélectionne les meubles
+                    meubleSelectionne = null;
+                    repaint();
+                    return;
+                }
+
                 MeubleDTO nouveau = null;
                 for (MeubleDTO m : GridPanel.this.salleDeBainCtrl.getListeMeubleDTO()) {
                     int mx = m.getPositionMeubleDTO_X();
@@ -194,6 +238,9 @@ public class GridPanel extends JPanel {
                     meubleSelectionne = (nouveau == meubleSelectionne) ? null : nouveau;
                 } else {
                     meubleSelectionne = nouveau;
+                }
+                if (meubleSelectionne != null) {
+                    thermostatSelectionne = null;
                 }
                 repaint();
             }
@@ -318,6 +365,13 @@ public class GridPanel extends JPanel {
 
             g2.setColor(Color.ORANGE);
             g2.fillRect(tx, ty, CELLSIZE, CELLSIZE);
+
+            // contour jaune si le thermostat est sélectionné
+            if (thermostatSelectionne != null) {
+                g2.setColor(Color.YELLOW);
+                g2.setStroke(new BasicStroke(3));
+                g2.drawRect(tx, ty, CELLSIZE, CELLSIZE);
+            }
         }
 
         /** contour sélection (jaune) */
