@@ -19,6 +19,7 @@ public class ElementMobile {
     private boolean isDrain = false;
     private boolean isChauffant = false;
     private boolean selectionne;
+    private Drain drain;
 
     /**
      * @brief Constructeur de la classe ElementMobile.
@@ -137,4 +138,9 @@ public class ElementMobile {
      * @param selectionne Un boolean représentant l'état selectionne
      */
     public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
+
+    public void setIsDrain(boolean isDrain) { this.isDrain = isDrain; }
+
+    public Drain getDrain(){return drain;}
+    public void setDrain (Drain d){this.drain = d;}
 }

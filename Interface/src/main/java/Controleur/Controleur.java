@@ -29,6 +29,7 @@ public class Controleur {
     private  Meublier meublier;
     private ElementMobile element;
     private Drain drain;
+    private Drain drainPlace;
     private Thermostat thermostat;
     private boolean nonChauffant = true;
     private boolean sansDrain = true;
@@ -162,7 +163,9 @@ public class Controleur {
         }
 
         ElementMobile meublePlace = new ElementMobile(position, meublier, width, length);
-        Drain drainPlace = new Drain(position, diametre);
+        meublePlace.setIsDrain(true);
+         drainPlace = new Drain(position, diametre);
+            meublePlace.setDrain(drainPlace);
 
         try{
             boolean meubleDrain = PieceCree.placerMeubleDrain(drainPlace, meublePlace);
@@ -272,6 +275,12 @@ public class Controleur {
         element =  findMeuble(id_meuble);
         boolean ok = PieceCree.modifierPositionMeuble(element, positionX, positionY);
         if(ok) {
+            if(element.isDrain()){
+                Drain d = findDrain(drainPlace.getId());
+                d.setPosition(positionX ,positionY);
+            }
+
+
             notifier();
         }
         return ok;

@@ -2,6 +2,7 @@ package gui;
 
 import Controleur.Controleur;
 import Domaine.ElementMobile;
+import Domaine.Meublier;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 
@@ -57,7 +58,7 @@ public class gui_panneauEdition extends JPanel
         AVEC_DRAIN.put("Bain",    new int[]{3,3});
         AVEC_DRAIN.put("Lavabo",  new int[]{2,2});
         AVEC_DRAIN.put("Toilette",new int[]{2,3});
-        AVEC_DRAIN.put("Vanité",   new int[]{3,2}); // ajuste si besoin
+        AVEC_DRAIN.put("Vanité",   new int[]{3,2});
 
         sub.addTab("Meubles sans drain",
                 makeElementsSubTab("Sans drain", SANS_DRAIN));
@@ -165,21 +166,19 @@ public class gui_panneauEdition extends JPanel
 
             if (meuble == null) { msg("Clique d'abord un meuble."); return; }
             try {
-                boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), parse(tfMoveX), parse(tfMoveY));
+                    boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), parse(tfMoveX), parse(tfMoveY));
 
-                if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
-                } else {
-                    gridPanel.repaint();
-                }
-
+                    if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
+                    } else {
+                        gridPanel.repaint();
+                    }
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
         });
 
         JButton bDel = new JButton("Supprimer");
         bDel.addActionListener(e -> {
             MeubleDTO meuble = gridPanel.getMeubleCourant();
-            String id = gridPanel.getSelectedId();
-            if (meuble.getIdDTO() == null) { msg("Clique d'abord un meuble."); return;}
+            if (meuble == null) { msg("Clique d'abord un meuble."); return;}
             if (controleur.supprimerMeubleDrain(meuble.getIdDTO(), meuble.getIdDTO())) gridPanel.clearSelection();
         });
 
@@ -190,7 +189,7 @@ public class gui_panneauEdition extends JPanel
         bResize.addActionListener(e -> {
             MeubleDTO meuble = gridPanel.getMeubleCourant();
 
-            if (meuble.getIdDTO() == null) { msg("Clique d'abord un meuble."); return; }
+            if (meuble== null) { msg("Clique d'abord un meuble."); return; }
             try {
                 boolean ok = controleur.redimensionnerMeuble(meuble.getIdDTO(), parse(tfResizeW), parse(tfResizeL));
                 if (!ok)

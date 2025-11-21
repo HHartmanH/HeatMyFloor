@@ -18,6 +18,7 @@ public class DrainDTO {
     public int diametre;
     public String id;
 
+
     /**
      * @brief Constructeur de la classe DrainDTO
      * @param drain l'objet Drain à convertir en DrainDTO
@@ -25,6 +26,8 @@ public class DrainDTO {
     public DrainDTO(Drain drain) {
         this.position = drain.getPosition();
         this.diametre = drain.getDiametre();
+        this.id=drain.getId();
+
     }
 
     /**
@@ -66,5 +69,7 @@ public class DrainDTO {
     public int getDiametreDTO(){
         return diametre;
     }
+
+
 
 }

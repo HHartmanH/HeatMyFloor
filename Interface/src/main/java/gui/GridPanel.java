@@ -366,13 +366,12 @@ public class GridPanel extends JPanel {
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
             int px = meuble.getPositionMeubleDTO_X() * CELLSIZE;
             int py = toPixelYRect(meuble.getPositionMeubleDTO_Y(), meuble.getLengthDTO());
-            int widthMeuble = meuble.getWidthDTO()* CELLSIZE;
+            int widthMeuble = meuble.getWidthDTO() * CELLSIZE;
             int heightMeuble = meuble.getLengthDTO() * CELLSIZE;
 
             g2.setColor(Color.BLUE);
             g2.fillRect(px, py, widthMeuble, heightMeuble);
         }
-
         for (DrainDTO drain : salleDeBainCtrl.getListeDrainDTO()) {
             int positionX = drain.getPositionDrainDTOX() * CELLSIZE;
             int positionY = toPixelYRect(drain.getPositionDrainDTOY(), drain.getDiametreDTO());
@@ -381,6 +380,18 @@ public class GridPanel extends JPanel {
             g2.setColor(Color.BLACK);
             g2.fillRect(positionX, positionY, diametre, diametre);
         }
+
+//            // dessiner le drain si présent
+//            if (meuble.getDrainDTO() != null) {
+//                DrainDTO drain = meuble.getDrainDTO();
+//                int dx = (meuble.getPositionMeubleDTO_X() + drain.getPositionParDefautX()) * CELLSIZE;
+//                int dy = toPixelYRect(meuble.getPositionMeubleDTO_Y() + drain.getPositionParDefautY(), drain.getDiametreDTO());
+//                int diametre = drain.getDiametreDTO() * CELLSIZE;
+//
+//                g2.setColor(Color.BLACK);
+//                g2.fillRect(dx, dy, diametre, diametre);
+//            }
+
 
         /** thermostat (carré orange 1x1) */
         ThermostatDTO thermostat = salleDeBainCtrl.getThermostatDTO();

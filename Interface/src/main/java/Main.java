@@ -26,7 +26,7 @@ public class Main {
 
             //Test création de la salle de bain + ajouter meuble avec le controleur
             controleur.createSalleDeBain(50,50);
-            controleur.ajouterThermostat(0, 0);
+            //controleur.ajouterThermostat(0, 0);
             //   controleur.ajouterMeuble("DOUCHE",Position_douche.getPositionX(), Position_douche.getPositionY(), 6,8);
             GridPanel gridPanel = new GridPanel(controleur);
             gui_HeatMyFloor mainWindow = new gui_HeatMyFloor();

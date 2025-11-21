@@ -16,7 +16,6 @@ public class Drain {
     private String id = UUID.randomUUID().toString();
     private int buffer = 6;
 
-
     /**
      * @brief Constructeur de la classe Drain
      * @param position un objet de la classe Point représentant la position du drain
@@ -99,4 +98,6 @@ public class Drain {
     public void setID(String id){
         this.id = id;
     }
+
+
 }
