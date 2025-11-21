@@ -41,6 +41,8 @@ public class GridPanel extends JPanel {
     private MeubleDTO meubleSelectionne;
     private DrainDTO  drainSelectionne;
     private ThermostatDTO thermostatSelectionne;
+    private MeubleDTO meubleHover;          // <--- NOUVEAU
+
 
     private JPopupMenu menuMeuble;
     private JPopupMenu menuPiece;
@@ -70,7 +72,7 @@ public class GridPanel extends JPanel {
     }
     private String selectedId = null;
     public void setMeubleHover(MeubleDTO meubleHover){
-        this.meubleSelectionne = meubleHover;
+        this.meubleHover = meubleHover;
     }
 
     /**
@@ -174,10 +176,11 @@ public class GridPanel extends JPanel {
             public void mouseReleased(MouseEvent e) { handleClick(e); }
 
             /**
-             * @brief Gère le clic : clic droit = menu, clic gauche = (dé)sélection toggle.
+             * @brief Gère le clic : clic droit = menu, clic gauche = (dé)sélection toggle. Aide par ChatGPT
              * @param e Événement souris.
              */
             private void handleClick(MouseEvent e) {
+                // 1) Clic droit / menu contextuel : peut être déclenché sur pressed ou released selon l'OS
                 if (e.isPopupTrigger()) {
                     updateSelectionFromMouse(e, false);
 
@@ -190,10 +193,14 @@ public class GridPanel extends JPanel {
                     }
                     return;
                 }
-                if (e.getButton() == MouseEvent.BUTTON1) {
+
+                // 2) Clic gauche : on ne toggle que sur mousePressed
+                if (e.getButton() == MouseEvent.BUTTON1
+                        && e.getID() == MouseEvent.MOUSE_PRESSED) {
                     updateSelectionFromMouse(e, true);
                 }
             }
+
 
             /**
              * @brief Convertit la position souris → cellule et met à jour la sélection.
@@ -234,14 +241,31 @@ public class GridPanel extends JPanel {
                         break;
                     }
                 }
+
                 if (toggle) {
-                    meubleSelectionne = (nouveau == meubleSelectionne) ? null : nouveau;
+                    // Clic gauche
+                    if (nouveau == null) {
+                        // clic dans le vide → on désélectionne tout
+                        meubleSelectionne = null;
+                        thermostatSelectionne = null;
+                    } else {
+                        // clic sur un meuble → toggle sur ce meuble
+                        meubleSelectionne = (nouveau == meubleSelectionne) ? null : nouveau;
+                        if (meubleSelectionne != null) {
+                            thermostatSelectionne = null;   // si meuble sélectionné, thermostat désélectionné
+                        }
+                    }
                 } else {
+                    // Clic droit (popup) → juste mettre la sélection sur le meuble sous la souris
                     meubleSelectionne = nouveau;
+                    if (meubleSelectionne != null) {
+                        thermostatSelectionne = null;
+                    } else {
+                        // clic droit dans le vide → aucune sélection
+                        thermostatSelectionne = null;
+                    }
                 }
-                if (meubleSelectionne != null) {
-                    thermostatSelectionne = null;
-                }
+
                 repaint();
             }
         });
