@@ -10,7 +10,7 @@ public class MeubleDTO {
     public String id;
     private boolean selectionne;
     private String nomMeuble;
-    public boolean isDrain;
+    public boolean drain;
     private DrainDTO drainDTO;
 
 
@@ -21,9 +21,10 @@ public class MeubleDTO {
         this.positionX=meuble.getPosition().getPositionX();
         this.positionY=meuble.getPosition().getPositionY();
         this.selectionne = meuble.getSelectionne();
-        this.nomMeuble=meuble.toString();
+        this.drain = meuble.isDrain();
+/*        this.nomMeuble=meuble.toString();
         this.isDrain=meuble.isDrain();
-        this.drainDTO = new DrainDTO(meuble.getDrain());
+        this.drainDTO = new DrainDTO(meuble.getDrain());*/
     }
 
     public String getIdDTO() { return id; }
@@ -34,6 +35,6 @@ public class MeubleDTO {
     public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
     public boolean getSelectionne() { return selectionne; }
     public String getNomMeuble(){return nomMeuble;}
-    public boolean isDrain(){return isDrain;}
+    public boolean isDrain(){return drain;}
     public DrainDTO getDrainDTO(){return drainDTO;}
 }

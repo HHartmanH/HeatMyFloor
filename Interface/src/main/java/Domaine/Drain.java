@@ -15,6 +15,7 @@ public class Drain {
     private int diametre;
     private String id = UUID.randomUUID().toString();
     private int buffer = 6;
+    private boolean selectionne;
 
     /**
      * @brief Constructeur de la classe Drain
@@ -98,6 +99,20 @@ public class Drain {
     public void setID(String id){
         this.id = id;
     }
+
+
+    /**
+     * @brief Getter de la variable selectionne
+     * @return Retourne l'état du boolean de la variable selectionne
+     */
+    public boolean getSelectionne() { return selectionne; }
+
+    /**
+     * @brief Donne un valeur boolean à la variable selectionne
+     * @param selectionne Un boolean représentant l'état selectionne
+     */
+    public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
+
 
 
 }

@@ -2,6 +2,7 @@ package Inputs;
 
 import Controleur.Controleur;
 import Domaine.SalleDeBain;
+import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.SalleDeBainDTO;
 import gui.GridPanel;
@@ -13,8 +14,14 @@ public class selectionManager implements MouseListener {
     private SalleDeBainDTO salle;
     private Zoom zoom;
     private MeubleDTO meubleDTO;
+    private DrainDTO drainDTO;
     private GridPanel gridPanel;
     private Controleur salleDeBainCtrl;
+
+
+    private MeubleDTO meubleSelectionne;
+    private DrainDTO drainSelectionne;
+
 
     /**
      * Constructeur de la classe selectionManager
@@ -50,6 +57,21 @@ public class selectionManager implements MouseListener {
         return null;
     }
 
+    public DrainDTO getElementDrain(MouseEvent e) {
+        double worldX = (e.getX() - zoom.getTranslateX()) / zoom.getZoom();
+        double worldY = (e.getY() - zoom.getTranslateY()) / zoom.getZoom();
+        int cellX = (int)(worldX / gridPanel.getCellsize());
+        int cellYFromTop = (int)(worldY / gridPanel.getCellsize());
+        int cellY = salle.getLength() - 1 - cellYFromTop;
+
+        for (DrainDTO d : salleDeBainCtrl.getListeDrainDTO()) {
+            if (survolDrain(cellX, cellY, d)) {
+                return d;
+            }
+        }
+        return null;
+    }
+
     /**
      * @brief Caractéristique du meuble survoler par la souris, vérifie que c'est bien un meuble
      * @param cellX
@@ -66,39 +88,87 @@ public class selectionManager implements MouseListener {
         return cellX >= x && cellX < x + w && cellY >= y && cellY < y + l;
     }
 
+    private boolean survolDrain(int cellX, int cellY, DrainDTO d) {
+        int x = d.getPositionDrainDTOX();
+        int y = d.getPositionDrainDTOY();
+        int diametre = d.getDiametreDTO();
+
+        return cellX >= x && cellX < x + diametre && cellY >= y && cellY < y + diametre;
+    }
+
     /**
      * @brief Override de la méthode mouseClicked afin que lorsqu'on appuie sur le meuble en question
-     * dans une liste des meubles de la salle de bain, on va le meuble dans la liste.
+     * dans une liste des meubles de la salle de bain, on a le meuble dans la liste.
      * @param e L'événement qui doit être vérifié.
      */
     @Override
     public void mouseClicked(MouseEvent e) {
-        meubleDTO = getElementSelected(e);
+        meubleDTO  = getElementSelected(e);
 
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
             meuble.setSelectionne(false);
         }
 
-        if (meubleDTO != null) {
-            meubleDTO.setSelectionne(true);
+        for (DrainDTO d : salleDeBainCtrl.getListeDrainDTO()) {
+            d.setSelectionne(false);
+        }
 
-            //ChatGpt
-            //Test pour vérifier la selection de l'objet
+        meubleSelectionne = null;
+        drainSelectionne = null;
+
+        //On va chercher le drain
+        DrainDTO drainDTO = getElementDrain(e);
+        if (drainDTO != null) {
+            drainDTO.setSelectionne(true);
+            drainSelectionne = drainDTO;
+            meubleDTO = null;
+
+            //Test par chatGPT
+            System.out.println("Drain sélectionné : "
+                    + drainDTO.getIdDTO()
+                    + " | X=" + drainDTO.getPositionDrainDTOX()
+                    + " | Y=" + drainDTO.getPositionDrainDTOY()
+                    + " | D=" + drainDTO.getDiametreDTO()
+            );
+            //Fin test
+
+            gridPanel.setDrainSelectionne(drainSelectionne);
+            gridPanel.setMeubleSelectionne(null);
+            gridPanel.repaint();
+            return;
+        }
+
+        //On va chercher le meuble
+        MeubleDTO meuble = getElementSelected(e);
+        if (meuble != null) {
+            meubleDTO.setSelectionne(true);
+            meubleSelectionne = meubleDTO;
+
+            //Test ChatGPT
             System.out.println("Meuble sélectionné : "
                     + meubleDTO.getIdDTO()
                     + " | X=" + meubleDTO.getPositionMeubleDTO_X()
                     + " | Y=" + meubleDTO.getPositionMeubleDTO_Y()
                     + " | W=" + meubleDTO.getWidthDTO()
-                    + " | H=" + meubleDTO.getLengthDTO()
+                    + " | L=" + meubleDTO.getLengthDTO()
             );
-        } else {
-            System.out.println("Aucun meuble sélectionné.");
+            //fin Test
+
+            gridPanel.setMeubleSelectionne(meubleSelectionne);
+            gridPanel.setDrainSelectionne(null);
+            gridPanel.repaint();
+            return;
         }
-        //Fin test par Chat GPT
-
-
 
         gridPanel.repaint();
+    }
+
+    public DrainDTO getDrainSelectionne(){
+        return drainSelectionne;
+    }
+
+    public MeubleDTO getMeubleSelectionne(){
+        return meubleSelectionne;
     }
 
     @Override

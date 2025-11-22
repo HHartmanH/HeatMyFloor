@@ -17,6 +17,7 @@ public class DrainDTO {
     public Point position;
     public int diametre;
     public String id;
+    public boolean selectionne;
 
 
     /**
@@ -27,6 +28,7 @@ public class DrainDTO {
         this.position = drain.getPosition();
         this.diametre = drain.getDiametre();
         this.id=drain.getId();
+        this.selectionne = drain.getSelectionne();
 
     }
 
@@ -62,6 +64,7 @@ public class DrainDTO {
         return getPosition().getPositionY();
     }
 
+
     /**
      * @brief Permet de récupérer le diamètre du DrainDTO
      * @return un entier qui correspond au diamètre du DrainDTO
@@ -69,6 +72,11 @@ public class DrainDTO {
     public int getDiametreDTO(){
         return diametre;
     }
+
+
+
+    public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
+    public boolean getSelectionne() { return selectionne; }
 
 
 

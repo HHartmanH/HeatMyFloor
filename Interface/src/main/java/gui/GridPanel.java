@@ -26,7 +26,7 @@ import Inputs.Zoom;
 import Controleur.Controleur;
 import DomaineDTO.SalleDeBainDTO;
 import DomaineDTO.ThermostatDTO;
-
+import Inputs.selectionManager;
 
 
 import javax.swing.*;
@@ -41,7 +41,8 @@ public class GridPanel extends JPanel {
     private MeubleDTO meubleSelectionne;
     private DrainDTO  drainSelectionne;
     private ThermostatDTO thermostatSelectionne;
-    private MeubleDTO meubleHover;          // <--- NOUVEAU
+    private MeubleDTO meubleHover;// <--- NOUVEAU
+    private selectionManager selectionManager;
 
 
     private JPopupMenu menuMeuble;
@@ -71,9 +72,21 @@ public class GridPanel extends JPanel {
         return(salleDeBainCtrl.getSalleDeBain().getLength()-(y+h))*CELLSIZE;
     }
     private String selectedId = null;
+
     public void setMeubleHover(MeubleDTO meubleHover){
         this.meubleHover = meubleHover;
     }
+
+    public void setDrainSelectionne(DrainDTO drain) {
+        this.drainSelectionne = drain;
+        this.repaint();
+    }
+
+    public void setMeubleSelectionne(MeubleDTO m) {
+        this.meubleSelectionne = m;
+    }
+
+
 
     /**
      * @brief Constructeur : initialise l’affichage, le gestionnaire de zoom et les menus contextuels.
@@ -82,8 +95,12 @@ public class GridPanel extends JPanel {
     public GridPanel(Controleur salleDeBainCtrl) {
         this.salleDeBainCtrl = salleDeBainCtrl;
         setBackground(Color.gray);
-
         this.zoom = new Zoom(this);
+        this.selectionManager = new selectionManager(salleDeBainCtrl.getSalleDeBain(), salleDeBainCtrl, zoom,
+                this);
+
+        addMouseListener(this.selectionManager);
+
 
         /** --- Menu popup meuble ---*/
         /** --- Menu popup supprimer meuble ---*/
@@ -428,6 +445,20 @@ public class GridPanel extends JPanel {
                     break;
                 }
             }
+
+        }
+
+        drainSelectionne = this.selectionManager.getDrainSelectionne();
+        if (drainSelectionne != null) {
+            meubleSelectionne = null;
+                    int px = drainSelectionne.getPositionDrainDTOX() * CELLSIZE;
+                    int py = toPixelYRect(drainSelectionne.getPositionDrainDTOY(),
+                            drainSelectionne.getDiametreDTO());
+                    int diametre = drainSelectionne.getDiametreDTO() * CELLSIZE;
+
+                    g2.setColor(Color.red);
+                    g2.setStroke(new BasicStroke(3));
+                    g2.drawRect(px, py, diametre, diametre);
 
         }
 
