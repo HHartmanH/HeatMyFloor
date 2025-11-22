@@ -380,6 +380,12 @@ public class SalleDeBain {
             return false;
         }
 
+        boolean inWidth = position_x + largeurDrain <= position_x + largeurMeuble;
+        boolean inLength = position_y + longeurDrain <= position_y + longeurMeuble;
+
+        if (!inWidth || !inLength) {
+            return false;
+        }
 
         setOccupeZone(position_x, position_y, largeurDrain, longeurDrain, true, bufferDrain);
         setOccupeZone(position_x, position_y, largeurMeuble, longeurMeuble, true, bufferMeuble);
