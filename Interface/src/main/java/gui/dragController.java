@@ -39,35 +39,22 @@ import javax.swing.*;
  */
 public class dragController extends MouseMotionAdapter implements MouseListener{
 
-    /** @brief Référence à l’interface principale (générée par l’UI Designer). */
     private final gui_HeatMyFloor gui;
-    /** @brief Modèle de la salle (grille logique et meubles). */
     private final SalleDeBainDTO salle;
-    /** @brief Panneau de grille (rendu visuel et utilitaires comme @c getCellsize). */
     private final GridPanel gridPanel;
-    /** @brief Association bouton → type de meuble à instancier. */
     public HashMap<JButton, Meublier> boutonEnum;
-    /** @brief Panneau superposé permettant d’afficher le bouton en mode “drag”. */
     private final JLayeredPane layeredPane;
-    /** @brief Zoom du gridPanel */
     private final Zoom zoom;
     private Controleur salleCtrl;
     private ElementMobile meubleSelectionne = null;
 
-    /** @brief Bouton actuellement en déplacement (null si aucun). */
     JButton boutonActuel = null;
-    /** @brief Type de meuble correspondant au bouton en déplacement. */
     Meublier meubleActuel = null;
 
-    /** @brief Décalage interne clic/bouton pour un drag fluide. */
     Point offset;
-    /** @brief Sauvegarde X d’origine du bouton (avant drag). */
     int initX = 0;
-    /** @brief Sauvegarde Y d’origine du bouton (avant drag). */
     int initY = 0;
-    /** @brief Position X du pointeur au moment du press. */
     int sourisX = 0;
-    /** @brief Position Y du pointeur au moment du press. */
     int sourisY = 0;
 
     /**

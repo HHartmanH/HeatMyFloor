@@ -48,6 +48,7 @@ public class GridPanel extends JPanel {
     private JPopupMenu menuMeuble;
     private JPopupMenu menuPiece;
     private JPopupMenu menuThermostat;
+    private JPopupMenu menuDrain;
 
 
     /**
@@ -101,6 +102,26 @@ public class GridPanel extends JPanel {
 
         addMouseListener(this.selectionManager);
 
+        // --- Menu popup drain (Seulement redimension du drain) ---
+        menuDrain = new JPopupMenu();
+        JMenuItem modifDrain = new JMenuItem("Modifer diamètre");
+        modifDrain.addActionListener(e -> {
+            if (drainSelectionne != null){
+                String newDiam = JOptionPane.showInputDialog("Entrez le nouveau diamètre du drain :");
+                if (newDiam != null){
+                    try{
+                        int newDiamInt = Integer.parseInt(newDiam.trim());
+                        boolean ok = salleDeBainCtrl.ModifierTailleDrain(drainSelectionne.getIdDTO(), newDiamInt);
+                        if (ok){
+                            repaint();
+                        }
+                    } catch (NumberFormatException ex){
+                        JOptionPane.showMessageDialog(this, "Valeurs invalides.", "Erreur", JOptionPane.ERROR_MESSAGE );
+                    }
+                }
+            }
+        });
+        menuDrain.add(modifDrain);
 
         /** --- Menu popup meuble ---*/
         /** --- Menu popup supprimer meuble ---*/
@@ -201,8 +222,9 @@ public class GridPanel extends JPanel {
                 if (e.isPopupTrigger()) {
                     updateSelectionFromMouse(e, false);
 
-                     if (meubleSelectionne != null) {
-                   // if (selectedId!=null){
+                    if (drainSelectionne != null) {
+                        menuDrain.show(e.getComponent(), e.getX(), e.getY());
+                    } else if (meubleSelectionne != null) {
                         menuMeuble.show(e.getComponent(), e.getX(), e.getY());
                     } else if (thermostatSelectionne != null) {
                         menuThermostat.show(e.getComponent(), e.getX(), e.getY());
@@ -352,8 +374,7 @@ public class GridPanel extends JPanel {
         }
         //fin chat GPT
 
-        /** Contour */
-
+        // Contour (noir)
         int contourX = (drawEndX -  drawStartX) + 20;
         int contourY = (drawEndY -  drawStartY) + 20;
 
@@ -362,7 +383,7 @@ public class GridPanel extends JPanel {
         g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
 
 
-        /** noeuds (vert/rouge) */
+        //Noeuds (vert/rouge)
         int marge = CELLSIZE / 15;
 
         for (int x = 0; x < salleDeBainCtrl.getSalleDeBain().getWitdh(); x++){
@@ -379,7 +400,7 @@ public class GridPanel extends JPanel {
             }
         }
 
-        /** meubles (rectangle bleus) */
+        //Meubles (rectangle bleus)
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
             int px = meuble.getPositionMeubleDTO_X() * CELLSIZE;
             int py = toPixelYRect(meuble.getPositionMeubleDTO_Y(), meuble.getLengthDTO());
@@ -389,37 +410,27 @@ public class GridPanel extends JPanel {
             g2.setColor(Color.BLUE);
             g2.fillRect(px, py, widthMeuble, heightMeuble);
         }
+
+        //Drains (cercles noirs)
         for (DrainDTO drain : salleDeBainCtrl.getListeDrainDTO()) {
             int positionX = drain.getPositionDrainDTOX() * CELLSIZE;
             int positionY = toPixelYRect(drain.getPositionDrainDTOY(), drain.getDiametreDTO());
             int diametre = drain.getDiametreDTO() * CELLSIZE;
 
             g2.setColor(Color.BLACK);
-            g2.fillRect(positionX, positionY, diametre, diametre);
+            g2.fillOval(positionX, positionY, diametre, diametre);
         }
 
-//            // dessiner le drain si présent
-//            if (meuble.getDrainDTO() != null) {
-//                DrainDTO drain = meuble.getDrainDTO();
-//                int dx = (meuble.getPositionMeubleDTO_X() + drain.getPositionParDefautX()) * CELLSIZE;
-//                int dy = toPixelYRect(meuble.getPositionMeubleDTO_Y() + drain.getPositionParDefautY(), drain.getDiametreDTO());
-//                int diametre = drain.getDiametreDTO() * CELLSIZE;
-//
-//                g2.setColor(Color.BLACK);
-//                g2.fillRect(dx, dy, diametre, diametre);
-//            }
-
-
-        /** thermostat (carré orange 1x1) */
+        //Thermostat (carré orange 1x1)
         ThermostatDTO thermostat = salleDeBainCtrl.getThermostatDTO();
         if (thermostat != null) {
             int tx = thermostat.getPositionX() * CELLSIZE;
-            int ty = toPixelYRect(thermostat.getPositionY(), 1); // hauteur logique = 1
+            int ty = toPixelYRect(thermostat.getPositionY(), 1);
 
             g2.setColor(Color.ORANGE);
             g2.fillRect(tx, ty, CELLSIZE, CELLSIZE);
 
-            // contour jaune si le thermostat est sélectionné
+            //Contour jaune si le thermostat est sélectionné
             if (thermostatSelectionne != null) {
                 g2.setColor(Color.YELLOW);
                 g2.setStroke(new BasicStroke(3));
@@ -427,7 +438,7 @@ public class GridPanel extends JPanel {
             }
         }
 
-        /** contour sélection (jaune) */
+        //Contour sélection meubles (jaune)
         if (meubleSelectionne != null) {
             for(MeubleDTO m : salleDeBainCtrl.getListeMeubleDTO()) {
                 if (m.getIdDTO().equals(meubleSelectionne.getIdDTO())) {
@@ -448,6 +459,7 @@ public class GridPanel extends JPanel {
 
         }
 
+        //Contour sélection drains (rouge)
         drainSelectionne = this.selectionManager.getDrainSelectionne();
         if (drainSelectionne != null) {
             meubleSelectionne = null;
@@ -461,7 +473,6 @@ public class GridPanel extends JPanel {
                     g2.drawRect(px, py, diametre, diametre);
 
         }
-
         g2.dispose();
     }
 

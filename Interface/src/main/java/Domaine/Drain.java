@@ -93,13 +93,20 @@ public class Drain {
     }
 
     /**
+      * @brief Permet de modifier la taille du diamètre
+      * @param newDiam un entier représentant la nouvelle taille du diamètre
+     */
+    public void setDiametre(int newDiam){
+        this.diametre = newDiam;
+    }
+
+    /**
      * @brief Permet de modifier l'identifant du drain pour concorder avec celui du meuble
      * @param id un String représentant l'identifiant du drain
      */
     public void setID(String id){
         this.id = id;
     }
-
 
     /**
      * @brief Getter de la variable selectionne

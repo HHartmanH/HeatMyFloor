@@ -21,11 +21,12 @@ public class gui_panneauEdition extends JPanel
     private final GridPanel gridPanel;
 
 
-    // champs communs “Opérations sur la sélection”
+    // champs communs “Opérations sur la sélection” (pour drains et meubles)
     private final JTextField tfMoveX = new JTextField("9", 4);
     private final JTextField tfMoveY = new JTextField("5", 4);
     private final JTextField tfResizeW = new JTextField("80", 4);
     private final JTextField tfResizeL = new JTextField("60", 4);
+    private final JTextField tfResizeDiam = new JTextField("", 4);
 
     public gui_panneauEdition(Controleur controleur,
                              GridPanel grid,
@@ -66,7 +67,7 @@ public class gui_panneauEdition extends JPanel
                 makeElementsSubTab("Avec drain", AVEC_DRAIN));
 
         elementsRoot.add(sub, BorderLayout.CENTER);
-        elementsRoot.add(buildSelectionOpsPanel(), BorderLayout.SOUTH);
+        elementsRoot.add(buildSelectionOpsPanelMeuble(), BorderLayout.SOUTH);
 
         tabs.addTab("Éléments", elementsRoot);
         add(tabs, BorderLayout.CENTER);
@@ -147,14 +148,47 @@ public class gui_panneauEdition extends JPanel
         return root;
     }
 
+    /*
+    //Panneau "Opérations sur la sélection" pour les drains(redimensionner)
+    private JComponent buildSelectionOpsPanelDrain(){
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.add(separator("Opération sur la sélection (Drains)"));
 
-    /** Panneau “Opérations sur la sélection” (déplacer/supprimer/redimensionner). */
-    private JComponent buildSelectionOpsPanel()
+        JPanel ModDiam = new JPanel(new GridLayout(0,2,6,6));
+        JButton bDiam = new JButton("Modifier");
+        ModDiam.add(new JLabel("new x :")); ModDiam.add(tfResizeDiam);
+
+        bDiam.addActionListener(e -> {
+           DrainDTO drain = gridPanel.getDrainCourant();
+           try{
+               boolean ok = controleur.ModifierTailleDrain(drain.getIdDTO(), parse(tfResizeDiam));
+               if (!ok){
+                   msg("Erreur lors du changement du diamètre");
+               }
+               else{
+                   gridPanel.repaint();
+               }
+           } catch (NumberFormatException ex) {
+               msg("Entrées  non valides.");
+           }
+        });
+
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(ModDiam);   row1.add(bDiam);
+
+        p.add(row1);
+        return p;
+    }
+    */
+
+
+    //Panneau “Opérations sur la sélection” (déplacer/supprimer/redimensionner)
+    private JComponent buildSelectionOpsPanelMeuble()
     {
         JPanel p = new JPanel();
 //        MeubleDTO meuble = gridPanel.getMeubleCourant();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-        p.add(separator("Opérations sur la sélection"));
+        p.add(separator("Opérations sur la sélection (Meubles)"));
 
         JPanel move = new JPanel(new GridLayout(0,2,6,6));
         move.add(new JLabel("new x :")); move.add(tfMoveX);
@@ -164,7 +198,7 @@ public class gui_panneauEdition extends JPanel
         bMove.addActionListener(e -> {
             MeubleDTO meuble = gridPanel.getMeubleCourant();
 
-            if (meuble == null) { msg("Clique d'abord un meuble."); return; }
+            if (meuble == null) { msg("Cliquez d'abord un meuble."); return; }
             try {
                     boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), parse(tfMoveX), parse(tfMoveY));
 

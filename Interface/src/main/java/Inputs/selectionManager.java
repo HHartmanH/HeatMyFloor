@@ -118,6 +118,9 @@ public class selectionManager implements MouseListener {
 
         //On va chercher le drain
         DrainDTO drainDTO = getElementDrain(e);
+        //On va chercher le meuble
+        MeubleDTO meuble = getElementSelected(e);
+
         if (drainDTO != null) {
             drainDTO.setSelectionne(true);
             drainSelectionne = drainDTO;
@@ -137,10 +140,7 @@ public class selectionManager implements MouseListener {
             gridPanel.repaint();
             return;
         }
-
-        //On va chercher le meuble
-        MeubleDTO meuble = getElementSelected(e);
-        if (meuble != null) {
+        else if (meuble != null) {
             meubleDTO.setSelectionne(true);
             meubleSelectionne = meubleDTO;
 

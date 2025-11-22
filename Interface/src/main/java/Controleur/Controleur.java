@@ -353,6 +353,21 @@ public class Controleur {
     }
 
     /**
+     * @brief Permet de modifier la taille d'un drain déjà placé
+     * @param idDrain un String représentant l'identifiant unique du drain à modifier
+     * @param newDiam un entier représentant le nouveau diamètre du drain
+     * @return un boolean indiquant si le drain a bien été redimensionné
+     */
+    public boolean ModifierTailleDrain(String idDrain, int newDiam){
+
+        Drain drainModif = findDrain(idDrain);
+
+        boolean ok = PieceCree.ModifierTailleDrain(drainModif, newDiam);
+        if (ok) notifier();
+        return ok;
+    }
+
+    /**
      * @brief Déplace le thermostat s'il existe.
      * @param newX Nouvelle coordonnée X.
      * @param newY Nouvelle coordonnée Y.

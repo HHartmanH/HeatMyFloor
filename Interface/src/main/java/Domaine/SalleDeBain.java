@@ -30,20 +30,12 @@ import java.util.List;
  */
 public class SalleDeBain {
 
-    // @brief Largeur de la salle de bain (nombre de cellules sur l’axe X).
     private int width;
-    // @brief Longueur de la salle de bain (nombre de cellules sur l’axe Y).
     private int length;
-
-    final int buffer = 3;
-
-    // @brief Grille de nodes représentant la salle de bain. */
     private Nodes[][] grid;
-    // @brief Liste des meubles présents dans la salle. */
     private List<ElementMobile> meubles;
     private List<Drain> drains_presents;
     private Thermostat thermostat = null;
-
 
     /**
      * @brief Constructeur principal de la salle de bain.
@@ -197,24 +189,26 @@ public class SalleDeBain {
      * @return true si le placement a réussi, false sinon.
      */
     public boolean placerMeuble(ElementMobile meuble) {
-        //Récuération des différents paramètres du meuble
         int w = meuble.getWidth();
         int l = meuble.getLength();
         int x = meuble.getPosition().getPositionX();
         int y = meuble.getPosition().getPositionY();
         boolean chauffant = meuble.isChauffant();
 
+        int buffer;
+
         if (chauffant) {
-            int buffer = 8;
+            buffer = 8;
         }
         else{
-            int buffer = 3;
+            buffer = 3;
         }
+
 
         if (!zoneLibre(x, y, w, l, buffer)) {
-            throw new IllegalArgumentException("Zone occupée ou trop proche d’un autre meuble");
-
+            throw new IllegalArgumentException("Emplacement déjà occupé par un autre élément");
         }
+
         setOccupeZone(x, y, w, l, true, buffer);
         meubles.add(meuble);
         return true;
@@ -382,12 +376,12 @@ public class SalleDeBain {
        int bufferDrain = drain.getBuffer();
        int bufferMeuble = 3;
 
-        if (!zoneLibre(position_x, position_y, largeurDrain, longeurDrain, buffer)) {
+        if (!zoneLibre(position_x, position_y, largeurDrain, longeurDrain, bufferMeuble)) {
             return false;
         }
 
 
-       // setOccupeZone(position_x, position_y, largeurDrain, longeurDrain, true, bufferDrain);
+        setOccupeZone(position_x, position_y, largeurDrain, longeurDrain, true, bufferDrain);
         setOccupeZone(position_x, position_y, largeurMeuble, longeurMeuble, true, bufferMeuble);
 
         drains_presents.add(drain);
@@ -461,6 +455,67 @@ public class SalleDeBain {
         cible.setPosition(newPositionX, newPositionY);
 
         drains_presents.add(cible);
+
+        return true;
+    }
+
+    /**
+     * @brief Permet de modifier le diamètre d'un drain déjà placé
+     * @param drainInitial un objet Drain déjà placé dont on veut modifier la taille
+     * @param NewDiam un entier représentant la nouvelle taille du drain à placer
+     * @return un boolean indiquant si le drain a bien été modifié
+     */
+    public boolean ModifierTailleDrain(Drain drainInitial, int NewDiam){
+
+        Drain cible = null;
+        int oldDiam =  drainInitial.getDiametre();
+        int positionX = drainInitial.getPositionX();
+        int positionY = drainInitial.getPositionY();
+        int bufferDrain = drainInitial.getBuffer();
+        String idDrain = drainInitial.getId();
+
+        for (Drain dr: drains_presents) {
+            if (dr == drainInitial) {
+                cible = dr;
+                break;
+            }
+        }
+
+        if (cible == null){
+            return false;
+        }
+
+        ElementMobile meubleAssocie = null;
+        for (ElementMobile m : meubles){
+            if (m.getId().equals(idDrain)){
+                meubleAssocie = m;
+                break;
+            }
+        }
+
+        if  (meubleAssocie == null){
+            return false;
+        }
+
+        int widthMeuble = meubleAssocie.getWidth();
+        int lengthMeuble = meubleAssocie.getLength();
+        int positionXMeuble = meubleAssocie.getPosition().getPositionX();
+        int positionYMeuble = meubleAssocie.getPosition().getPositionY();
+
+        boolean inWidth = positionX >= positionXMeuble && positionX + NewDiam <= positionXMeuble + widthMeuble;
+        boolean inLength = positionY >= positionYMeuble && positionY + NewDiam <= positionYMeuble + lengthMeuble;
+
+        if (!inWidth || !inLength){
+            return false;
+        }
+
+        drains_presents.remove(drainInitial);
+        setOccupeZone(positionX, positionY, oldDiam, oldDiam, false, bufferDrain);
+
+        cible.setDiametre(NewDiam);
+        drains_presents.add(cible);
+
+        setOccupeZone(positionX, positionY, NewDiam, NewDiam, true, bufferDrain);
 
         return true;
     }
