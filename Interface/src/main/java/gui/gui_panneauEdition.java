@@ -222,8 +222,8 @@ public class gui_panneauEdition extends JPanel
         JTextField diamInput = new JTextField("", 6);
         diamInput.setPreferredSize(new Dimension(10, 25));
 
-        inputDiamPanel.add(new JLabel("Diamètre :"));
-        inputDiamPanel.add(diamInput);
+//        inputDiamPanel.add(new JLabel("Diamètre :"));
+//        inputDiamPanel.add(diamInput);
 
         JPanel BoutonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
