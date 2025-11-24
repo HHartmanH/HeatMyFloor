@@ -2,42 +2,32 @@ import Controleur.Controleur;
 import DomaineDTO.SalleDeBainDTO;
 import Inputs.Zoom;
 import gui.GridPanel;
-import gui.gui_HeatMyFloor;
-import static gui.gui_HeatMyFloor.createMenuBar;
-import Domaine.SalleDeBain;
+
+import static gui.gui_panneauEdition.createMenuBar;
+
 import Domaine.Point;
 import gui.gui_panneauEdition;
 import javax.swing.JFrame;
 import javax.swing.*;
 import java.awt.*;
+import com.formdev.flatlaf.FlatDarkLaf;
 
 
 public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            Point Position_douche = new Point(0,0);
 
-            //Point Position_bain = new Point(23,5);
+            FlatDarkLaf.setup();
             Controleur controleur = new Controleur();
             SalleDeBainDTO salle = controleur.getSalleDeBain();
-
-            //Test création de la salle de bain + ajouter meuble avec le controleur
-            controleur.createSalleDeBain(50,50);
-            //controleur.ajouterThermostat(0, 0);
-            //   controleur.ajouterMeuble("DOUCHE",Position_douche.getPositionX(), Position_douche.getPositionY(), 6,8);
             GridPanel gridPanel = new GridPanel(controleur);
-            gui_HeatMyFloor mainWindow = new gui_HeatMyFloor();
-            mainWindow.connecterSalle(salle, gridPanel);
-            gridPanel.setPreferredSize(new Dimension(850, 0));
+            controleur.createSalleDeBain(50,50);
+
+            //Fenêtre principale
             JFrame frame = new JFrame("Heat My Floor");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLayout(new BorderLayout());
-            frame.add(gridPanel, BorderLayout.EAST);
-
-            //Menu
-            JMenuBar menuBar = createMenuBar();
-            frame.setJMenuBar(menuBar);
-            frame.add(mainWindow.getHeatMyFloor(), BorderLayout.CENTER);
+            frame.add(gridPanel, BorderLayout.CENTER);
 
             //Hover
             gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(controleur, new Zoom(gridPanel), gridPanel);
@@ -47,12 +37,19 @@ public class Main {
 
             //drag & drop
             JLayeredPane layeredPane = frame.getLayeredPane();
-            gui.dragController controller = new gui.dragController(mainWindow,controleur,gridPanel,
-                    layeredPane, new Zoom(gridPanel));
+
 
             // Creation et affichage du panneau d'edition des meubles sur la droite
             gui_panneauEdition guiPanneauEdition = new gui_panneauEdition(controleur, gridPanel, layeredPane);
             frame.add(guiPanneauEdition,BorderLayout.WEST);
+
+            gui.dragController controllerDrag = new gui.dragController(guiPanneauEdition,controleur,gridPanel,
+                    layeredPane, new Zoom(gridPanel));
+
+
+            //Menu
+            JMenuBar menuBar = createMenuBar();
+            frame.setJMenuBar(menuBar);
 
             frame.pack();
             frame.setLocationRelativeTo(null);

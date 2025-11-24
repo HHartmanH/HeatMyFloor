@@ -456,7 +456,6 @@ public class GridPanel extends JPanel {
                     break;
                 }
             }
-
         }
 
         //Contour sélection drains (rouge)
