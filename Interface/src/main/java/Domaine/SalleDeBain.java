@@ -18,6 +18,8 @@ package Domaine;
 import java.util.ArrayList;
 import java.util.List;
 
+
+
 /**
  * @class SalleDeBain
  * @brief Modélise une salle de bain représentée par une grille de @ref Nodes.
@@ -131,7 +133,7 @@ public class SalleDeBain {
      * @param l Longueur de la zone.
      * @return true si toutes les nodes sont disponibles.
      */
-    private boolean zoneLibre(int x, int y, int w, int l, int buffer) {
+    public boolean zoneLibre(int x, int y, int w, int l, int buffer) {
         int startX = Math.max(0, x-buffer);
         int startY = Math.max(0, y-buffer);
         int endX = Math.min(width, x + w + buffer);
@@ -140,6 +142,7 @@ public class SalleDeBain {
         for (int i = startX; i < endX; i++) {
             for (int j = startY; j < endY; j++) {
                 if (!nodeDisponible(i, j)) return false;
+               if (grid[i][j].isOccupe()) return false; // bloque si occupee
             }
         }
         return true;
@@ -153,7 +156,7 @@ public class SalleDeBain {
      * @param l Longueur en cellules.
      * @param occupe true pour marquer la zone occupée, false pour la libérer.
      */
-    private void setOccupeZone(int x, int y, int w, int l, boolean occupe, int buffer) {
+    public void setOccupeZone(int x, int y, int w, int l, boolean occupe, int buffer) {
 
 
         for (int dx = 0; dx < w; dx++) {
@@ -175,12 +178,17 @@ public class SalleDeBain {
         }
     }
 
-    private void setOcccupeZoneFil(int x, int y, int w, int l, boolean occupe){
+    public void setOcccupeZoneFil(int x, int y, int w, int l, boolean occupe){
         for (int dx = 0; dx < w; dx++) {
             for (int dy = 0; dy < l; dy++) {
                 grid[x + dx][y + dy].setOccupe(occupe);
             }
         }
+    }
+
+    // Pour nettoyer l'ancienne zone occupee lorsquon deplace le meuble
+    public void clearOccupeZone(int x, int y, int w, int l, int buffer) {
+        setOccupeZone(x, y, w, l, false, buffer);
     }
 
     /**
@@ -235,13 +243,13 @@ public class SalleDeBain {
     }
 
     /**
-     * @brief Déplace un meuble vers une nouvelle position.
+     * @param meuble L’objet @ref ElementMobile à déplacer.
+     * @param x      Nouvelle coordonnée X.
+     * @param y      Nouvelle coordonnée Y.
+     * @return true si le déplacement est réussi, false sinon.
+     * @brief Déplace un meuble vers une nouvelle position, avec spon drain si applicable
      * Libère la zone actuelle, vérifie la disponibilité du nouvel emplacement,
      * et met à jour la position si le déplacement est possible.
-     * @param meuble L’objet @ref ElementMobile à déplacer.
-     * @param x Nouvelle coordonnée X.
-     * @param y Nouvelle coordonnée Y.
-     * @return true si le déplacement est réussi, false sinon.
      */
     public boolean modifierPositionMeuble(ElementMobile meuble, int x, int y) {
         ElementMobile cible = null;
@@ -254,18 +262,53 @@ public class SalleDeBain {
         int oldY = cible.getPosition().getPositionY();
         int w = cible.getWidth();
         int l = cible.getLength();
-
         final int buffer = 3;
 
-        setOccupeZone(oldX, oldY, w, l, false, buffer);
+        Drain d = cible.getDrain();
+
+        int oldDx = 0, oldDy = 0, dSize = 0, bufferDrain = 0;
+        if (d != null) {
+            oldDx = d.getPositionX();
+            oldDy = d.getPositionY();
+            dSize = d.getDiametre();
+            bufferDrain = d.getBuffer();
+        }
+
+        //  on efface anciennes empreintes
+        if (d != null) clearOccupeZone(oldDx, oldDy, dSize, dSize, bufferDrain);
+        clearOccupeZone(oldX, oldY, w, l, buffer);
+
+        //calcul translation du drain : CHAT GPT
+        int dx = x - oldX;
+        int dy = y - oldY;
+        int newDx = (d != null) ? oldDx + dx : 0;
+        int newDy = (d != null) ? oldDy + dy : 0;
+
         if (!zoneLibre(x, y, w, l, buffer)) {
+            // On garde lancienne zone si la zone cible occupee
             setOccupeZone(oldX, oldY, w, l, true, buffer);
+            if (d != null) setOccupeZone(oldDx, oldDy, dSize, dSize, true, bufferDrain);
             return false;
         }
+        if (d != null && !zoneLibre(newDx, newDy, dSize, dSize, bufferDrain)) {
+            // On garde lancienne zone si la zone cible occupee
+            setOccupeZone(oldX, oldY, w, l, true, buffer);
+            setOccupeZone(oldDx, oldDy, dSize, dSize, true, bufferDrain);
+            return false;
+        }
+
         cible.setPosition(x, y);
+        if (d != null) d.setPosition(newDx, newDy);
+
+
+        if (d != null) setOccupeZone(newDx, newDy, dSize, dSize, true, bufferDrain);
         setOccupeZone(x, y, w, l, true, buffer);
+
         return true;
+
     }
+
+
 
     /**
      * @brief Modifie la taille d’un meuble existant si l’espace le permet.
@@ -376,7 +419,7 @@ public class SalleDeBain {
        int bufferDrain = drain.getBuffer();
        int bufferMeuble = 3;
 
-        if (!zoneLibre(position_x, position_y, largeurDrain, longeurDrain, bufferMeuble)) {
+        if (!zoneLibre(position_x, position_y, largeurDrain, longeurDrain, bufferDrain)) {
             return false;
         }
 
@@ -578,5 +621,6 @@ public class SalleDeBain {
 
         return true;
     }
+
 
 }
