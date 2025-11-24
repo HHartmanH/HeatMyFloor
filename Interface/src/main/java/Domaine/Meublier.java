@@ -32,7 +32,6 @@ public enum Meublier {
     LAVABO,
     VANITE,
     SECHESERVIETTE,
-    PLINTHE,
     CONVECTEUR,
     CALORIFERE;}
 

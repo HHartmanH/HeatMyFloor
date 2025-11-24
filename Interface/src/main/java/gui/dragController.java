@@ -39,7 +39,7 @@ import javax.swing.*;
  */
 public class dragController extends MouseMotionAdapter implements MouseListener{
 
-    private final gui_HeatMyFloor gui;
+    private final gui_panneauEdition gui_panneauEdition;
     private final SalleDeBainDTO salle;
     private final GridPanel gridPanel;
     public HashMap<JButton, Meublier> boutonEnum;
@@ -64,12 +64,12 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
      * @param gridPanel    Grille de rendu où déposer les meubles.
      * @param layeredPane  Couche Swing utilisée pour afficher l’élément en survol.
      */
-    public dragController(gui_HeatMyFloor gui, Controleur controleur, GridPanel gridPanel,
+    public dragController(gui_panneauEdition gui, Controleur controleur, GridPanel gridPanel,
                           JLayeredPane layeredPane, Zoom zoom) {
         this.salleCtrl = controleur;
         this.salle = salleCtrl.getSalleDeBain();
         this.gridPanel = gridPanel;
-        this.gui = gui;
+        this.gui_panneauEdition = gui;
         this.zoom = zoom;
         this.boutonEnum = new HashMap<>();
         this.layeredPane = layeredPane;
@@ -78,7 +78,6 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         boutonEnum.put(gui.getSecheServiteButton(), Meublier.SECHESERVIETTE);
         boutonEnum.put(gui.getArmoireButton(), Meublier.ARMOIRE);
         boutonEnum.put(gui.getCalorifereButton(), Meublier.CALORIFERE);
-        boutonEnum.put(gui.getPlintheButton(), Meublier.PLINTHE);
         boutonEnum.put(gui.getConvecteurButton(), Meublier.CONVECTEUR);
         boutonEnum.put(gui.getDoucheButton(), Meublier.DOUCHE);
         boutonEnum.put(gui.getVaniteButton(), Meublier.VANITE);
@@ -177,7 +176,6 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         //créer et placer le meuble avec sa position
         Domaine.Point position = new Domaine.Point(pixelToCoordX, pixelToCoordY);
         //MeubleDTO meuble = new MeubleDTO(position, meubleActuel, 6, 8 );
-
 
         boolean disponible = salleCtrl.ajouterMeuble(meubleActuel.name(), position.getPositionX(), position.getPositionY(), 6,8);
 

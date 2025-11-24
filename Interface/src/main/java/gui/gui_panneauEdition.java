@@ -5,6 +5,7 @@ import Domaine.ElementMobile;
 import Domaine.Meublier;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
+import DomaineDTO.SalleDeBainDTO;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,18 +17,52 @@ import static java.util.logging.Level.parse;
 public class gui_panneauEdition extends JPanel
 {
     private final Controleur controleur;
-    //    private final DrawingPanel drawing;
     private final JLayeredPane layeredPane;
     private final GridPanel gridPanel;
 
 
-    // champs communs “Opérations sur la sélection” (pour drains et meubles)
+    //Champs communs “Opérations sur la sélection” (pour drains et meubles)
     private final JTextField tfMoveX = new JTextField("9", 4);
     private final JTextField tfMoveY = new JTextField("5", 4);
     private final JTextField tfResizeW = new JTextField("80", 4);
     private final JTextField tfResizeL = new JTextField("60", 4);
     private final JTextField tfResizeDiam = new JTextField("", 4);
 
+    //Boutons de meubles
+    private JButton toiletteButton;
+    private JButton lavaboButton;
+    private JButton doucheButton;
+    private JButton bainButton;
+    private JButton vaniteButton;
+    private JButton armoireButton;
+    private JButton calorifereButton;
+    private JButton secheServietteButton;
+    private JButton convecteurButton;
+    private JButton comptoirButton;
+
+    //Contenu de la barre du menu
+    private JMenuBar utilGeneralMenuBar;
+    private  JMenu fileMenu;
+    private  JMenuItem saveMenuItem;
+    private JMenuItem chargerMenuItem;
+    private JMenuItem PNGMenuItem;
+    private JMenuItem undoButton;
+    private JMenuItem redoButton;
+    private JMenu editMenu;
+    private JButton apply;
+
+    //Longeur et largeur de la pièce
+    private JTextField textField3; //Longueur piece
+    private JTextField textField1;
+
+
+
+    /**
+     * Constructeur de la classe gui_panneauEdition
+     * @param controleur l'objet controleur utilisé pour effectuer les différentes opérations
+     * @param grid la grille affichée représentant la salle de bain
+     * @param layeredPane permet de faire fonctionner le drag and drop
+     */
     public gui_panneauEdition(Controleur controleur,
                              GridPanel grid,
                              JLayeredPane layeredPane)
@@ -41,9 +76,9 @@ public class gui_panneauEdition extends JPanel
 
         JTabbedPane tabs = new JTabbedPane();
 
-        // --- Onglet 1 : Panneau d`édition  ---
+        //Onglet 1 : Panneau d`édition
         JPanel elementsRoot = new JPanel(new BorderLayout(0, 8));
-        JTabbedPane sub = new JTabbedPane();
+        JTabbedPane subElement = new JTabbedPane();
 
         // Map des tailles par défaut: {nom -> [w,l]}
         Map<String,int[]> SANS_DRAIN = new LinkedHashMap<>();
@@ -61,19 +96,150 @@ public class gui_panneauEdition extends JPanel
         AVEC_DRAIN.put("Toilette",new int[]{2,3});
         AVEC_DRAIN.put("Vanité",   new int[]{3,2});
 
-        sub.addTab("Meubles sans drain",
-                makeElementsSubTab("Sans drain", SANS_DRAIN));
-        sub.addTab("Meubles avec drain",
-                makeElementsSubTab("Avec drain", AVEC_DRAIN));
+        subElement.addTab("Meubles sans drain",
+                panneauMeubleSD());
+        subElement.addTab("Meubles avec drain", panneauMeubleAD());
 
-        elementsRoot.add(sub, BorderLayout.CENTER);
+        elementsRoot.add(subElement, BorderLayout.CENTER);
         elementsRoot.add(buildSelectionOpsPanelMeuble(), BorderLayout.SOUTH);
 
         tabs.addTab("Éléments", elementsRoot);
         add(tabs, BorderLayout.CENTER);
+
+        //Onglet 2 : Fil
+        JPanel filsRoot = new JPanel(new BorderLayout(0, 8));
+        JTabbedPane subFils = new JTabbedPane();
+
+        //subFils.addTab("Placer", );
     }
 
-    /** Sous-onglet Éléments : palette + formulaire d’ajout (même contrôleur que le formulaire d’origine). */
+    /**
+     * @brief Fonction utilitaire permettant de créer les boutons des meubles avec leur icône
+     * @param imagePath un String représentant le chemin d'accès pour l'icône du bouton
+     * @param nomBouton un String représentant le nom du bouton (affiché dessus)
+     * @return un objet Jbutton qui représente le bouton
+     */
+    private JButton creerBoutonsMobiles(String imagePath, String nomBouton){
+
+        ImageIcon icone = new ImageIcon(imagePath);
+        Image scaled = icone.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
+        ImageIcon iconeScaled = new ImageIcon(scaled);
+
+        JButton bouton = new JButton(nomBouton, iconeScaled);
+        bouton.setPreferredSize(new Dimension(100,100));
+
+        bouton.setHorizontalTextPosition(SwingConstants.CENTER);
+        bouton.setVerticalTextPosition(SwingConstants.BOTTOM);
+
+        return bouton;
+    }
+
+    /**
+     * Permet de construire le panneau des meubles sans drains
+     * @return un JComponent représentant le panneau des meubles sans drains
+     */
+    private JComponent panneauMeubleSD(){
+
+        JPanel root = new JPanel();
+        root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
+
+        JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+
+        JTextField tfW = new JTextField("", 6);
+        tfW.setPreferredSize(new Dimension(10, 25));
+
+        JTextField tfL = new JTextField("", 6);
+        tfL.setPreferredSize(new Dimension(10, 25));
+
+
+        inputPanel.add(new JLabel("Largeur :"));
+        inputPanel.add(tfW);
+        inputPanel.add(new JLabel("Longueur :"));
+        inputPanel.add(tfL);
+
+        JPanel BoutonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+
+        armoireButton = creerBoutonsMobiles("Interface/assets/armoire_logo.png", "Armoire");
+        comptoirButton = creerBoutonsMobiles("Interface/assets/comptoir_logo.png", "Comptoir");
+        calorifereButton =  creerBoutonsMobiles("Interface/assets/calorifere_logo.png", "Calorifère");
+        secheServietteButton = creerBoutonsMobiles("Interface/assets/secheServiette_logo.png", "Sèche-serviette");
+        convecteurButton = creerBoutonsMobiles("Interface/assets/convecteur_logo.png", "Convecteur");
+
+        BoutonPanel.add(armoireButton);
+        BoutonPanel.add(comptoirButton);
+        BoutonPanel.add(calorifereButton);
+        BoutonPanel.add(secheServietteButton);
+        BoutonPanel.add(convecteurButton);
+
+        root.add(inputPanel);
+        inputPanel.setMaximumSize(inputPanel.getPreferredSize());
+
+        root.add(BoutonPanel);
+
+        return root;
+    }
+
+    /**
+     * Permet de construire le panneau des meubles avec drains
+     * @return un JComponent représentant le panneau des meubles avec drains
+     */
+    private JComponent panneauMeubleAD(){
+
+        JPanel root = new JPanel();
+        root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
+
+        JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+
+        JTextField largeurInput = new JTextField("", 6);
+        largeurInput.setPreferredSize(new Dimension(10, 25));
+
+        JTextField longeurInput = new JTextField("", 6);
+        longeurInput.setPreferredSize(new Dimension(10, 25));
+
+        inputPanel.add(new JLabel("Largeur :"));
+        inputPanel.add(largeurInput);
+        inputPanel.add(new JLabel("Longueur :"));
+        inputPanel.add(longeurInput);
+
+        JPanel inputDiamPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+
+        JTextField diamInput = new JTextField("", 6);
+        diamInput.setPreferredSize(new Dimension(10, 25));
+
+        inputDiamPanel.add(new JLabel("Diamètre :"));
+        inputDiamPanel.add(diamInput);
+
+        JPanel BoutonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+
+        toiletteButton = creerBoutonsMobiles("Interface/assets/toilette_logo.png", "Toilette");
+        bainButton = creerBoutonsMobiles("Interface/assets/bain_logo.png", "Bain");
+        doucheButton =  creerBoutonsMobiles("Interface/assets/douche_logo.png", "Douche");
+        vaniteButton = creerBoutonsMobiles("Interface/assets/vanite_logo.png", "Vanité");
+        lavaboButton = creerBoutonsMobiles("Interface/assets/lavabo_logo.png", "Lavabo");
+
+        BoutonPanel.add(toiletteButton);
+        BoutonPanel.add(bainButton);
+        BoutonPanel.add(doucheButton);
+        BoutonPanel.add(vaniteButton);
+        BoutonPanel.add(lavaboButton);
+
+        root.add(inputPanel);
+        inputPanel.setMaximumSize(inputPanel.getPreferredSize());
+
+        root.add(inputDiamPanel);
+        inputDiamPanel.setMaximumSize(inputDiamPanel.getPreferredSize());
+
+        root.add(BoutonPanel);
+
+        return root;
+    }
+
+    /**
+     * @brief Permet de construire le contenu de l'onglet ElementMobile
+     * @param title le titre de l'onglet dont on veut construire le contenu (avec ou sans drain)
+     * @param defaults une LinkedHashMap contenant les différents éléments mobiles
+     * @return un JComponentreprésentant le contenu des sous onglets d'ElementMobiles
+     */
     private JComponent makeElementsSubTab(String title, Map<String,int[]> defaults)
     {
         JPanel root = new JPanel();
@@ -148,40 +314,6 @@ public class gui_panneauEdition extends JPanel
         return root;
     }
 
-    /*
-    //Panneau "Opérations sur la sélection" pour les drains(redimensionner)
-    private JComponent buildSelectionOpsPanelDrain(){
-        JPanel p = new JPanel();
-        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-        p.add(separator("Opération sur la sélection (Drains)"));
-
-        JPanel ModDiam = new JPanel(new GridLayout(0,2,6,6));
-        JButton bDiam = new JButton("Modifier");
-        ModDiam.add(new JLabel("new x :")); ModDiam.add(tfResizeDiam);
-
-        bDiam.addActionListener(e -> {
-           DrainDTO drain = gridPanel.getDrainCourant();
-           try{
-               boolean ok = controleur.ModifierTailleDrain(drain.getIdDTO(), parse(tfResizeDiam));
-               if (!ok){
-                   msg("Erreur lors du changement du diamètre");
-               }
-               else{
-                   gridPanel.repaint();
-               }
-           } catch (NumberFormatException ex) {
-               msg("Entrées  non valides.");
-           }
-        });
-
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(ModDiam);   row1.add(bDiam);
-
-        p.add(row1);
-        return p;
-    }
-    */
-
-
     //Panneau “Opérations sur la sélection” (déplacer/supprimer/redimensionner)
     private JComponent buildSelectionOpsPanelMeuble()
     {
@@ -240,6 +372,91 @@ public class gui_panneauEdition extends JPanel
         p.add(row1); p.add(row2); p.add(row3);
         return p;
     }
+
+    /**  Section fournie par ChatGPT - 2025-10-12
+     * Permet d'afficher un JMenu compatible avec le plugin Swing UI Designer
+     */
+    public static JMenuBar createMenuBar() {
+        JMenuBar menuBar = new JMenuBar();
+
+        JMenu fileMenu = new JMenu("Fichier");
+        JMenuItem saveMenuItem = new JMenuItem("Sauvegarder");
+        JMenuItem chargerMenuItem = new JMenuItem("Charger");
+        JMenuItem pngMenuItem = new JMenuItem("Exporter");
+        fileMenu.add(saveMenuItem);
+        fileMenu.add(chargerMenuItem);
+        fileMenu.add(pngMenuItem);
+
+        JMenu editMenu = new JMenu("Edit");
+        JMenuItem undoButton = new JMenuItem("Undo");
+        JMenuItem redoButton = new JMenuItem("Redo");
+        editMenu.add(undoButton);
+        editMenu.add(redoButton);
+
+        menuBar.add(fileMenu);
+        menuBar.add(editMenu);
+
+        return menuBar;
+    }
+    //Fin de ChatGPT
+
+    /*
+    public void connecterSalle(SalleDeBainDTO salle, gui.GridPanel gridPanel) {
+
+            try {
+                int longueur = Integer.parseInt(textField3.getText().trim()); // Longueur
+                int largeur = Integer.parseInt(textField1.getText().trim());  // Largeur
+
+                boolean ok = controleur.redimensionnerSalleDeBain(largeur, longueur);
+                if (!ok) {
+                    JOptionPane.showMessageDialog(null,
+                            "Redimension impossible : un meuble dépasserait la nouvelle zone.",
+                            "Erreur", JOptionPane.ERROR_MESSAGE);
+                } else {
+                    gridPanel.repaint();
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(null,
+                        "Veuillez entrer des nombres valides.",
+                        "Entrée invalide", JOptionPane.WARNING_MESSAGE);
+            }
+
+    }
+    */
+
+    //Entièretée des accesseurs pour chacun des boutons
+    public JButton getToiletteButton() {
+        return toiletteButton;
+    };
+    public JButton getLavaboButton() {
+        return lavaboButton;
+    }
+    public JButton getDoucheButton() {
+        return doucheButton;
+    }
+    public JButton getBainButton() {
+        return bainButton;
+    }
+    public JButton getVaniteButton() {
+        return vaniteButton;
+    }
+    public JButton getArmoireButton() {
+        return armoireButton;
+    }
+    public JButton getCalorifereButton() {
+        return calorifereButton;
+    }
+    public JButton getSecheServiteButton() {
+        return secheServietteButton;
+    }
+    public JButton getConvecteurButton() {
+        return convecteurButton;
+    }
+    public JButton getComptoirButton() {
+        return comptoirButton;
+    }
+
+
 
 
     // ---------- utilitaires UI ----------
