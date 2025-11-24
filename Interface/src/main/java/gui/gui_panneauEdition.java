@@ -96,12 +96,28 @@ public class gui_panneauEdition extends JPanel
         AVEC_DRAIN.put("Toilette",new int[]{2,3});
         AVEC_DRAIN.put("Vanité",   new int[]{3,2});
 
-        subElement.addTab("Meubles sans drain",
-                panneauMeubleSD());
-        subElement.addTab("Meubles avec drain", panneauMeubleAD());
 
+        //Section assistée par Chat GPT pour réorgnaiser l'affichage de l'interface
+        JComponent sansDrainPanneauEdit = makeElementsSubTab("Sans drain", SANS_DRAIN);
+        JComponent avecDrainPanneauEdit = makeElementsSubTab("Avec drain", AVEC_DRAIN);
+
+        JComponent sansDrainDrag = panneauMeubleSD();
+        JComponent avecDrainDrag = panneauMeubleAD();
+
+        JPanel sansDrainTab = new JPanel(new BorderLayout(0,8));
+        sansDrainTab.add(sansDrainPanneauEdit, BorderLayout.NORTH);
+        sansDrainTab.add(sansDrainDrag, BorderLayout.CENTER);
+
+        JPanel avecDrainTab = new JPanel(new BorderLayout(0,8));
+        avecDrainTab.add(avecDrainPanneauEdit, BorderLayout.NORTH);
+        avecDrainTab.add(avecDrainDrag, BorderLayout.CENTER);
+
+        subElement.addTab("Meubles sans drain", sansDrainTab);
+        subElement.addTab("Meubles avec drain", avecDrainTab);
+
+        elementsRoot.add(buildSelectionOpsPanelMeuble(), BorderLayout.NORTH);
         elementsRoot.add(subElement, BorderLayout.CENTER);
-        elementsRoot.add(buildSelectionOpsPanelMeuble(), BorderLayout.SOUTH);
+    // fin chatGPT
 
         tabs.addTab("Éléments", elementsRoot);
         add(tabs, BorderLayout.CENTER);
@@ -151,11 +167,11 @@ public class gui_panneauEdition extends JPanel
         JTextField tfL = new JTextField("", 6);
         tfL.setPreferredSize(new Dimension(10, 25));
 
-
-        inputPanel.add(new JLabel("Largeur :"));
-        inputPanel.add(tfW);
-        inputPanel.add(new JLabel("Longueur :"));
-        inputPanel.add(tfL);
+//  Yo Emile, jai commented cette partie car on a deja les chamnps pour recueillir ces donnees a partir du makeElementsSubTab
+//        inputPanel.add(new JLabel("Largeur :"));
+//        inputPanel.add(tfW);
+//        inputPanel.add(new JLabel("Longueur :"));
+//        inputPanel.add(tfL);
 
         JPanel BoutonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
@@ -195,11 +211,11 @@ public class gui_panneauEdition extends JPanel
 
         JTextField longeurInput = new JTextField("", 6);
         longeurInput.setPreferredSize(new Dimension(10, 25));
-
-        inputPanel.add(new JLabel("Largeur :"));
-        inputPanel.add(largeurInput);
-        inputPanel.add(new JLabel("Longueur :"));
-        inputPanel.add(longeurInput);
+//  Yo Emile, jai commented cette partie car on a deja les chamnps pour recueillir ces donnees a partir du makeElementsSubTab
+//        inputPanel.add(new JLabel("Largeur :"));
+//        inputPanel.add(largeurInput);
+//        inputPanel.add(new JLabel("Longueur :"));
+//        inputPanel.add(longeurInput);
 
         JPanel inputDiamPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
@@ -308,6 +324,7 @@ public class gui_panneauEdition extends JPanel
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         btnRow.add(bAdd);
         formWrap.add(btnRow);
+
 
         root.add(formWrap);
         root.add(Box.createVerticalGlue());
@@ -478,6 +495,8 @@ public class gui_panneauEdition extends JPanel
     }
     private static int parse(JTextField tf) { return Integer.parseInt(tf.getText().trim()); }
     private void msg(String s) { JOptionPane.showMessageDialog(this, s); }
+
+
 }
 
 
