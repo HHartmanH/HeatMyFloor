@@ -9,6 +9,7 @@ public class Zoom extends MouseAdapter implements MouseWheelListener {
     private double translateX = 0;
     private double translateY = 0;
     private Point dragDebut;
+    private boolean panEnabled = true;
 
     private final JComponent component;
 
@@ -43,11 +44,16 @@ public class Zoom extends MouseAdapter implements MouseWheelListener {
 
     @Override
     public void mousePressed (MouseEvent e){
-        dragDebut = e.getPoint();
+        if (panEnabled) {
+            dragDebut = e.getPoint();
+        }
+
     }
 
     @Override
     public void mouseDragged(MouseEvent e){
+        if (!panEnabled || dragDebut == null) return;
+
         int x = e.getX() -dragDebut.x;
         int y = e.getY() -dragDebut.y;
 
@@ -57,8 +63,16 @@ public class Zoom extends MouseAdapter implements MouseWheelListener {
         dragDebut = e.getPoint();
         component.repaint();
     }
+    public  void setPanEnabled(boolean panEnabled) {this.panEnabled = panEnabled;}
 
+    public boolean isPanEnabled() {
+        return panEnabled;
+    }
     public double getZoom() {return zoom;}
     public double getTranslateX() {return translateX;}
     public double getTranslateY() {return translateY;}
+
+
+
 }
+

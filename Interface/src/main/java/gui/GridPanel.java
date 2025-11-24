@@ -96,7 +96,7 @@ public class GridPanel extends JPanel {
     public GridPanel(Controleur salleDeBainCtrl) {
         this.salleDeBainCtrl = salleDeBainCtrl;
         setBackground(Color.gray);
-        this.zoom = new Zoom(this);
+        //this.zoom = new Zoom(this);
         this.selectionManager = new selectionManager(salleDeBainCtrl.getSalleDeBain(), salleDeBainCtrl, zoom,
                 this);
 
@@ -494,6 +494,10 @@ public class GridPanel extends JPanel {
      */
     public DrainDTO getDrainCourant() {
         return drainSelectionne;
+    }
+
+    public void setZoom(Zoom zoom){
+        this.zoom = zoom;
     }
 
 
