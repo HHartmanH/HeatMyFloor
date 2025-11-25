@@ -133,16 +133,32 @@ public class SalleDeBain {
      * @param l Longueur de la zone.
      * @return true si toutes les nodes sont disponibles.
      */
-    public boolean zoneLibre(int x, int y, int w, int l, int buffer) {
-        int startX = Math.max(0, x-buffer);
-        int startY = Math.max(0, y-buffer);
-        int endX = Math.min(width, x + w + buffer);
-        int endY = Math.min(length, y + l + buffer);
+    public boolean zoneLibre(int x, int y, int w, int l, int buffer, boolean estChauffant) {
 
-        for (int i = startX; i < endX; i++) {
-            for (int j = startY; j < endY; j++) {
+        for (int i = x; i < x + w; i++) {
+            for (int j = y; j < y + l; j++) {
+                if (i < 0 || i >= width || j < 0 || j >= length) return false;
                 if (!nodeDisponible(i, j)) return false;
-               if (grid[i][j].isOccupe()) return false; // bloque si occupee
+            }
+        }
+
+        if (!estChauffant && buffer ==3){
+            return true;
+        }
+        if (buffer >0) {
+            int startX = Math.max(0, x - buffer);
+            int startY = Math.max(0, y - buffer);
+            int endX = Math.min(width, x + w + buffer);
+            int endY = Math.min(length, y + l + buffer);
+
+            for (int i = startX; i < endX; i++) {
+                for (int j = startY; j < endY; j++) {
+                    if (i >= x && i < x + w && j >= y && j < y + l) continue;
+
+                    Nodes node = grid[i][j];
+                    if (node == null || !node.isZoneDisponible()) return false;
+                    if (node.isOccupe()) return false;
+                }
             }
         }
         return true;
@@ -213,7 +229,7 @@ public class SalleDeBain {
         }
 
 
-        if (!zoneLibre(x, y, w, l, buffer)) {
+        if (!zoneLibre(x, y, w, l, buffer, chauffant)) {
             throw new IllegalArgumentException("Emplacement déjà occupé par un autre élément");
         }
 
@@ -294,13 +310,13 @@ public class SalleDeBain {
         int newDx = (d != null) ? oldDx + dx : 0;
         int newDy = (d != null) ? oldDy + dy : 0;
 
-        if (!zoneLibre(x, y, w, l, buffer)) {
+        if (!zoneLibre(x, y, w, l, buffer, chauffant)) {
             // On garde lancienne zone si la zone cible occupee
             setOccupeZone(oldX, oldY, w, l, true, buffer);
             if (d != null) setOccupeZone(oldDx, oldDy, dSize, dSize, true, bufferDrain);
             return false;
         }
-        if (d != null && !zoneLibre(newDx, newDy, dSize, dSize, bufferDrain)) {
+        if (d != null && !zoneLibre(newDx, newDy, dSize, dSize, bufferDrain, chauffant)) {
             // On garde lancienne zone si la zone cible occupee
             setOccupeZone(oldX, oldY, w, l, true, buffer);
             setOccupeZone(oldDx, oldDy, dSize, dSize, true, bufferDrain);
@@ -354,7 +370,7 @@ public class SalleDeBain {
 
         setOccupeZone(x, y, oldW, oldL, false, buffer);
 
-        if (!zoneLibre(x, y, newW, newL, buffer)) {
+        if (!zoneLibre(x, y, newW, newL, buffer, false)) {
             setOccupeZone(x, y, oldW, oldL, true, buffer);
             return false;
         }
@@ -429,7 +445,7 @@ public class SalleDeBain {
        int bufferDrain = drain.getBuffer();
        int bufferMeuble = 3;
 
-        if (!zoneLibre(position_x, position_y, largeurDrain, longeurDrain, bufferDrain)) {
+        if (!zoneLibre(position_x, position_y, largeurDrain, longeurDrain, bufferDrain, false)) {
             return false;
         }
 
@@ -501,7 +517,7 @@ public class SalleDeBain {
             }
         }
 
-        if (!zoneLibre(newPositionX, newPositionY, diametre, diametre, buffer) || cible == null) {
+        if (!zoneLibre(newPositionX, newPositionY, diametre, diametre, buffer, false) || cible == null) {
             return false;
         }
 
