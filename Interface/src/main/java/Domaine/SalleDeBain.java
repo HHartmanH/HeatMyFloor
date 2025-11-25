@@ -597,24 +597,34 @@ public class SalleDeBain {
         int positionXMeuble = meubleAssocie.getPosition().getPositionX();
         int positionYMeuble = meubleAssocie.getPosition().getPositionY();
 
-        boolean inWidth = positionX >= positionXMeuble && positionX + NewDiam <= positionXMeuble + widthMeuble;
-        boolean inLength = positionY >= positionYMeuble && positionY + NewDiam <= positionYMeuble + lengthMeuble;
+ //     clamp (coin) avec le NOUVEAU diamètre
+        int newX = clamp(positionX, positionXMeuble, positionXMeuble + widthMeuble - NewDiam);
+        int newY = clamp(positionY, positionYMeuble, positionXMeuble + lengthMeuble - NewDiam);
+
+        clearOccupeZone(positionX, positionY, oldDiam, oldDiam, bufferDrain);
+
+        boolean inWidth = newX >= positionXMeuble && newX + NewDiam <= positionXMeuble + widthMeuble;
+        boolean inLength = newY >= positionYMeuble && newY + NewDiam <= positionYMeuble + lengthMeuble;
 
         if (!inWidth || !inLength){
             return false;
         }
-
         drains_presents.remove(drainInitial);
         setOccupeZone(positionX, positionY, oldDiam, oldDiam, false, bufferDrain);
 
         cible.setDiametre(NewDiam);
+        cible.setPosition(newX, newY);
         drains_presents.add(cible);
-
-        setOccupeZone(positionX, positionY, NewDiam, NewDiam, true, bufferDrain);
+        setOccupeZone(newX, newY, NewDiam, NewDiam, true, bufferDrain);
         setOccupeZone(meubleAssocie.getPosition().getPositionX(), meubleAssocie.getPosition().getPositionY(), meubleAssocie.getWidth(), meubleAssocie.getLength(),true, 3 );
 
 
         return true;
+    }
+
+    // remet v entre lo et hi (bornes inclusives) Methode faite par CHAT pour garder le  drain dans les bornes du meuble
+    private static int clamp(int v, int lo, int hi) {
+        return Math.max(lo, Math.min(v, hi));
     }
 
     public Thermostat getThermostat() {
