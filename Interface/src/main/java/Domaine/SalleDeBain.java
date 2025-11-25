@@ -480,6 +480,7 @@ public class SalleDeBain {
 
         Drain cible = null;
 
+
         int buffer = drain.getBuffer();
         int diametre = drain.getDiametre();
 
