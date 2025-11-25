@@ -31,3 +31,8 @@ Application de conception de salle de bain avec placement de meubles par drag & 
 
 ### Selectionner un meuble
 1. Faire un clic droit sur un meuble pour le selectionner
+
+### Système impérial entrée de valeur
+1. Vous pouvez préciser si la valeur entrée est en pouce ou en pied tel que x'y" ou y" ou x"
+2. Pour une pièce ne pas préciser l'unité de la valeur la mettra automatiquement en pied
+3. Pour touts les autres objets (meubles mobils,thermostats,drain,fils) ne pas préciser l'unité de la valeur la mettra automatiquement en pouce
