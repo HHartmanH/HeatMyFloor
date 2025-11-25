@@ -327,9 +327,12 @@ public class Controleur {
      * @return un boolean indiquant si le drain a été déplacé avec succès ou non
      */
     public boolean deplacerDrain(String idDrain, int newPositionX, int newPositionY) {
-
         Drain drainDeplace = findDrain(idDrain);
-
+        ElementMobile meuble = findMeuble(idDrain);
+        if (!(newPositionX + meuble.getWidth() <  PieceCree.getWidth() &&  newPositionY + meuble.getLength() < PieceCree.getLength())){
+            System.out.println("Erreur iciiiii");
+            return false;
+        }
         boolean ok = PieceCree.modifierPositionDrain(drainDeplace, newPositionX, newPositionY);
         if (ok) notifier();
         return ok;
