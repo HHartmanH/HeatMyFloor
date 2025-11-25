@@ -6,13 +6,10 @@ import Domaine.Meublier;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.SalleDeBainDTO;
-
 import javax.swing.*;
 import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
-
-import static java.util.logging.Level.parse;
 
 public class gui_panneauEdition extends JPanel
 {
@@ -539,7 +536,54 @@ public class gui_panneauEdition extends JPanel
         wrap.add(new JSeparator(), BorderLayout.SOUTH);
         return wrap;
     }
-    private static int parse(JTextField tf) { return Integer.parseInt(tf.getText().trim()); }
+
+    /**fais en aider de chat gpt*/
+    private static int parse(JTextField tf) {
+        String input = tf.getText().trim();
+
+        if (input.isEmpty()) {
+            throw new NumberFormatException("Champ vide");
+        }
+
+        // On enlève tous les espaces
+        input = input.replaceAll("\\s+", "");
+
+        int feet = 0;
+        int inch = 0;
+
+        // Cas : 10'5"
+        if (input.matches("\\d+'\\d+\"")) {
+            String[] parts = input.split("'");
+            feet = Integer.parseInt(parts[0]);
+            inch = Integer.parseInt(parts[1].replace("\"", ""));
+        }
+        // Cas : 10'
+        else if (input.matches("\\d+'")) {
+            feet = Integer.parseInt(input.replace("'", ""));
+        }
+        // Cas : 5"
+        else if (input.matches("\\d+\"")) {
+            inch = Integer.parseInt(input.replace("\"", ""));
+        }
+        // Cas : 10  -> maintenant interprété en **pouces**
+        else if (input.matches("\\d+")) {
+            inch = Integer.parseInt(input);   // <<<<<< ICI : nombre seul = pouces
+        }
+        else {
+            throw new NumberFormatException(
+                    "Format invalide : " + input +
+                            " (exemples valides : 10'5\", 10', 5\", 12)"
+            );
+        }
+
+        if (feet < 0 || inch < 0) {
+            throw new NumberFormatException("Les valeurs doivent être positives.");
+        }
+
+        // Résultat final en pouces
+        return feet * 12 + inch;
+    }
+
     private void msg(String s) { JOptionPane.showMessageDialog(this, s); }
 
 
