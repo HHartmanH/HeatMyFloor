@@ -154,6 +154,32 @@ public class MeubleMoveDragHandler extends MouseAdapter {
         int cellYFromTop = (int)(worldY - offsetSourisDansCell.y) / cellSize;
         int nouvelleCellY = controleur.getSalleDeBain().getLength() - 1 - cellYFromTop - (meubleEnDeplacemement.getLengthDTO()- 1);
 
+        //verif limites
+
+        int roomWidth = controleur.getSalleDeBain().getWitdh();
+        int roomLength = controleur.getSalleDeBain().getLength();
+
+        boolean horsLimites = false;
+
+        if (nouvelleCellX<0 || nouvelleCellY <0){
+            horsLimites = true;
+        }
+
+        else if (nouvelleCellX + meubleEnDeplacemement.getWidthDTO()> roomWidth){
+            horsLimites = true;
+        }
+
+        else if (nouvelleCellY + meubleEnDeplacemement.getLengthDTO()>roomLength){
+            horsLimites = true;
+        }
+
+        if (horsLimites) {
+            meubleEnDeplacemement = null;
+            estEnDrag = false;
+            gridPanel.repaint();
+            return;
+        }
+
         if (nouvelleCellX == positionOriginale.x && nouvelleCellY == positionOriginale.y) {
             meubleEnDeplacemement = null;
             estEnDrag = false;

@@ -43,6 +43,7 @@ public class GridPanel extends JPanel {
     private ThermostatDTO thermostatSelectionne;
     private MeubleDTO meubleHover;// <--- NOUVEAU
     private selectionManager selectionManager;
+    private FormeIrreguliereHandler formeHandler;
 
 
     private JPopupMenu menuMeuble;
@@ -472,7 +473,7 @@ public class GridPanel extends JPanel {
                     g2.drawRect(px, py, diametre, diametre);
 
         }
-        g2.dispose();
+
     }
 
     public String getSelectedId() {
