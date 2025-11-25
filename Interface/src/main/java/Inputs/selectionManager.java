@@ -72,7 +72,7 @@ public class selectionManager implements MouseListener {
     }
 
     /**
-     * @brief Caractéristique du meuble survoler par la souris, vérifie que c'est bien un meuble
+     * @brief Caractéristique du meuble survolé par la souris, vérifie que c'est bien un meuble
      * @param cellX
      * @param cellY
      * @param m
@@ -103,6 +103,7 @@ public class selectionManager implements MouseListener {
     @Override
     public void mouseClicked(MouseEvent e) {
         meubleDTO  = getElementSelected(e);
+        drainDTO =  getElementDrain(e);
 
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
             meuble.setSelectionne(false);
@@ -116,9 +117,9 @@ public class selectionManager implements MouseListener {
         drainSelectionne = null;
 
         //On va chercher le drain
-        DrainDTO drainDTO = getElementDrain(e);
+        //DrainDTO drainDTO = getElementDrain(e);
         //On va chercher le meuble
-        MeubleDTO meuble = getElementSelected(e);
+        //MeubleDTO meuble = getElementSelected(e);
 
         if (drainDTO != null) {
             drainDTO.setSelectionne(true);
@@ -139,7 +140,7 @@ public class selectionManager implements MouseListener {
             gridPanel.repaint();
             return;
         }
-        else if (meuble != null) {
+        else if (meubleDTO != null) {
             meubleDTO.setSelectionne(true);
             meubleSelectionne = meubleDTO;
 

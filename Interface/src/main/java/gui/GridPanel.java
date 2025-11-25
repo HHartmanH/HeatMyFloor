@@ -78,7 +78,6 @@ public class GridPanel extends JPanel {
 
     public void setDrainSelectionne(DrainDTO drain) {
         this.drainSelectionne = drain;
-        this.repaint();
     }
 
     public void setMeubleSelectionne(MeubleDTO m) {
