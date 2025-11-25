@@ -42,7 +42,7 @@ public class Main {
             //gridPanel.addMouseListener(select);
 
             //Selection
-            Inputs.selectionManager select = new Inputs.selectionManager(salle, controleur, zoomHandler, gridPanel);
+            Inputs.selectionManager select = new Inputs.selectionManager(controleur, zoomHandler, gridPanel);
             gridPanel.addMouseListener(select);
 
             //Deplacer meuble

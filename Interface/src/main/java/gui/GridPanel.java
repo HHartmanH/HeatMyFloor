@@ -18,13 +18,11 @@
 package gui;
 
 //import Domaine.Controleur;
-import Domaine.Nodes;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.NodesDTO;
 import Inputs.Zoom;
 import Controleur.Controleur;
-import DomaineDTO.SalleDeBainDTO;
 import DomaineDTO.ThermostatDTO;
 import Inputs.selectionManager;
 
@@ -96,8 +94,8 @@ public class GridPanel extends JPanel {
     public GridPanel(Controleur salleDeBainCtrl) {
         this.salleDeBainCtrl = salleDeBainCtrl;
         setBackground(Color.gray);
-        //this.zoom = new Zoom(this);
-        this.selectionManager = new selectionManager(salleDeBainCtrl.getSalleDeBain(), salleDeBainCtrl, zoom,
+        this.zoom = new Zoom(this);
+        this.selectionManager = new selectionManager(salleDeBainCtrl, zoom,
                 this);
 
         addMouseListener(this.selectionManager);
