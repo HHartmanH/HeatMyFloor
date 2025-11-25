@@ -22,14 +22,14 @@ public class gui_panneauEdition extends JPanel
 
 
     //Champs communs “Opérations sur la sélection” (pour drains et meubles)
-    private final JTextField tfMoveX = new JTextField("9", 4);
-    private final JTextField tfMoveY = new JTextField("5", 4);
-    private final JTextField tfResizeW = new JTextField("80", 4);
-    private final JTextField tfResizeL = new JTextField("60", 4);
+    private final JTextField tfMoveX = new JTextField("9\"", 4);
+    private final JTextField tfMoveY = new JTextField("5\"", 4);
+    private final JTextField tfResizeW = new JTextField("80\"", 4);
+    private final JTextField tfResizeL = new JTextField("60\"", 4);
     private final JTextField tfResizeDiam = new JTextField("", 4);
-    private final JTextField tfnewPositionDrainX = new JTextField("9", 4);
-    private final JTextField tfnewPositionDrainY = new JTextField("9", 4);
-    private final JTextField tfnewDiametreDrain = new JTextField("9", 4);
+    private final JTextField tfnewPositionDrainX = new JTextField("9\"", 4);
+    private final JTextField tfnewPositionDrainY = new JTextField("9\"", 4);
+    private final JTextField tfnewDiametreDrain = new JTextField("9\"", 4);
 
 
 
@@ -279,10 +279,10 @@ public class gui_panneauEdition extends JPanel
         form.setAlignmentX(LEFT_ALIGNMENT);
 
         JComboBox<String> cbNom = new JComboBox<>(defaults.keySet().toArray(String[]::new));
-        JTextField tfX = new JTextField("5", 4);
-        JTextField tfY = new JTextField("2", 4);
-        JTextField tfW = new JTextField("3", 4);
-        JTextField tfL = new JTextField("3", 4);
+        JTextField tfX = new JTextField("5\"", 4);
+        JTextField tfY = new JTextField("2\"", 4);
+        JTextField tfW = new JTextField("3\"", 4);
+        JTextField tfL = new JTextField("3\"", 4);
 
         form.add(new JLabel("Nom :"));     form.add(cbNom);
         form.add(new JLabel("x :"));       form.add(tfX);
@@ -293,7 +293,7 @@ public class gui_panneauEdition extends JPanel
         JTextField inputDiametre = null;
 
         if ("Avec drain".equals(title)){
-            inputDiametre = new JTextField("2", 4);
+            inputDiametre = new JTextField("2\"", 4);
 
             form.add(new JLabel("Diamètre drain : "));
             form.add(inputDiametre);
