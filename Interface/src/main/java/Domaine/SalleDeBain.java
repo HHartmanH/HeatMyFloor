@@ -611,6 +611,8 @@ public class SalleDeBain {
         drains_presents.add(cible);
 
         setOccupeZone(positionX, positionY, NewDiam, NewDiam, true, bufferDrain);
+        setOccupeZone(meubleAssocie.getPosition().getPositionX(), meubleAssocie.getPosition().getPositionY(), meubleAssocie.getWidth(), meubleAssocie.getLength(),true, 3 );
+
 
         return true;
     }
