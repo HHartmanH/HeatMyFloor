@@ -61,6 +61,10 @@ public class gui_panneauEdition extends JPanel
     private JTextField textField1;
 
 
+    // Panneau redimension pièce (impérial)
+    private final JTextField tfRoomLargeur = new JTextField("", 6);
+    private final JTextField tfRoomLongueur = new JTextField("", 6);
+
 
     /**
      * Constructeur de la classe gui_panneauEdition
@@ -124,7 +128,8 @@ public class gui_panneauEdition extends JPanel
 
         elementsRoot.add(buildSelectionOpsPanelMeuble(), BorderLayout.NORTH);
         elementsRoot.add(subElement, BorderLayout.CENTER);
-    // fin chatGPT
+        elementsRoot.add(buildResizeRoomPanelImperial(), BorderLayout.SOUTH);
+        // fin chatGPT
 
         tabs.addTab("Éléments", elementsRoot);
         add(tabs, BorderLayout.CENTER);
@@ -300,11 +305,11 @@ public class gui_panneauEdition extends JPanel
         bAdd.addActionListener(e -> {
             String nom = String.valueOf(cbNom.getSelectedItem());
             try {
-                int x = parse(tfX), y = parse(tfY), w = parse(tfW), l = parse(tfL);
+                int x = parse(tfX,false), y = parse(tfY,false), w = parse(tfW,false), l = parse(tfL,false);
 
                 if ("Avec drain".equals(title)) {
 
-                    int diam = parse(inputDiamFinal);
+                    int diam = parse(inputDiamFinal,false);
                     if (!controleur.ajouterMeubleDrain(nom, x, y, w, l, diam)) {
                         erreurLabel.clearErreur();
                         erreurLabel.afficherErreur("Placement impossible avec drain (hors salle ou zone tampon)");
@@ -357,7 +362,7 @@ public class gui_panneauEdition extends JPanel
 
             if (meuble == null) { msg("Cliquez d'abord un meuble."); return; }
             try {
-                    boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), parse(tfMoveX), parse(tfMoveY));
+                    boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), parse(tfMoveX,false), parse(tfMoveY,false));
 
                     if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
                     } else {
@@ -382,7 +387,7 @@ public class gui_panneauEdition extends JPanel
 
             if (meuble== null) { msg("Clique d'abord un meuble."); return; }
             try {
-                boolean ok = controleur.redimensionnerMeuble(meuble.getIdDTO(), parse(tfResizeW), parse(tfResizeL));
+                boolean ok = controleur.redimensionnerMeuble(meuble.getIdDTO(), parse(tfResizeW,false), parse(tfResizeL,false));
                 if (!ok)
                 { msg("Taille impossible (hors salle ou zone tampon).");
                 }
@@ -399,7 +404,7 @@ public class gui_panneauEdition extends JPanel
             DrainDTO drain = gridPanel.getDrainCourant();
             if (drain == null) { msg("Cliquez d'abord sur le drain."); return; }
             try {
-                boolean ok = controleur.deplacerDrain(drain.getIdDTO(), parse(tfnewPositionDrainX), parse(tfnewPositionDrainY));
+                boolean ok = controleur.deplacerDrain(drain.getIdDTO(), parse(tfnewPositionDrainX,false), parse(tfnewPositionDrainY,false));
 
                 if (!ok) {msg("Déplacement du drain impossible (hors meuble ou zone tampon).");
                 } else {
@@ -417,7 +422,7 @@ public class gui_panneauEdition extends JPanel
             DrainDTO drain = gridPanel.getDrainCourant();
             if (drain == null) { msg("Cliquez d'abord sur le drain."); return; }
             try {
-                boolean ok = controleur.redimensionnerDrain(drain.getIdDTO(), parse(tfnewDiametreDrain));
+                boolean ok = controleur.redimensionnerDrain(drain.getIdDTO(), parse(tfnewDiametreDrain,false));
 
                 if (!ok) {msg("Rédimensionnement du drain impossible (hors meuble ou zone tampon).");
                 } else {
@@ -490,6 +495,46 @@ public class gui_panneauEdition extends JPanel
     }
     */
 
+    // Panneau “Redimensionner la pièce” en impérial (2 lignes : largeur, longueur)
+    private JComponent buildResizeRoomPanelImperial() {
+        JPanel root = new JPanel();
+        root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
+        root.add(separator("Redimensionner la pièce (impérial)"));
+
+        JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
+        form.add(new JLabel("Largeur (ex: 10'5\", 10', 5\", 120) :"));
+        form.add(tfRoomLargeur);
+        form.add(new JLabel("Longueur (ex: 10'5\", 10', 5\", 120) :"));
+        form.add(tfRoomLongueur);
+
+        JButton bApply = new JButton("Appliquer");
+        bApply.addActionListener(e -> {
+            try {
+                int largeurPouces = parse(tfRoomLargeur, true);
+                int longueurPouces = parse(tfRoomLongueur,true);
+
+                boolean ok = controleur.redimensionnerSalleDeBain(largeurPouces, longueurPouces);
+                if (!ok) {
+                    erreurLabel.clearErreur();
+                    erreurLabel.afficherErreur("Redimension impossible : un meuble dépasserait la nouvelle zone.");
+                } else {
+                    erreurLabel.clearErreur();
+                    gridPanel.repaint();
+                }
+            } catch (NumberFormatException ex) {
+                erreurLabel.clearErreur();
+                erreurLabel.afficherErreur("Entrées non valides pour les dimensions de la pièce.");
+            }
+        });
+
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        btnRow.add(bApply);
+
+        root.add(form);
+        root.add(btnRow);
+        return root;
+    }
+
     //Entièretée des accesseurs pour chacun des boutons
     public JButton getToiletteButton() {
         return toiletteButton;
@@ -544,7 +589,7 @@ public class gui_panneauEdition extends JPanel
     }
 
     /**fais en aider de chat gpt*/
-    private static int parse(JTextField tf) {
+    private static int parse(JTextField tf, boolean piece) {
         String input = tf.getText().trim();
 
         if (input.isEmpty()) {
@@ -557,23 +602,28 @@ public class gui_panneauEdition extends JPanel
         int feet = 0;
         int inch = 0;
 
-        // Cas : 10'5"
+        // Cas : x'y"
         if (input.matches("\\d+'\\d+\"")) {
             String[] parts = input.split("'");
             feet = Integer.parseInt(parts[0]);
             inch = Integer.parseInt(parts[1].replace("\"", ""));
         }
-        // Cas : 10'
+        // Cas : x'
         else if (input.matches("\\d+'")) {
             feet = Integer.parseInt(input.replace("'", ""));
         }
-        // Cas : 5"
+        // Cas : y"
         else if (input.matches("\\d+\"")) {
             inch = Integer.parseInt(input.replace("\"", ""));
         }
-        // Cas : 10  -> maintenant interprété en **pouces**
+        // Cas : x seul si pièce le x sera interpreter en pied sinon pour les autres objets en pouce
         else if (input.matches("\\d+")) {
-            inch = Integer.parseInt(input);   // <<<<<< ICI : nombre seul = pouces
+            if (piece) {
+                feet = Integer.parseInt(input);   //nombre seul = pied
+
+            }else{
+                inch = Integer.parseInt(input);   //nombre seul = pouces
+            }
         }
         else {
             throw new NumberFormatException(
