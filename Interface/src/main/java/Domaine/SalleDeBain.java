@@ -495,6 +495,7 @@ public class SalleDeBain {
         return true;
     }
 
+
     /**
      * @brief Permet de modifier la position d'un drain
      * @param drain un objet Drain représentant le drain à déplacer
@@ -505,6 +506,19 @@ public class SalleDeBain {
     public boolean modifierPositionDrain(Drain drain, int newPositionX, int newPositionY) {
 
         Drain cible = null;
+        ElementMobile meuble = null;
+        for (ElementMobile m : getMeubles()){
+            if(m.getDrain().getId().equals(m.getId())){
+                meuble = m;
+            }
+        }
+
+        int origineDrainX= meuble.getPosition().getPositionX();
+        int origineeDrainY= meuble.getPosition().getPositionY();
+
+        int newPositionDrain_x = origineDrainX +  newPositionX;
+        int newPositionDrain_y= origineeDrainY + newPositionY;
+
 
 
         int buffer = drain.getBuffer();
@@ -516,25 +530,30 @@ public class SalleDeBain {
                 break;
             }
         }
+        if (newPositionX > meuble.getWidth()-diametre || newPositionY > meuble.getLength()-diametre )
 
-        if (!zoneLibre(newPositionX, newPositionY, diametre, diametre, buffer, false) || cible == null) {
+        {
+            System.out.println(meuble.getWidth());
+            System.out.println("erreur ici");
             return false;
-        }
 
+        }
         drains_presents.remove(cible);
+
+        int bufferMeuble = 3;
 
         int oldPositionX = drain.getPositionX();
         int oldPositionY = drain.getPositionY();
         setOccupeZone(oldPositionX, oldPositionY, diametre, diametre, false, buffer);
 
-        setOccupeZone(newPositionX, newPositionY, diametre, diametre, true, buffer);
-        cible.setPosition(newPositionX, newPositionY);
+        setOccupeZone(newPositionDrain_x, newPositionDrain_y, diametre, diametre, true, buffer);
+        cible.setPosition(newPositionDrain_x, newPositionDrain_y);
+        setOccupeZone(meuble.getPosition().getPositionX(), meuble.getPosition().getPositionY(), meuble.getWidth(), meuble.getLength(),true, bufferMeuble );
 
         drains_presents.add(cible);
 
         return true;
     }
-
     /**
      * @brief Permet de modifier le diamètre d'un drain déjà placé
      * @param drainInitial un objet Drain déjà placé dont on veut modifier la taille
