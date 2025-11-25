@@ -7,6 +7,7 @@
 package gui;
 
 import javax.swing.*;
+import java.util.Objects;
 
 
 public class FenetreDepart extends JFrame {
@@ -75,11 +76,10 @@ public class FenetreDepart extends JFrame {
         int largeur = 0;
         int longeur = 0;
 
-        if (confirmation == JOptionPane.OK_OPTION) {
+        if (confirmation == JOptionPane.OK_OPTION && !newLargeur.getText().trim().isEmpty() && !newLongeur.getText().trim().isEmpty()) {
             try {
-                 largeur = Integer.parseInt(newLargeur.getText());
-                 longeur = Integer.parseInt(newLongeur.getText());
-
+                largeur = Integer.parseInt(newLargeur.getText());
+                longeur = Integer.parseInt(newLongeur.getText());
             } catch (NumberFormatException e) {
                 JOptionPane.showMessageDialog(
                         this,
@@ -89,11 +89,13 @@ public class FenetreDepart extends JFrame {
                 );
             }
         }
+        else{
+            nouvellePieceFenetre();
+        }
 
         if (largeur != 0 && longeur != 0) {
             this.longeurPiece = longeur;
             this.largeurPiece = largeur;
-
         }
     }
 
