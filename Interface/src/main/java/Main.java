@@ -27,10 +27,11 @@ public class Main {
             if (choix == 1){
                 FenetreDepart start = new FenetreDepart();
                 start.nouvellePieceFenetre();
-                int longeurInit = start.getLongeurPiece();
+                int longueurInit = start.getLongueurPiece();
                 int largeurInit = start.getLargeurPiece();
+                System.out.println(largeurInit+" "+longueurInit);
 
-                controleur.createSalleDeBain(largeurInit,longeurInit);
+                controleur.createSalleDeBain(largeurInit,longueurInit);
             }
             else{
                 System.out.println("Option d'importation toujours en cours de développement");

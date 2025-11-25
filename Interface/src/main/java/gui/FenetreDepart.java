@@ -12,7 +12,7 @@ import java.util.Objects;
 
 public class FenetreDepart extends JFrame {
 
-    private int longeurPiece;
+    private int longueurPiece;
     private int largeurPiece;
 
     /**
@@ -22,10 +22,10 @@ public class FenetreDepart extends JFrame {
     }
 
     /**
-     * @brief Permet de construire la fenêtre de départ initiale (Charger ou nouvelle)
      * @return un entier qui représente l'option choisie par l'utilisateur
+     * @brief Permet de construire la fenêtre de départ initiale (Charger ou nouvelle)
      */
-    public static int optionsPieceFenetre(){
+    public static int optionsPieceFenetre() {
 
         String[] optionsDepart = {"Charger une pièce existante", "Nouvelle pièce"};
 
@@ -40,26 +40,26 @@ public class FenetreDepart extends JFrame {
                 null,
                 optionsDepart,
                 null
-                );
+        );
 
         return panneau;
     }
-
 
 
     /**
      * @brief Permet de créer la fenêtre de départ si on choisi de créer une nouvelle pièce.
      * Change également les valeurs de longeur et largeur de la pièce à créer
      */
-    public void nouvellePieceFenetre(){
+    public void nouvellePieceFenetre() {
+
 
         JTextField newLargeur = new JTextField();
-        JTextField newLongeur = new JTextField();
+        JTextField newLongueur = new JTextField();
 
         Object[] inputDimension = {
                 "Veuillez entrer les dimensions de la pièce",
                 "Largeur :", newLargeur,
-                "Longeur :", newLongeur,
+                "Longeur :", newLongueur,
         };
 
         int confirmation = JOptionPane.showOptionDialog(
@@ -73,45 +73,100 @@ public class FenetreDepart extends JFrame {
                 null
         );
 
-        int largeur = 0;
-        int longeur = 0;
-
-        if (confirmation == JOptionPane.OK_OPTION && !newLargeur.getText().trim().isEmpty() && !newLongeur.getText().trim().isEmpty()) {
-            try {
-                largeur = Integer.parseInt(newLargeur.getText());
-                longeur = Integer.parseInt(newLongeur.getText());
-            } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Veuillez entrer des valeurs valides",
-                        "Erreur",
-                        JOptionPane.ERROR_MESSAGE
-                );
-            }
+        if (confirmation != JOptionPane.OK_OPTION) {
+            nouvellePieceFenetre();
+            return;
         }
-        else{
+
+        String saisieLargeur = newLargeur.getText().trim();
+        String saisieLongueur = newLongueur.getText().trim();
+
+        if (saisieLargeur.isEmpty() || saisieLongueur.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Veuillez entrer des valeurs valides",
+                    "Erreur",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            nouvellePieceFenetre();
+            return;
+        }
+        try {
+            int[] dimLargeur = parseFeetInch(saisieLargeur);
+            int[] dimLongueur = parseFeetInch(saisieLongueur);
+
+            int largeurFeet = dimLargeur[0];
+            int largeurInch = dimLargeur[1];
+            int longueurFeet = dimLongueur[0];
+            int longueurInch = dimLongueur[1];
+
+            // x et y >= 0 sont déjà vérifiés dans parseFeetInch
+
+            this.largeurPiece = largeurFeet * 12 + largeurInch;
+            this.longueurPiece = longueurFeet * 12 + longueurInch;
+
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "Erreur de format",
+                    JOptionPane.ERROR_MESSAGE
+            );
             nouvellePieceFenetre();
         }
-
-        if (largeur != 0 && longeur != 0) {
-            this.longeurPiece = longeur;
-            this.largeurPiece = largeur;
-        }
     }
 
     /**
-     * @brief Permet d'accéder à la longeur de la pièce initialisée
      * @return La longeur de la pièce à initialiser
+     * @brief Permet d'accéder à la longeur de la pièce initialisée
      */
-    public int getLongeurPiece(){
-        return longeurPiece;
+    public int getLongueurPiece() {
+        return longueurPiece;
     }
 
     /**
-     * @brief Permet d'accéder à la largeur de la pièce initialisée
      * @return La largeur de la pièce à initialiser
+     * @brief Permet d'accéder à la largeur de la pièce initialisée
      */
-    public int getLargeurPiece(){
+    public int getLargeurPiece() {
         return largeurPiece;
+    }
+
+    /**@brief fais avec l'aide de chat GPT et de forum*/
+    private int[] parseFeetInch(String input) {
+        int feet = 0;
+        int inch = 0;
+
+        // Supprimer les espaces
+        input = input.replaceAll("\\s+", "");
+
+        // Cas : x'y"
+        if (input.matches("\\d+'\\d+\"")) {
+            String[] parts = input.split("'");
+            feet = Integer.parseInt(parts[0]);
+            inch = Integer.parseInt(parts[1].replace("\"", ""));
+        }
+        // Cas : x'
+        else if (input.matches("\\d+'")) {
+            feet = Integer.parseInt(input.replace("'", ""));
+        }
+        // Cas : y"
+        else if (input.matches("\\d+\"")) {
+            inch = Integer.parseInt(input.replace("\"", ""));
+        }
+        // Cas : nombre seul → pieds par défaut
+        else if (input.matches("\\d+")) {
+            feet = Integer.parseInt(input);
+        } else {
+            throw new IllegalArgumentException(
+                    "Format invalide. Exemple : 10'5\" ou 10' ou 5\" ou 10"
+            );
+        }
+
+        if (feet < 0 || inch < 0) {
+            throw new IllegalArgumentException("Les valeurs doivent être positives.");
+        }
+
+        return new int[]{feet, inch};
     }
 }
