@@ -23,8 +23,7 @@ public class selectionManager implements MouseListener {
 
 
     /**
-     * Constructeur de la classe selectionManager
-     *
+     * @brief Constructeur de la classe selectionManager
      * @param controleur Instance de Controleur
      * @param zoom       Instance de Zoom
      * @param gridPanel  Instance de GridPanel
@@ -56,6 +55,11 @@ public class selectionManager implements MouseListener {
         return null;
     }
 
+    /**
+     * S'assure d'aller chercher, dans la liste de drain, le drain sous la sourie
+     * @param e L'événement qui doit être vérifié.
+     * @return retourne une instance de DrainDTO
+     */
     public DrainDTO getElementDrain(MouseEvent e) {
         double worldX = (e.getX() - zoom.getTranslateX()) / zoom.getZoom();
         double worldY = (e.getY() - zoom.getTranslateY()) / zoom.getZoom();
@@ -87,6 +91,13 @@ public class selectionManager implements MouseListener {
         return cellX >= x && cellX < x + w && cellY >= y && cellY < y + l;
     }
 
+    /**
+     * Caractéristiques du drain survolé par la souris, vérifie que c'est bien un drain
+     * @param cellX
+     * @param cellY
+     * @param d
+     * @return
+     */
     private boolean survolDrain(int cellX, int cellY, DrainDTO d) {
         int x = d.getPositionDrainDTOX();
         int y = d.getPositionDrainDTOY();
@@ -96,8 +107,8 @@ public class selectionManager implements MouseListener {
     }
 
     /**
-     * @brief Override de la méthode mouseClicked afin que lorsqu'on appuie sur le meuble en question
-     * dans une liste des meubles de la salle de bain, on a le meuble dans la liste.
+     * @brief Override de la méthode mouseClicked afin que lorsqu'on appuie sur le meuble ou le drain en question
+     * dans une liste des meubles ou de drain de la salle de bain, on a le meuble ou le drain dans la liste.
      * @param e L'événement qui doit être vérifié.
      */
     @Override
@@ -163,10 +174,18 @@ public class selectionManager implements MouseListener {
         gridPanel.repaint();
     }
 
+    /**
+     * @brief Va chercher l'état de la variables drainSelectionne
+     * @return Renvoie l'instance de DrainDTO selectionne
+     */
     public DrainDTO getDrainSelectionne(){
         return drainSelectionne;
     }
 
+    /**
+     * @brief Va chercher l'état de la variables meubleSlectionne
+     * @return Renvoie l'instance de MeublesDTO selectionne
+     */
     public MeubleDTO getMeubleSelectionne(){
         return meubleSelectionne;
     }
