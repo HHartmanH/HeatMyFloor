@@ -16,6 +16,13 @@ public class SourisLabel implements MouseMotionListener {
     private final GridPanel gridPanel;
     private final Zoom zoom;
 
+    /**
+     * @brief Constructeur de la classe sourisLabel
+     * @param label
+     * @param controleur
+     * @param gridPanel
+     * @param zoom
+     */
     public SourisLabel(JLabel label, Controleur controleur, GridPanel gridPanel, Zoom zoom) {
         this.label = label;
         this.controleur = controleur;
@@ -27,6 +34,10 @@ public class SourisLabel implements MouseMotionListener {
     public void mouseDragged(MouseEvent e) {
     }
 
+    /**
+     * @brief Affiche les coordonées selon l'écran de la souris
+     * @param e the event to be processed
+     */
     @Override
     public void mouseMoved(MouseEvent e) {
         int X = e.getX();
