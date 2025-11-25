@@ -27,6 +27,9 @@ public class gui_panneauEdition extends JPanel
     private final JTextField tfResizeW = new JTextField("80", 4);
     private final JTextField tfResizeL = new JTextField("60", 4);
     private final JTextField tfResizeDiam = new JTextField("", 4);
+    private final JTextField tfnewPositionDrainX = new JTextField("9", 4);
+    private final JTextField tfnewPositionDrainY = new JTextField("9", 4);
+
 
     //Boutons de meubles
     private JButton toiletteButton;
@@ -382,11 +385,31 @@ public class gui_panneauEdition extends JPanel
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
         });
 
+        //Déplacer drain avec panneau d'édition
+        JPanel deplacerDrain = new JPanel(new GridLayout(0,2,6,6));
+        deplacerDrain.add(new JLabel("new DrainX :"));  deplacerDrain.add(tfnewPositionDrainX);
+        deplacerDrain.add(new JLabel("new DrainY :")); deplacerDrain.add(tfnewPositionDrainY);
+        JButton bDeplacerDrain = new JButton("Deplacer Drain");
+        bDeplacerDrain.addActionListener(e -> {
+            DrainDTO drain = gridPanel.getDrainCourant();
+            if (drain == null) { msg("Cliquez d'abord sur le drain."); return; }
+            try {
+                boolean ok = controleur.deplacerDrain(drain.getIdDTO(), parse(tfnewPositionDrainX), parse(tfnewPositionDrainY));
+
+                if (!ok) {msg("Déplacement du drain impossible (hors meuble ou zone tampon).");
+                } else {
+                    gridPanel.repaint();
+                }
+            } catch (NumberFormatException ex) { msg("Entrées non valides."); }
+
+        });
+
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(move);   row1.add(bMove);
         JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row2.add(resize); row2.add(bResize);
-        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.RIGHT)); row3.add(bDel);
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row3.add(deplacerDrain); row3.add(bDeplacerDrain);
+        JPanel row4 = new JPanel(new FlowLayout(FlowLayout.RIGHT)); row4.add(bDel);
 
-        p.add(row1); p.add(row2); p.add(row3);
+        p.add(row1); p.add(row2); p.add(row3); p.add(row4);
         return p;
     }
 
