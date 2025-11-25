@@ -514,7 +514,7 @@ public class SalleDeBain {
                 break;
             }
         }
-        if (newPositionX >= meuble.getWidth()-1 || newPositionY >= meuble.getLength()-1 )
+        if (newPositionX > meuble.getWidth()-diametre || newPositionY > meuble.getLength()-diametre )
 
         {
             System.out.println(meuble.getWidth());
@@ -597,6 +597,8 @@ public class SalleDeBain {
         drains_presents.add(cible);
 
         setOccupeZone(positionX, positionY, NewDiam, NewDiam, true, bufferDrain);
+        int bufferMeuble=3;
+        setOccupeZone(meubleAssocie.getPosition().getPositionX(), meubleAssocie.getPosition().getPositionY(), meubleAssocie.getWidth(), meubleAssocie.getLength(),true, bufferMeuble );
 
         return true;
     }
