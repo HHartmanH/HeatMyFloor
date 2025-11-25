@@ -144,6 +144,20 @@ public class GridPanel extends JPanel {
                 try {
                     int nw = Math.max(1, Integer.parseInt(wStr.trim()));
                     int nl = Math.max(1, Integer.parseInt(lStr.trim()));
+
+                    //verif du redimensionnement pour pas que ca depasse la zone
+                    int posX = meubleSelectionne.getPositionMeubleDTO_X();
+                    int posY = meubleSelectionne.getPositionMeubleDTO_Y();
+                    int roomWidth = this.salleDeBainCtrl.getSalleDeBain().getWitdh();
+                    int roomLength = this.salleDeBainCtrl.getSalleDeBain().getLength();
+
+                    if (posX + nw > roomWidth || posY + nl > roomLength){
+                        JOptionPane.showMessageDialog(this,"erreur","hors limites",
+                                JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+
+
                     boolean ok = this.salleDeBainCtrl.redimensionnerMeuble(meubleSelectionne.getIdDTO(), nw, nl);
                     if (!ok) {
                         JOptionPane.showMessageDialog(this, "Espace insuffisant pour cette taille.", "Impossible", JOptionPane.WARNING_MESSAGE);
