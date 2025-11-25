@@ -469,6 +469,17 @@ public class Controleur {
         return new NodesDTO(PieceCree.getNode(x, y));
     }
 
+    public boolean redimensionnerDrain(String id_drain , int diametreDrain)
+    {
+        for(Drain d : PieceCree.getDrains())
+        {
+            if (d.getId().equals(id_drain)) { drainPlace=d;}
+        }
+        boolean ok = PieceCree.ModifierTailleDrain(drainPlace, diametreDrain);
+        if(ok) notifier();
+        return ok;
+    }
+
 //    private boolean checkSalle() {
 //        return salle != null;
 //    }
