@@ -502,9 +502,9 @@ public class gui_panneauEdition extends JPanel
         root.add(separator("Redimensionner la pièce (impérial)"));
 
         JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
-        form.add(new JLabel("Largeur (ex: 10'5\", 10', 5\", 120) :"));
+        form.add(new JLabel("Largeur :"));
         form.add(tfRoomLargeur);
-        form.add(new JLabel("Longueur (ex: 10'5\", 10', 5\", 120) :"));
+        form.add(new JLabel("Longueur :"));
         form.add(tfRoomLongueur);
 
         JButton bApply = new JButton("Appliquer");
