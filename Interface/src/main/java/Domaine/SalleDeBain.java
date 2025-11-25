@@ -622,7 +622,7 @@ public class SalleDeBain {
         return true;
     }
 
-    // remet v entre lo et hi (bornes inclusives) Methode faite par CHAT pour garder le  drain dans les bornes du meuble
+    // remet v entre lo et hi (bornes inclusives) Methode faite par CHAT pour garder le drain dans les bornes du meuble
     private static int clamp(int v, int lo, int hi) {
         return Math.max(lo, Math.min(v, hi));
     }
