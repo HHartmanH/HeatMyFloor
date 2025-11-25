@@ -2,10 +2,10 @@ import Controleur.Controleur;
 import DomaineDTO.SalleDeBainDTO;
 import Inputs.Zoom;
 import gui.GridPanel;
+import gui.FenetreDepart;
 
 import static gui.gui_panneauEdition.createMenuBar;
 
-import Domaine.Point;
 import gui.gui_panneauEdition;
 import javax.swing.JFrame;
 import javax.swing.*;
@@ -21,7 +21,22 @@ public class Main {
             Controleur controleur = new Controleur();
 
             SalleDeBainDTO salle = controleur.getSalleDeBain();
-            controleur.createSalleDeBain(50,50);
+
+            //Fenêtres de départ + initialisation de la salle de bain
+            int choix = FenetreDepart.optionsPieceFenetre();
+            if (choix == 1){
+                FenetreDepart start = new FenetreDepart();
+                start.nouvellePieceFenetre();
+                int longeurInit = start.getLongeurPiece();
+                int largeurInit = start.getLargeurPiece();
+
+                controleur.createSalleDeBain(largeurInit,longeurInit);
+            }
+            else{
+                System.out.println("Option d'importation toujours en cours de développement");
+                controleur.createSalleDeBain(50,50);
+            }
+
 
             GridPanel gridPanel = new GridPanel(controleur);
 
@@ -31,6 +46,8 @@ public class Main {
             frame.setLayout(new BorderLayout());
             frame.add(gridPanel, BorderLayout.CENTER);
 
+
+
             //drag & drop
             JLayeredPane layeredPane = frame.getLayeredPane();
 
@@ -39,7 +56,7 @@ public class Main {
 
             //Hover
             gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(controleur, zoomHandler, gridPanel);
-            Inputs.selectionManager selectHover = new Inputs.selectionManager(salle, controleur, zoomHandler, gridPanel);
+            Inputs.selectionManager selectHover = new Inputs.selectionManager(controleur, zoomHandler, gridPanel);
             gridPanel.addMouseMotionListener(hover);
             gridPanel.addMouseListener(selectHover);
 

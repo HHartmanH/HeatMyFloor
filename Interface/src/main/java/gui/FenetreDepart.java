@@ -1,26 +1,37 @@
+/**
+ * @file FenetreDepart.java
+ * @brief Implante la classe FenetreDepart fournissant des fonctions utilitaires pour
+ * construire les fenêtres de démarrage
+ */
+
 package gui;
 
 import javax.swing.*;
-import Controleur.Controleur;
 
 
 public class FenetreDepart extends JFrame {
 
+    private int longeurPiece;
+    private int largeurPiece;
 
+    /**
+     * @brief Constructeur de la classe FenetreDepart
+     */
     public FenetreDepart() {
-
     }
 
     /**
      * @brief Permet de construire la fenêtre de départ initiale (Charger ou nouvelle)
      * @return un entier qui représente l'option choisie par l'utilisateur
      */
-    public int optionsPieceFenetre(){
+    public static int optionsPieceFenetre(){
 
-        String[] optionsDepart = {"Chargé une pièce existante", "Nouvelle pièce"};
+        String[] optionsDepart = {"Charger une pièce existante", "Nouvelle pièce"};
+
+        JFrame frame = new JFrame();
 
         int panneau = JOptionPane.showOptionDialog(
-                this,
+                frame,
                 "Choisir un moyen d'initialiser la pièce",
                 "HeatMyFloor - Démarrage",
                 JOptionPane.DEFAULT_OPTION,
@@ -33,11 +44,13 @@ public class FenetreDepart extends JFrame {
         return panneau;
     }
 
+
+
     /**
-     * @brief Permet de créer la fenêtre de départ si on choisi de créer une nouvelle pièce
-     * @return Une liste contenant les dimensions entrées
+     * @brief Permet de créer la fenêtre de départ si on choisi de créer une nouvelle pièce.
+     * Change également les valeurs de longeur et largeur de la pièce à créer
      */
-    public int[] nouvellePieceFenetre(){
+    public void nouvellePieceFenetre(){
 
         JTextField newLargeur = new JTextField();
         JTextField newLongeur = new JTextField();
@@ -59,13 +72,13 @@ public class FenetreDepart extends JFrame {
                 null
         );
 
+        int largeur = 0;
+        int longeur = 0;
+
         if (confirmation == JOptionPane.OK_OPTION) {
             try {
-                int largeur = Integer.parseInt(newLargeur.getText());
-                int longeur = Integer.parseInt(newLongeur.getText());
-
-                int[] valeurs  = new int[] {largeur, longeur};
-                return valeurs;
+                 largeur = Integer.parseInt(newLargeur.getText());
+                 longeur = Integer.parseInt(newLongeur.getText());
 
             } catch (NumberFormatException e) {
                 JOptionPane.showMessageDialog(
@@ -77,6 +90,26 @@ public class FenetreDepart extends JFrame {
             }
         }
 
-        return null;
+        if (largeur != 0 && longeur != 0) {
+            this.longeurPiece = longeur;
+            this.largeurPiece = largeur;
+
+        }
+    }
+
+    /**
+     * @brief Permet d'accéder à la longeur de la pièce initialisée
+     * @return La longeur de la pièce à initialiser
+     */
+    public int getLongeurPiece(){
+        return longeurPiece;
+    }
+
+    /**
+     * @brief Permet d'accéder à la largeur de la pièce initialisée
+     * @return La largeur de la pièce à initialiser
+     */
+    public int getLargeurPiece(){
+        return largeurPiece;
     }
 }
