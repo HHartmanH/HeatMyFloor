@@ -2,10 +2,10 @@ import Controleur.Controleur;
 import DomaineDTO.SalleDeBainDTO;
 import Inputs.Zoom;
 import gui.GridPanel;
+import gui.FenetreDepart;
 
 import static gui.gui_panneauEdition.createMenuBar;
 
-import Domaine.Point;
 import gui.gui_panneauEdition;
 import javax.swing.JFrame;
 import javax.swing.*;
@@ -19,15 +19,34 @@ public class Main {
 
             FlatDarkLaf.setup();
             Controleur controleur = new Controleur();
+
             SalleDeBainDTO salle = controleur.getSalleDeBain();
+
+            //Fenêtres de départ + initialisation de la salle de bain
+            int choix = FenetreDepart.optionsPieceFenetre();
+            if (choix == 1){
+                FenetreDepart start = new FenetreDepart();
+                start.nouvellePieceFenetre();
+                int longeurInit = start.getLongeurPiece();
+                int largeurInit = start.getLargeurPiece();
+
+                controleur.createSalleDeBain(largeurInit,longeurInit);
+            }
+            else{
+                System.out.println("Option d'importation toujours en cours de développement");
+                controleur.createSalleDeBain(50,50);
+            }
+
+
             GridPanel gridPanel = new GridPanel(controleur);
-            controleur.createSalleDeBain(50,50);
 
             //Fenêtre principale
             JFrame frame = new JFrame("Heat My Floor");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLayout(new BorderLayout());
             frame.add(gridPanel, BorderLayout.CENTER);
+
+
 
             //drag & drop
             JLayeredPane layeredPane = frame.getLayeredPane();
@@ -37,12 +56,12 @@ public class Main {
 
             //Hover
             gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(controleur, zoomHandler, gridPanel);
-            //Inputs.selectionManager select = new Inputs.selectionManager(salle, controleur, new Zoom(gridPanel), gridPanel);
+            Inputs.selectionManager selectHover = new Inputs.selectionManager(controleur, zoomHandler, gridPanel);
             gridPanel.addMouseMotionListener(hover);
-            //gridPanel.addMouseListener(select);
+            gridPanel.addMouseListener(selectHover);
 
             //Selection
-            Inputs.selectionManager select = new Inputs.selectionManager(salle, controleur, zoomHandler, gridPanel);
+            Inputs.selectionManager select = new Inputs.selectionManager(controleur, zoomHandler, gridPanel);
             gridPanel.addMouseListener(select);
 
             //Deplacer meuble
@@ -51,8 +70,8 @@ public class Main {
             );
             gridPanel.addMouseListener(moveHandler);
             gridPanel.addMouseMotionListener(moveHandler);
-            //gridPanel.addMouseListener(zoomHandler);
-            //gridPanel.addMouseMotionListener(zoomHandler);
+            gridPanel.addMouseListener(zoomHandler);
+            gridPanel.addMouseMotionListener(zoomHandler);
 
 
             // Creation et affichage du panneau d'edition des meubles sur la droite

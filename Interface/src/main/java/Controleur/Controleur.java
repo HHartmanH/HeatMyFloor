@@ -263,75 +263,7 @@ public class Controleur {
     }
 
 
-//    /**
-//     * @brief Déplace un meuble déjà existant dans la salle.
-//     * Cette méthode supprime temporairement le meuble de sa position actuelle,
-//     * modifie ses coordonnées, puis le replace dans la salle.
-//     * @param id_meuble    Objet @ref ElementMobile représentant le meuble à déplacer.
-//     * @param positionX Nouvelle position du meuble sur l'axe des abscisses.
-//     * @param positionY Nouvelle position du meuble sur l'axe des ordonnées.
-//     */
 
-//    public boolean deplacerMeuble(String idMeuble, int newX, int newY) {
-//        ElementMobile m = findMeuble(idMeuble);
-//        if (m == null) return false;
-//
-//        // État courant du meuble
-//        int oldX = m.getPosition().getPositionX();
-//        int oldY = m.getPosition().getPositionY();
-//        int w    = m.getWidth();
-//        int h    = m.getLength();
-//        final int bufferMeuble = 3;
-//
-//        // Drain lié (si présent)
-//        Drain d = m.getDrain();
-//        int oldDx = 0, oldDy = 0, dSize = 0, bufferDrain = 0;
-//        if (m.isDrain()) {
-//
-//
-//            if (d == null) return false;
-//            oldDx = d.getPositionX();
-//            oldDy = d.getPositionY();
-//            dSize = d.getDiametre();
-//            bufferDrain = d.getBuffer(); // 10" si toilette, sinon défaut
-//        }
-//
-//        // 1) CLEAR anciennes empreintes (anti-fantômes)
-//        if (d != null) PieceCree.clearOccupeZone(oldDx, oldDy, dSize, dSize, bufferDrain);
-//        PieceCree.clearOccupeZone(oldX, oldY, w, h, bufferMeuble);
-//
-//        // 2) Calcul de la translation du drain (il suit le meuble)
-//        int dx = newX - oldX;
-//        int dy = newY - oldY;
-//        int newDx = (d != null) ? oldDx + dx : 0;
-//        int newDy = (d != null) ? oldDy + dy : 0;
-//
-//        // 3) TEST zones libres (meuble puis drain)
-//        if (!PieceCree.zoneLibre(newX, newY, w, h, bufferMeuble)) {
-//            // rollback
-//            PieceCree.setOccupeZone(oldX, oldY, w, h, true, bufferMeuble);
-//            if (d != null) PieceCree.setOccupeZone(oldDx, oldDy, dSize, dSize, true, bufferDrain);
-//            return false;
-//        }
-//        if (d != null && !PieceCree.zoneLibre(newDx, newDy, dSize, dSize, bufferDrain)) {
-//            // rollback
-//            PieceCree.setOccupeZone(oldX, oldY, w, h, true, bufferMeuble);
-//            PieceCree.setOccupeZone(oldDx, oldDy, dSize, dSize, true, bufferDrain);
-//            return false;
-//        }
-//
-//        // 4) Appliquer la nouvelle position (pas d'écriture grille ici)
-//        PieceCree.modifierPositionMeuble(m, newX, newY);
-//        if (d != null) d.setPosition(newDx, newDy);
-//
-//        // 5) Ré-occuper aux nouvelles coordonnées (drain puis meuble)
-//        if (d != null) PieceCree.setOccupeZone(newDx, newDy, dSize, dSize, true, bufferDrain);
-//        PieceCree.setOccupeZone(newX, newY, w, h, true, bufferMeuble);
-//
-//        notifier();
-//        return true;
-//    }
-//
     public boolean deplacerMeuble(String idMeuble, int newX, int newY) {
         ElementMobile m = findMeuble(idMeuble);
         if (m == null) return false;
@@ -379,18 +311,7 @@ public class Controleur {
      * @param diametre un entier représentant le diametre du drain
      * @return un booléen indiquant si le drain a été placé avec succès ou non
      */
-    /*
-    public boolean placerDrain(int positionX, int positionY, int diametre) {
 
-        Point positionDrain = new Point(positionX, positionY);
-
-        Drain drainPlace = new Drain(positionDrain, diametre);
-
-        boolean ok = PieceCree.placerDrain(drainPlace);
-        if(ok) notifier();
-        return ok;
-    }
-    */
 
     /**
      * @brief Permet de déplacer un drain qui se trouve déjà dans la salle de bain
@@ -469,8 +390,17 @@ public class Controleur {
         return new NodesDTO(PieceCree.getNode(x, y));
     }
 
-//    private boolean checkSalle() {
-//        return salle != null;
-//    }
+    public boolean redimensionnerDrain(String id_drain , int diametreDrain)
+    {
+        for(Drain d : PieceCree.getDrains())
+        {
+            if (d.getId().equals(id_drain)) { drainPlace=d;}
+        }
+        boolean ok = PieceCree.ModifierTailleDrain(drainPlace, diametreDrain);
+        if(ok) notifier();
+        return ok;
+    }
+
+
 
 }

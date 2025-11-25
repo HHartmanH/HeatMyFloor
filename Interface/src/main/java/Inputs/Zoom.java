@@ -71,8 +71,5 @@ public class Zoom extends MouseAdapter implements MouseWheelListener {
     public double getZoom() {return zoom;}
     public double getTranslateX() {return translateX;}
     public double getTranslateY() {return translateY;}
-
-
-
 }
 
