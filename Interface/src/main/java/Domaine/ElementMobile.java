@@ -141,6 +141,8 @@ public class ElementMobile {
 
     public void setIsDrain(boolean isDrain) { this.isDrain = isDrain; }
 
+    public  void setIsChauffant(boolean isChauffant) {this.isChauffant = isChauffant;}
+
     public Drain getDrain(){return drain;}
     public void setDrain (Drain d){this.drain = d;}
 }

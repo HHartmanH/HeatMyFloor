@@ -126,6 +126,12 @@ public class Controleur {
         }
 
         ElementMobile meublePlace = new ElementMobile(position, meublier, width, length);
+        Meublier nomMeublier = meublePlace.getMeublier();
+
+        if (nomMeublier.equals(Meublier.SECHESERVIETTE) || nomMeublier.equals(Meublier.CONVECTEUR) ||
+                nomMeublier.equals(Meublier.CALORIFÈRE) ){
+            meublePlace.setIsChauffant(true);
+        }
 
         try {
             boolean ok = PieceCree.placerMeuble(meublePlace);

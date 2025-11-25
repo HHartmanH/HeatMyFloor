@@ -1,5 +1,5 @@
 import Controleur.Controleur;
-import DomaineDTO.SalleDeBainDTO;
+
 import Inputs.Zoom;
 import gui.GridPanel;
 import gui.FenetreDepart;
@@ -20,8 +20,6 @@ public class Main {
             FlatDarkLaf.setup();
             Controleur controleur = new Controleur();
 
-            SalleDeBainDTO salle = controleur.getSalleDeBain();
-
             //Fenêtres de départ + initialisation de la salle de bain
             int choix = FenetreDepart.optionsPieceFenetre();
             if (choix == 1){
@@ -38,7 +36,6 @@ public class Main {
                 controleur.createSalleDeBain(50,50);
             }
 
-
             GridPanel gridPanel = new GridPanel(controleur);
 
             //Fenêtre principale
@@ -46,8 +43,6 @@ public class Main {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLayout(new BorderLayout());
             frame.add(gridPanel, BorderLayout.CENTER);
-
-
 
             //drag & drop
             JLayeredPane layeredPane = frame.getLayeredPane();

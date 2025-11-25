@@ -12,6 +12,7 @@ public class MeubleDTO {
     private String nomMeuble;
     public boolean drain;
     private DrainDTO drainDTO;
+    private boolean isChauffant;
 
 
     public MeubleDTO(ElementMobile meuble) {
@@ -22,6 +23,7 @@ public class MeubleDTO {
         this.positionY=meuble.getPosition().getPositionY();
         this.selectionne = meuble.getSelectionne();
         this.drain = meuble.isDrain();
+        this.isChauffant = meuble.isChauffant();
 /*        this.nomMeuble=meuble.toString();
         this.isDrain=meuble.isDrain();
         this.drainDTO = new DrainDTO(meuble.getDrain());*/
@@ -37,4 +39,5 @@ public class MeubleDTO {
     public String getNomMeuble(){return nomMeuble;}
     public boolean isDrain(){return drain;}
     public DrainDTO getDrainDTO(){return drainDTO;}
+    public boolean isChauffant(){return isChauffant;}
 }

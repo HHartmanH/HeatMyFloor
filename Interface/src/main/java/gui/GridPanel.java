@@ -412,14 +412,19 @@ public class GridPanel extends JPanel {
             }
         }
 
-        //Meubles (rectangle bleus)
+        //Meubles (rectangle bleus ou oranges si élément chauffant)
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
             int px = meuble.getPositionMeubleDTO_X() * CELLSIZE;
             int py = toPixelYRect(meuble.getPositionMeubleDTO_Y(), meuble.getLengthDTO());
             int widthMeuble = meuble.getWidthDTO() * CELLSIZE;
             int heightMeuble = meuble.getLengthDTO() * CELLSIZE;
 
-            g2.setColor(Color.BLUE);
+            if (meuble.isChauffant()){
+                g2.setColor(Color.ORANGE);
+            }
+            else{
+                g2.setColor(Color.BLUE);
+            }
             g2.fillRect(px, py, widthMeuble, heightMeuble);
         }
 

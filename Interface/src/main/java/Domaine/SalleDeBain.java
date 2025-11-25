@@ -262,7 +262,17 @@ public class SalleDeBain {
         int oldY = cible.getPosition().getPositionY();
         int w = cible.getWidth();
         int l = cible.getLength();
-        final int buffer = 3;
+
+        int buffer;
+        boolean chauffant = meuble.isChauffant();
+
+
+        if (chauffant) {
+            buffer = 8;
+        }
+        else{
+            buffer = 3;
+        }
 
         Drain d = cible.getDrain();
 
