@@ -1,5 +1,9 @@
 import Controleur.Controleur;
 
+import Domaine.Nodes;
+import DomaineDTO.NodesDTO;
+import Inputs.ErreurLabel;
+import Inputs.SourisLabel;
 import Inputs.Zoom;
 import gui.GridPanel;
 import gui.FenetreDepart;
@@ -10,6 +14,8 @@ import gui.gui_panneauEdition;
 import javax.swing.JFrame;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseMotionAdapter;
+
 import com.formdev.flatlaf.FlatDarkLaf;
 
 
@@ -22,21 +28,24 @@ public class Main {
 
             //Fenêtres de départ + initialisation de la salle de bain
             int choix = FenetreDepart.optionsPieceFenetre();
-            if (choix == 1){
+            if (choix == 1) {
                 FenetreDepart start = new FenetreDepart();
                 start.nouvellePieceFenetre();
                 int longueurInit = start.getLongueurPiece();
                 int largeurInit = start.getLargeurPiece();
-                System.out.println(largeurInit+" "+longueurInit);
+                System.out.println(largeurInit + " " + longueurInit);
 
-                controleur.createSalleDeBain(largeurInit,longueurInit);
-            }
-            else{
+                controleur.createSalleDeBain(largeurInit, longueurInit);
+            } else {
                 System.out.println("Option d'importation toujours en cours de développement");
-                controleur.createSalleDeBain(50,50);
+                controleur.createSalleDeBain(50, 50);
             }
 
-            GridPanel gridPanel = new GridPanel(controleur);
+            //Afficher JLabel qui gère les erreurs
+            ErreurLabel erreurLabel = new ErreurLabel();
+            erreurLabel.setHorizontalAlignment(JLabel.LEFT);
+
+            GridPanel gridPanel = new GridPanel(controleur, erreurLabel);
 
             //Fenêtre principale
             JFrame frame = new JFrame("Heat My Floor");
@@ -49,6 +58,40 @@ public class Main {
 
             Zoom zoomHandler = new Zoom(gridPanel);
             gridPanel.setZoom(zoomHandler);
+
+            //Afficher le JLabel qui montre les coordonnées de la souris
+            JLabel sourisLabel = new JLabel();
+            sourisLabel.setHorizontalAlignment(JLabel.LEFT);
+
+            JPanel sourisPanel = new JPanel();
+            sourisPanel.setLayout(new BorderLayout());
+            sourisPanel.setBackground(new Color(30, 55, 90, 120));
+            sourisPanel.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 40)));
+            sourisPanel.setOpaque(true);
+            sourisPanel.setPreferredSize(new Dimension(0, 30));
+            sourisPanel.add(sourisLabel, BorderLayout.CENTER);
+
+            SourisLabel SLabel = new SourisLabel(sourisLabel, controleur, gridPanel, zoomHandler);
+            gridPanel.addMouseMotionListener(SLabel);
+
+
+            //Afficher JLabel qui gère les erreurs
+            JPanel erreurPanel = new JPanel();
+            erreurPanel.setLayout(new BorderLayout());
+            erreurPanel.setBackground(new Color(30, 55, 90, 120));
+            erreurPanel.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 40)));
+            erreurPanel.setOpaque(true);
+            erreurPanel.setPreferredSize(new Dimension(0, 30));
+            erreurPanel.add(erreurLabel, BorderLayout.CENTER);
+
+            JPanel controlPanel = new JPanel(new BorderLayout());
+            controlPanel.add(erreurPanel, BorderLayout.NORTH);
+            controlPanel.add(sourisPanel, BorderLayout.SOUTH);
+            controlPanel.add(gridPanel, BorderLayout.CENTER);
+
+            frame.add(controlPanel);
+
+
 
             //Hover
             gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(controleur, zoomHandler, gridPanel);
@@ -71,10 +114,10 @@ public class Main {
 
 
             // Creation et affichage du panneau d'edition des meubles sur la droite
-            gui_panneauEdition guiPanneauEdition = new gui_panneauEdition(controleur, gridPanel, layeredPane);
-            frame.add(guiPanneauEdition,BorderLayout.WEST);
+            gui_panneauEdition guiPanneauEdition = new gui_panneauEdition(controleur, gridPanel, layeredPane, erreurLabel);
+            frame.add(guiPanneauEdition, BorderLayout.WEST);
 
-            gui.dragController controllerDrag = new gui.dragController(guiPanneauEdition,controleur,gridPanel,
+            gui.dragController controllerDrag = new gui.dragController(guiPanneauEdition, controleur, gridPanel,
                     layeredPane, zoomHandler);
 
 

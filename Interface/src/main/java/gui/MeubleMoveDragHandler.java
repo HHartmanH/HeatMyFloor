@@ -5,6 +5,7 @@ import Controleur.Controleur;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.ThermostatDTO;
+import Inputs.ErreurLabel;
 import Inputs.Zoom;
 
 import javax.swing.*;
@@ -23,6 +24,7 @@ public class MeubleMoveDragHandler extends MouseAdapter {
     private Point offsetSourisDansCell;
     private Point positionOriginale;
     private JPanel fantomeMeuble = null;
+    private ErreurLabel erreurLabel;
 
     private static final int SEUIL_DRAG = 5;
     private Point positionInitialeSouris;
@@ -194,12 +196,8 @@ public class MeubleMoveDragHandler extends MouseAdapter {
         );
 
         if (!success) {
-            JOptionPane.showMessageDialog(
-                    gridPanel,
-                    "Impossible de placer le meuble",
-                    "Erreur",
-                    JOptionPane.WARNING_MESSAGE
-            );
+            erreurLabel.clearErreur();
+            erreurLabel.afficherErreur("Erreur : Impossible de placer le meuble");
         }
         meubleEnDeplacemement = null;
         estEnDrag = false;

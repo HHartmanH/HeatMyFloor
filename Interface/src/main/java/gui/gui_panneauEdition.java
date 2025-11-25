@@ -6,6 +6,8 @@ import Domaine.Meublier;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.SalleDeBainDTO;
+import Inputs.ErreurLabel;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.LinkedHashMap;
@@ -16,6 +18,7 @@ public class gui_panneauEdition extends JPanel
     private final Controleur controleur;
     private final JLayeredPane layeredPane;
     private final GridPanel gridPanel;
+    private ErreurLabel erreurLabel;
 
 
     //Champs communs “Opérations sur la sélection” (pour drains et meubles)
@@ -67,12 +70,14 @@ public class gui_panneauEdition extends JPanel
      */
     public gui_panneauEdition(Controleur controleur,
                              GridPanel grid,
-                             JLayeredPane layeredPane)
+                             JLayeredPane layeredPane,
+                              ErreurLabel erreurLabel)
     {
         super(new BorderLayout());
         this.controleur = controleur;
         this.gridPanel = grid;
         this.layeredPane = layeredPane;
+        this.erreurLabel = erreurLabel;
 
         setPreferredSize(new Dimension(320, 0));
 
@@ -301,23 +306,24 @@ public class gui_panneauEdition extends JPanel
 
                     int diam = parse(inputDiamFinal);
                     if (!controleur.ajouterMeubleDrain(nom, x, y, w, l, diam)) {
-                        JOptionPane.showMessageDialog(this,
-                                "Placement impossible avec drain (hors salle ou zone tampon)");
+                        erreurLabel.clearErreur();
+                        erreurLabel.afficherErreur("Placement impossible avec drain (hors salle ou zone tampon)");
                     } else {
                         gridPanel.repaint();
                     }
                 } else {
 
                     if (!controleur.ajouterMeuble(nom, x, y, w, l)) {
-                        JOptionPane.showMessageDialog(this,
-                                "Placement impossible (hors salle ou zone tampon).");
+                        erreurLabel.clearErreur();
+                        erreurLabel.afficherErreur("Placement impossible (hors salle ou zone tampon).");
                     } else {
                         gridPanel.repaint();
                     }
                 }
             }catch (NumberFormatException ex) {
-                        JOptionPane.showMessageDialog(this, "Entrées non valides.");
-                    }
+                erreurLabel.clearErreur();
+                erreurLabel.afficherErreur("Entrées non valides.");
+            }
         });
 
         JPanel formWrap = new JPanel();
@@ -584,7 +590,9 @@ public class gui_panneauEdition extends JPanel
         return feet * 12 + inch;
     }
 
-    private void msg(String s) { JOptionPane.showMessageDialog(this, s); }
+    private void msg(String s) {
+        erreurLabel.clearErreur();
+        erreurLabel.afficherErreur(s); }
 
 
 }

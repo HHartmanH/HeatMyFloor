@@ -21,6 +21,7 @@ package gui;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.NodesDTO;
+import Inputs.ErreurLabel;
 import Inputs.Zoom;
 import Controleur.Controleur;
 import DomaineDTO.ThermostatDTO;
@@ -42,6 +43,7 @@ public class GridPanel extends JPanel {
     private MeubleDTO meubleHover;// <--- NOUVEAU
     private selectionManager selectionManager;
     private FormeIrreguliereHandler formeHandler;
+    private ErreurLabel erreurLabel;
 
 
     private JPopupMenu menuMeuble;
@@ -91,7 +93,7 @@ public class GridPanel extends JPanel {
      * @brief Constructeur : initialise l’affichage, le gestionnaire de zoom et les menus contextuels.
     //* @param salle Référence vers le modèle de pièce à rendre.
      */
-    public GridPanel(Controleur salleDeBainCtrl) {
+    public GridPanel(Controleur salleDeBainCtrl, ErreurLabel erreurLabel) {
         this.salleDeBainCtrl = salleDeBainCtrl;
         setBackground(Color.gray);
         this.zoom = new Zoom(this);
@@ -99,6 +101,8 @@ public class GridPanel extends JPanel {
                 this);
 
         addMouseListener(this.selectionManager);
+
+        this.erreurLabel = erreurLabel;
 
         // --- Menu popup drain (Seulement redimension du drain) ---
         menuDrain = new JPopupMenu();
@@ -114,7 +118,8 @@ public class GridPanel extends JPanel {
                             repaint();
                         }
                     } catch (NumberFormatException ex){
-                        JOptionPane.showMessageDialog(this, "Valeurs invalides.", "Erreur", JOptionPane.ERROR_MESSAGE );
+                        erreurLabel.clearErreur();
+                        erreurLabel.afficherErreur("Erreur : Valeurs invalides.");
                     }
                 }
             }
@@ -152,20 +157,22 @@ public class GridPanel extends JPanel {
                     int roomLength = this.salleDeBainCtrl.getSalleDeBain().getLength();
 
                     if (posX + nw > roomWidth || posY + nl > roomLength){
-                        JOptionPane.showMessageDialog(this,"erreur","hors limites",
-                                JOptionPane.WARNING_MESSAGE);
+                        erreurLabel.clearErreur();
+                        erreurLabel.afficherErreur("Erreur : Hors limite");
                         return;
                     }
 
 
                     boolean ok = this.salleDeBainCtrl.redimensionnerMeuble(meubleSelectionne.getIdDTO(), nw, nl);
                     if (!ok) {
-                        JOptionPane.showMessageDialog(this, "Espace insuffisant pour cette taille.", "Impossible", JOptionPane.WARNING_MESSAGE);
+                        erreurLabel.clearErreur();
+                        erreurLabel.afficherErreur("Erreur : Espace insuffisant pour cette taille");
                     } else {
                         repaint();
                     }
                 } catch (NumberFormatException ex) {
-                    JOptionPane.showMessageDialog(this, "Valeurs invalides.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                    erreurLabel.clearErreur();
+                    erreurLabel.afficherErreur("Erreur : Valeurs invalides");
                 }
             }
         });
@@ -185,14 +192,14 @@ public class GridPanel extends JPanel {
                 int nl = Math.max(1, Integer.parseInt(lStr.trim()));
                 boolean ok = this.salleDeBainCtrl.redimensionnerSalleDeBain(nw, nl);
                 if (!ok) {
-                    JOptionPane.showMessageDialog(this,
-                            "Redimension impossible (au moins un meuble dépasserait).",
-                            "Refusé", JOptionPane.WARNING_MESSAGE);
+                    erreurLabel.clearErreur();
+                    erreurLabel.afficherErreur("Refusé : Redimenssion impossible (au moins un meuble dépasserait)");
                 } else {
                     repaint();
                 }
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Valeurs invalides.", "Erreur", JOptionPane.ERROR_MESSAGE);
+                erreurLabel.clearErreur();
+                erreurLabel.afficherErreur("Erreur : valeurs invalides");
             }
         });
         menuPiece.add(miResizeRoom);
@@ -203,8 +210,8 @@ public class GridPanel extends JPanel {
         miSupprThermo.addActionListener(e -> {
             // S’il n’y a pas de thermostat, on ne fait rien de spécial
             if (salleDeBainCtrl.getThermostatDTO() == null) {
-                JOptionPane.showMessageDialog(this,
-                        "Aucun thermostat à supprimer.");
+                erreurLabel.clearErreur();
+                erreurLabel.afficherErreur("Erreur : Aucun thermostat à supprimer");
                 return;
             }
 
