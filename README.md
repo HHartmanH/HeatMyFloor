@@ -36,3 +36,14 @@ Application de conception de salle de bain avec placement de meubles par drag & 
 1. Vous pouvez préciser si la valeur entrée est en pouce ou en pied tel que x'y" ou y" ou x"
 2. Pour une pièce ne pas préciser l'unité de la valeur la mettra automatiquement en pied
 3. Pour touts les autres objets (meubles mobils,thermostats,drain,fils) ne pas préciser l'unité de la valeur la mettra automatiquement en pouce
+
+### Déplacer un meuble via Drag & drop
+1. Sélectionner un meuble (rectangle bleu) en faisant un clic gauche dessus
+2. Maintenir le clic gauche sur le meuble et déplacer le meuble dans la grille à l'endroit voulue
+3. Lâcher le clic gauche et le meuble sera déplacé
+
+### Déplacer un meuble via le panneau de contrôle
+1. Sélectionner un meuble (rectangle bleu) en faisant un clic gauche dessus
+2. Dans le panneau de contrôle à gauche, sous la section "Opérations sur la sélection (meubles),
+inscrire les nouvelles coordonnées x et y voulue
+3. Cliquer sur le bouton "Déplacer"
