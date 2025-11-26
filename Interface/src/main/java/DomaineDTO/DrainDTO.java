@@ -29,7 +29,6 @@ public class DrainDTO {
         this.diametre = drain.getDiametre();
         this.id=drain.getId();
         this.selectionne = drain.getSelectionne();
-
     }
 
     /**

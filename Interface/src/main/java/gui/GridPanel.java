@@ -483,17 +483,17 @@ public class GridPanel extends JPanel {
         }
 
         //Contour sélection drains (rouge)
-        drainSelectionne = this.selectionManager.getDrainSelectionne();
-        if (drainSelectionne != null) {
+        DrainDTO drainAAfficher = (drainSelectionne != null) ? drainSelectionne : this.selectionManager.getDrainSelectionne();
+        if (drainAAfficher != null) {
             meubleSelectionne = null;
-                    int px = drainSelectionne.getPositionDrainDTOX() * CELLSIZE;
-                    int py = toPixelYRect(drainSelectionne.getPositionDrainDTOY(),
-                            drainSelectionne.getDiametreDTO());
-                    int diametre = drainSelectionne.getDiametreDTO() * CELLSIZE;
+                    int px = drainAAfficher.getPositionDrainDTOX() * CELLSIZE;
+                    int py = toPixelYRect(drainAAfficher.getPositionDrainDTOY(),
+                            drainAAfficher.getDiametreDTO());
+                    int diametre = drainAAfficher.getDiametreDTO() * CELLSIZE;
 
                     g2.setColor(Color.red);
                     g2.setStroke(new BasicStroke(3));
-                    g2.drawRect(px, py, diametre, diametre);
+                    g2.drawOval(px, py, diametre, diametre);
 
         }
 

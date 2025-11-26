@@ -404,7 +404,8 @@ public class gui_panneauEdition extends JPanel
             DrainDTO drain = gridPanel.getDrainCourant();
             if (drain == null) { msg("Cliquez d'abord sur le drain."); return; }
             try {
-                boolean ok = controleur.deplacerDrain(drain.getIdDTO(), parse(tfnewPositionDrainX,false), parse(tfnewPositionDrainY,false));
+                boolean ok = controleur.deplacerDrain(drain.getIdDTO(), parse(tfnewPositionDrainX,false),
+                        parse(tfnewPositionDrainY,false));
 
                 if (!ok) {msg("Déplacement du drain impossible (hors meuble ou zone tampon).");
                 } else {
