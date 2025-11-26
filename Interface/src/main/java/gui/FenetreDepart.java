@@ -92,18 +92,12 @@ public class FenetreDepart extends JFrame {
             return;
         }
         try {
-            int[] dimLargeur = parseFeetInch(saisieLargeur);
-            int[] dimLongueur = parseFeetInch(saisieLongueur);
+            int largeurCases = imperial(saisieLargeur);
+            int longueurCases = imperial(saisieLongueur);
 
-            int largeurFeet = dimLargeur[0];
-            int largeurInch = dimLargeur[1];
-            int longueurFeet = dimLongueur[0];
-            int longueurInch = dimLongueur[1];
+            this.largeurPiece = largeurCases;
+            this.longueurPiece = longueurCases;
 
-            // x et y >= 0 sont déjà vérifiés dans parseFeetInch
-
-            this.largeurPiece = largeurFeet * 12 + largeurInch;
-            this.longueurPiece = longueurFeet * 12 + longueurInch;
 
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(
@@ -133,40 +127,70 @@ public class FenetreDepart extends JFrame {
     }
 
     /**@brief fais avec l'aide de chat GPT et de forum*/
-    private int[] parseFeetInch(String input) {
+    /**@brief fais avec l'aide de chat GPT et de forum*/
+    private int imperial(String input) {
         int feet = 0;
-        int inch = 0;
+        int demiPouces = 0; // 1" = 2, 1/2" = 1
 
-        // Supprimer les espaces
+        // Supprimer tous les espaces
         input = input.replaceAll("\\s+", "");
 
-        // Cas : x'y"
-        if (input.matches("\\d+'\\d+\"")) {
+        // Cas : x'y"1/2
+        if (input.matches("\\d+'\\d+\"1/2")) {
             String[] parts = input.split("'");
             feet = Integer.parseInt(parts[0]);
-            inch = Integer.parseInt(parts[1].replace("\"", ""));
+
+            String reste = parts[1]; // ex: 5"1/2
+            String[] sub = reste.split("\"");
+
+            int poucesEntiers = Integer.parseInt(sub[0]);
+            demiPouces = poucesEntiers * 2 + 1; // + 1 pour le 1/2
         }
-        // Cas : x'
-        else if (input.matches("\\d+'")) {
-            feet = Integer.parseInt(input.replace("'", ""));
+        // Cas : x'1/2
+        else if (input.matches("\\d+'1/2")) {
+            feet = Integer.parseInt(input.replace("'1/2", ""));
+            demiPouces = 1;
+        }
+        // Cas : x'y"
+        else if (input.matches("\\d+'\\d+\"")) {
+            String[] parts = input.split("'");
+            feet = Integer.parseInt(parts[0]);
+            int poucesEntiers = Integer.parseInt(parts[1].replace("\"", ""));
+            demiPouces = poucesEntiers * 2;
+        }
+        // Cas : y"1/2
+        else if (input.matches("\\d+\"1/2")) {
+            int poucesEntiers = Integer.parseInt(input.replace("\"1/2", ""));
+            demiPouces = poucesEntiers * 2 + 1;
         }
         // Cas : y"
         else if (input.matches("\\d+\"")) {
-            inch = Integer.parseInt(input.replace("\"", ""));
+            int poucesEntiers = Integer.parseInt(input.replace("\"", ""));
+            demiPouces = poucesEntiers * 2;
         }
-        // Cas : nombre seul → pieds par défaut
+        // Cas : 1/2
+        else if (input.equals("1/2")) {
+            demiPouces = 1;
+        }
+        // Cas : nombre seul → pieds par défaut (pour la pièce)
         else if (input.matches("\\d+")) {
             feet = Integer.parseInt(input);
-        } else {
+        }
+        else {
             throw new IllegalArgumentException(
-                    "Format invalide. Exemple : 10'5\" ou 10' ou 5\" ou 10"
+                    "Format invalide. Ex: 2'5\"1/2 , 2'1/2 , 5\"1/2 , 5\" , 1/2 , 10"
             );
         }
 
-        if (feet < 0 || inch < 0) {
+        if (feet < 0 || demiPouces < 0) {
             throw new IllegalArgumentException("Les valeurs doivent être positives.");
         }
 
-        return new int[]{feet, inch};
+        // Conversion en cases :
+        // 1 pied = 24 cases
+        // 1 pouce = 2 cases => 1 demi-pouce = 1 case
+        return feet * 24 + demiPouces;
     }
+
+
 }

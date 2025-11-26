@@ -43,17 +43,39 @@ public class SourisLabel implements MouseMotionListener {
         int X = e.getX();
         int Y = e.getY();
 
-        double zoomAppliquer = gridPanel.getCellsize() * zoom.getZoom();
+        int nodesX = gridPanel.screenToNodeX(X);
+        int nodesY = gridPanel.screenToNodeY(Y);
 
-        int nodesX = (int) (X / zoomAppliquer);
-        int nodesY = (int) (Y / zoomAppliquer);
+        String xImperial = toImperial(nodesX);
+        String yImperial = toImperial(nodesY);
+
+        label.setText("X : " + xImperial + "   Y : " + yImperial);
+
+        //if (nodesX < 0 && nodesY < 0 && nodesX > 0 && nodesY > 0) {}
+
+    }
 
 
-        label.setText("X : " + nodesX + " Y : " + nodesY);
+    private String toImperial(int cells) {
+        if (cells < 0) {
+            return "X";
+        }
 
+        int feet = cells / 24;         // 24 cases = 1'
+        int rem  = cells % 24;
 
-        if (nodesX < 0 && nodesY < 0 && nodesX > 0 && nodesY > 0) {}
+        int inches = rem / 2;          // 2 cases = 1"
+        boolean half = (rem % 2) == 1; // 1 case restant = 1/2"
 
+        StringBuilder sb = new StringBuilder();
+        sb.append(feet).append("'");   // pieds
 
+        sb.append(inches).append("\""); // pouces entiers
+
+        if (half) { //pouces moité
+            sb.append("1/2");
+        }
+
+        return sb.toString();
     }
 }

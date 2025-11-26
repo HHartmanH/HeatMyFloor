@@ -65,7 +65,7 @@ public class Main {
 
             JPanel sourisPanel = new JPanel();
             sourisPanel.setLayout(new BorderLayout());
-            sourisPanel.setBackground(new Color(30, 55, 90, 120));
+            sourisPanel.setBackground(new Color(30, 55, 90));
             sourisPanel.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 40)));
             sourisPanel.setOpaque(true);
             sourisPanel.setPreferredSize(new Dimension(0, 30));
@@ -78,7 +78,7 @@ public class Main {
             //Afficher JLabel qui gère les erreurs
             JPanel erreurPanel = new JPanel();
             erreurPanel.setLayout(new BorderLayout());
-            erreurPanel.setBackground(new Color(30, 55, 90, 120));
+            erreurPanel.setBackground(new Color(30, 55, 90));
             erreurPanel.setBorder(BorderFactory.createLineBorder(new Color(255, 255, 255, 40)));
             erreurPanel.setOpaque(true);
             erreurPanel.setPreferredSize(new Dimension(0, 30));

@@ -75,6 +75,8 @@ public class GridPanel extends JPanel {
     }
     private String selectedId = null;
 
+
+
     public void setMeubleHover(MeubleDTO meubleHover){
         this.meubleHover = meubleHover;
     }
@@ -336,6 +338,28 @@ public class GridPanel extends JPanel {
      */
     public int getCellsize(){
         return CELLSIZE;
+    }
+
+    /**
+     * Convertit une position écran X (pixels) en indice de cellule X.
+     * aide chat
+     */
+    public int screenToNodeX(int screenX) {
+        double worldX = (screenX - zoom.getTranslateX()) / zoom.getZoom();
+        return (int) (worldX / CELLSIZE);
+    }
+
+    /**
+     * Convertit une position écran Y (pixels) en indice de cellule Y
+     * en respectant ta convention : 0 en bas de la salle.
+     * aide chat
+     */
+    public int screenToNodeY(int screenY) {
+        double worldY = (screenY - zoom.getTranslateY()) / zoom.getZoom();
+        int cellYFromTop = (int) (worldY / CELLSIZE);
+
+        int rows = salleDeBainCtrl.getSalleDeBain().getLength();
+        return rows - 1 - cellYFromTop;   // inversion de l’axe Y
     }
 
     /**
