@@ -94,7 +94,7 @@ public class Main {
 
 
             //Hover
-            gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(controleur, zoomHandler, gridPanel);
+            gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(controleur, new Zoom(gridPanel), gridPanel);
             Inputs.selectionManager selectHover = new Inputs.selectionManager(controleur, zoomHandler, gridPanel);
             gridPanel.addMouseMotionListener(hover);
             gridPanel.addMouseListener(selectHover);
@@ -102,6 +102,7 @@ public class Main {
             //Selection
             Inputs.selectionManager select = new Inputs.selectionManager(controleur, zoomHandler, gridPanel);
             gridPanel.addMouseListener(select);
+
 
             //Deplacer meuble
             gui.MeubleMoveDragHandler moveHandler = new gui.MeubleMoveDragHandler(

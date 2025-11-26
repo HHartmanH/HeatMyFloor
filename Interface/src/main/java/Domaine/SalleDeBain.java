@@ -250,8 +250,16 @@ public class SalleDeBain {
         int y = meuble.getPosition().getPositionY();
         int w = meuble.getWidth();
         int l = meuble.getLength();
+        boolean chauffant = meuble.isChauffant();
 
-        final int buffer = 3;
+        int buffer;
+
+        if (chauffant) {
+            buffer = 8;
+        }
+        else{
+            buffer = 3;
+        }
 
         setOccupeZone(x, y, w, l, false, buffer);
         meubles.remove(meuble);
@@ -513,11 +521,11 @@ public class SalleDeBain {
             }
         }
 
-        int origineDrainX= meuble.getPosition().getPositionX();
-        int origineeDrainY= meuble.getPosition().getPositionY();
+        int PositionMeubleX= meuble.getPosition().getPositionX();
+        int PositionMeubleY= meuble.getPosition().getPositionY();
 
-        int newPositionDrain_x = origineDrainX +  newPositionX;
-        int newPositionDrain_y= origineeDrainY + newPositionY;
+        int newPositionDrain_x = PositionMeubleX +  newPositionX;
+        int newPositionDrain_y= PositionMeubleY + newPositionY;
 
 
 
@@ -530,9 +538,8 @@ public class SalleDeBain {
                 break;
             }
         }
-        if (newPositionX > meuble.getWidth()-diametre || newPositionY > meuble.getLength()-diametre )
 
-        {
+        if (newPositionX > meuble.getWidth()-diametre || newPositionY > meuble.getLength()-diametre ) {
             System.out.println(meuble.getWidth());
             System.out.println("erreur ici");
             return false;
@@ -548,7 +555,7 @@ public class SalleDeBain {
 
         setOccupeZone(newPositionDrain_x, newPositionDrain_y, diametre, diametre, true, buffer);
         cible.setPosition(newPositionDrain_x, newPositionDrain_y);
-        setOccupeZone(meuble.getPosition().getPositionX(), meuble.getPosition().getPositionY(), meuble.getWidth(), meuble.getLength(),true, bufferMeuble );
+        setOccupeZone(PositionMeubleX, PositionMeubleY, meuble.getWidth(), meuble.getLength(),true, bufferMeuble );
 
         drains_presents.add(cible);
 
