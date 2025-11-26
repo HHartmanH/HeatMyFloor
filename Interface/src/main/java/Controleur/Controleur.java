@@ -131,6 +131,8 @@ public class Controleur {
         if (nomMeublier.equals(Meublier.SECHESERVIETTE) || nomMeublier.equals(Meublier.CONVECTEUR) ||
                 nomMeublier.equals(Meublier.CALORIFÈRE) ){
             meublePlace.setIsChauffant(true);
+            meublePlace.setPosition(0,positionY);
+
         }
 
         try {
