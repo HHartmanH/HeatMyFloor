@@ -434,14 +434,48 @@ public class gui_panneauEdition extends JPanel
 
         });
 
+        //Deplacer element chauffant vers mur Gauche
+        JButton bMoveEltChauffant = new JButton("MoveChauffantSurMurGauche");
+        bMoveEltChauffant.addActionListener(e -> {
+            MeubleDTO meuble  = gridPanel.getMeubleCourant();
+            if (meuble == null) { msg("Cliquez d'abord sur l'élément chauffant"); return; }
+            try {
+                boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), 0, meuble.getPositionMeubleDTO_Y());
+
+                if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
+                } else {
+                    gridPanel.repaint();
+                }
+            } catch (NumberFormatException ex) { msg("Entrées non valides."); }
+
+        });
+
+        //Deplacer element chauffant vers mur Droit
+        JButton bMoveEltChauffantD = new JButton("MoveChauffantSurMurDroit");
+        bMoveEltChauffantD.addActionListener(e -> {
+            MeubleDTO meuble  = gridPanel.getMeubleCourant();
+            if (meuble == null) { msg("Cliquez d'abord sur l'élément chauffant"); return; }
+            try {
+                boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), controleur.getSalleDeBain().getWitdh()-meuble.getWidthDTO(),meuble.getPositionMeubleDTO_Y());
+
+                if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
+                } else {
+                    gridPanel.repaint();
+                }
+            } catch (NumberFormatException ex) { msg("Entrées non valides."); }
+
+        });
+
+
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(move);   row1.add(bMove);
         JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row2.add(resize); row2.add(bResize);
         JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row3.add(deplacerDrain); row3.add(bDeplacerDrain);
         JPanel row4 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row4.add(redimensionnerDrain); row4.add(bRedimensionnerDrain);
-
         JPanel row5 = new JPanel(new FlowLayout(FlowLayout.RIGHT)); row5.add(bDel);
+        JPanel row6 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row6.add(bMoveEltChauffant);
+        JPanel row7 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row7.add(bMoveEltChauffantD);
 
-        p.add(row1); p.add(row2); p.add(row3); p.add(row4); p.add(row5);
+        p.add(row1); p.add(row2); p.add(row3); p.add(row4); p.add(row5);p.add(row6); p.add(row7);
         return p;
     }
 
@@ -472,29 +506,7 @@ public class gui_panneauEdition extends JPanel
     }
     //Fin de ChatGPT
 
-    /*
-    public void connecterSalle(SalleDeBainDTO salle, gui.GridPanel gridPanel) {
 
-            try {
-                int longueur = Integer.parseInt(textField3.getText().trim()); // Longueur
-                int largeur = Integer.parseInt(textField1.getText().trim());  // Largeur
-
-                boolean ok = controleur.redimensionnerSalleDeBain(largeur, longueur);
-                if (!ok) {
-                    JOptionPane.showMessageDialog(null,
-                            "Redimension impossible : un meuble dépasserait la nouvelle zone.",
-                            "Erreur", JOptionPane.ERROR_MESSAGE);
-                } else {
-                    gridPanel.repaint();
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(null,
-                        "Veuillez entrer des nombres valides.",
-                        "Entrée invalide", JOptionPane.WARNING_MESSAGE);
-            }
-
-    }
-    */
 
     // Panneau “Redimensionner la pièce” en impérial (2 lignes : largeur, longueur)
     private JComponent buildResizeRoomPanelImperial() {
