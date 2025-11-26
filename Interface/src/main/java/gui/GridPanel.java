@@ -483,6 +483,7 @@ public class GridPanel extends JPanel {
         }
 
         //Contour sélection drains (rouge)
+        //Aider de l'IA
         DrainDTO drainAAfficher = (drainSelectionne != null) ? drainSelectionne : this.selectionManager.getDrainSelectionne();
         if (drainAAfficher != null) {
             meubleSelectionne = null;
