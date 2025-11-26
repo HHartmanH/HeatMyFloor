@@ -24,8 +24,8 @@ public class gui_panneauEdition extends JPanel
     //Champs communs “Opérations sur la sélection” (pour drains et meubles)
     private final JTextField tfMoveX = new JTextField("9\"", 4);
     private final JTextField tfMoveY = new JTextField("5\"", 4);
-    private final JTextField tfResizeW = new JTextField("80\"", 4);
-    private final JTextField tfResizeL = new JTextField("60\"", 4);
+    private final JTextField tfResizeW = new JTextField("8\"", 4);
+    private final JTextField tfResizeL = new JTextField("6\"", 4);
     private final JTextField tfResizeDiam = new JTextField("", 4);
     private final JTextField tfnewPositionDrainX = new JTextField("9\"", 4);
     private final JTextField tfnewPositionDrainY = new JTextField("9\"", 4);
@@ -350,13 +350,13 @@ public class gui_panneauEdition extends JPanel
         JPanel p = new JPanel();
 //        MeubleDTO meuble = gridPanel.getMeubleCourant();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-        p.add(separator("Opérations sur la sélection (Meubles)"));
+        p.add(separator("Opérations sur la sélection (Meuble et Drain)"));
 
         JPanel move = new JPanel(new GridLayout(0,2,6,6));
-        move.add(new JLabel("new x :")); move.add(tfMoveX);
-        move.add(new JLabel("new y :")); move.add(tfMoveY);
+        move.add(new JLabel("Nouveau x:")); move.add(tfMoveX);
+        move.add(new JLabel("Nouveau y:")); move.add(tfMoveY);
 
-        JButton bMove = new JButton("Déplacer");
+        JButton bMove = new JButton("Déplacer meuble");
         bMove.addActionListener(e -> {
             MeubleDTO meuble = gridPanel.getMeubleCourant();
 
@@ -379,8 +379,8 @@ public class gui_panneauEdition extends JPanel
         });
 
         JPanel resize = new JPanel(new GridLayout(0,2,6,6));
-        resize.add(new JLabel("new largeur :"));  resize.add(tfResizeW);
-        resize.add(new JLabel("new longueur :")); resize.add(tfResizeL);
+        resize.add(new JLabel("Nouv. largeur:"));  resize.add(tfResizeW);
+        resize.add(new JLabel("Nouv. longueur:")); resize.add(tfResizeL);
         JButton bResize = new JButton("Redimensionner");
         bResize.addActionListener(e -> {
             MeubleDTO meuble = gridPanel.getMeubleCourant();
@@ -397,8 +397,8 @@ public class gui_panneauEdition extends JPanel
 
         //Déplacer drain avec panneau d'édition
         JPanel deplacerDrain = new JPanel(new GridLayout(0,2,6,6));
-        deplacerDrain.add(new JLabel("new DrainX :"));  deplacerDrain.add(tfnewPositionDrainX);
-        deplacerDrain.add(new JLabel("new DrainY :")); deplacerDrain.add(tfnewPositionDrainY);
+        deplacerDrain.add(new JLabel("Nouveau x:"));  deplacerDrain.add(tfnewPositionDrainX);
+        deplacerDrain.add(new JLabel("Nouveau y:")); deplacerDrain.add(tfnewPositionDrainY);
         JButton bDeplacerDrain = new JButton("Deplacer Drain");
         bDeplacerDrain.addActionListener(e -> {
             DrainDTO drain = gridPanel.getDrainCourant();
@@ -417,8 +417,8 @@ public class gui_panneauEdition extends JPanel
 
         //Rédimensionner drain meuble avec panneau d'édition
         JPanel redimensionnerDrain = new JPanel(new GridLayout(0,2,6,6));
-        redimensionnerDrain.add(new JLabel("new Diamètre:"));  redimensionnerDrain.add(tfnewDiametreDrain);
-        JButton bRedimensionnerDrain = new JButton("RedimDrain");
+        redimensionnerDrain.add(new JLabel("Nouv. diamètre:"));  redimensionnerDrain.add(tfnewDiametreDrain);
+        JButton bRedimensionnerDrain = new JButton("Redimensionner");
         bRedimensionnerDrain.addActionListener(e -> {
             DrainDTO drain = gridPanel.getDrainCourant();
             if (drain == null) { msg("Cliquez d'abord sur le drain."); return; }
@@ -435,7 +435,7 @@ public class gui_panneauEdition extends JPanel
         });
 
         //Deplacer element chauffant vers mur Gauche
-        JButton bMoveEltChauffant = new JButton("MoveChauffantSurMurGauche");
+        JButton bMoveEltChauffant = new JButton("Déplacer meuble sur le mur gauche");
         bMoveEltChauffant.addActionListener(e -> {
             MeubleDTO meuble  = gridPanel.getMeubleCourant();
             if (meuble == null) { msg("Cliquez d'abord sur l'élément chauffant"); return; }
@@ -451,7 +451,7 @@ public class gui_panneauEdition extends JPanel
         });
 
         //Deplacer element chauffant vers mur Droit
-        JButton bMoveEltChauffantD = new JButton("MoveChauffantSurMurDroit");
+        JButton bMoveEltChauffantD = new JButton("Déplacer meuble sur le mur droit");
         bMoveEltChauffantD.addActionListener(e -> {
             MeubleDTO meuble  = gridPanel.getMeubleCourant();
             if (meuble == null) { msg("Cliquez d'abord sur l'élément chauffant"); return; }
