@@ -11,7 +11,7 @@ import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FormeIrreguliereHandler extends MouseAdapter implements MouseMotionListener {
+public class FormeIrreguliereHandler extends MouseAdapter implements MouseMotionListener, KeyListener {
     private final GridPanel gridPanel;
     private final Controleur controleur;
     private final Zoom zoom;
@@ -23,7 +23,7 @@ public class FormeIrreguliereHandler extends MouseAdapter implements MouseMotion
     private String messageErreur;
 
     private static final int RAYON_POINT = 8;
-    private static final int DISTANCE_FERMETURE = 1;
+    private static final int DISTANCE_FERMETURE = 3;
 
     public FormeIrreguliereHandler(GridPanel gridPanel, Controleur controleur, Zoom zoom) {
         this.gridPanel = gridPanel;
@@ -75,28 +75,49 @@ public class FormeIrreguliereHandler extends MouseAdapter implements MouseMotion
             Point cellule = convertirVersCell(e);
             if (cellule == null) return;
 
+            Point celluleAjustee = ajusterAngleDroit(cellule);
+
             if (sommets.size() >= 3) {
                 Point premier = sommets.get(0);
-                double distance = PolygonValidator.calculerDistance(cellule, premier);
 
 
-                if (distance <= DISTANCE_FERMETURE) {
+                if (celluleAjustee.getPositionX() == premier.getPositionX()&&
+                        celluleAjustee.getPositionY() == premier.getPositionY()){
                     fermerPolygone();
                     return;
-                }
-            }
+                }}
 
-            sommets.add(cellule);
+            sommets.add(celluleAjustee);
             messageErreur = null;
             gridPanel.repaint();
         }
     }
 
         @Override
+        public void keyPressed(KeyEvent e){
+            if (!modeActif || polygoneFerme) return;
+
+            if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                if (sommets.size() >= 3){
+                    fermerPolygone();
+                } else {
+                    messageErreur = "il faut au moins 4 points pour fermer";
+                    gridPanel.repaint();
+                }
+            }
+            if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                annuler();
+            }
+        }
+
+
+
+        @Override
         public void mouseMoved (MouseEvent e){
             if (!modeActif || polygoneFerme) return;
 
-            curseurActuel = convertirVersCell(e);
+            Point celluleBrute = convertirVersCell(e);
+            curseurActuel = ajusterAngleDroit(celluleBrute);
             gridPanel.repaint();
         }
 
@@ -118,6 +139,28 @@ public class FormeIrreguliereHandler extends MouseAdapter implements MouseMotion
             }
             return new Point(cellX, cellY);
         }
+    //ia
+    private Point ajusterAngleDroit(Point nouveauPoint) {
+        if (sommets.isEmpty()) {
+            return nouveauPoint; // Premier point, pas d'ajustement
+        }
+
+        Point dernier = sommets.get(sommets.size() - 1);
+
+        int dx = Math.abs(nouveauPoint.getPositionX() - dernier.getPositionX());
+        int dy = Math.abs(nouveauPoint.getPositionY() - dernier.getPositionY());
+
+        // Choisir l'axe dominant (celui avec la plus grande distance)
+        if (dx > dy) {
+            // Alignement HORIZONTAL (garder X, fixer Y)
+            return new Point(nouveauPoint.getPositionX(), dernier.getPositionY());
+        } else {
+            // Alignement VERTICAL (garder Y, fixer X)
+            return new Point(dernier.getPositionX(), nouveauPoint.getPositionY());
+        }
+    }
+
+
 
         private void fermerPolygone () {
             if (sommets.size() < 3) {
@@ -133,7 +176,23 @@ public class FormeIrreguliereHandler extends MouseAdapter implements MouseMotion
         }
 
         private void appliquerForme () {
-            //todo a implementer + TARD
+
+            if (!PolygonValidator.estValide(sommets)) {
+                messageErreur = "La forme ne peut pas avoir de segment qui se crisent";
+                polygoneFerme = false;
+                gridPanel.repaint();
+                return;
+            }
+
+            boolean ok = controleur.appliquerFormeIrreguliere(sommets);
+            if (!ok) {
+                messageErreur = "Erreur lors de l'application de la forme";
+                polygoneFerme = false;
+                gridPanel.repaint();
+                return;
+            }
+
+
 
             setModeActif(false);
         }
@@ -264,4 +323,10 @@ public class FormeIrreguliereHandler extends MouseAdapter implements MouseMotion
         public String getMessageErreur () {
             return messageErreur;
         }
+
+        @Override
+        public void keyTyped(KeyEvent e){}
+
+        @Override
+        public void keyReleased(KeyEvent e){}
     }

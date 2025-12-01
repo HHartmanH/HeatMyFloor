@@ -412,6 +412,14 @@ public class Controleur {
         return ok;
     }
 
+    public boolean appliquerFormeIrreguliere(List <Domaine.Point> sommets){
+        if (PieceCree == null) return false;
+
+        boolean ok = PieceCree.appliquerFormeIrreguliere(sommets);
+        if (ok) notifier();
+        return ok;
+    }
+
 
 
 }

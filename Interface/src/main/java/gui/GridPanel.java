@@ -522,6 +522,10 @@ public class GridPanel extends JPanel {
 
         }
 
+        if (formeHandler != null && formeHandler.isModeActif()){
+            formeHandler.dessiner(g2, CELLSIZE);
+        }
+
     }
 
     public String getSelectedId() {
@@ -547,6 +551,10 @@ public class GridPanel extends JPanel {
 
     public void setZoom(Zoom zoom){
         this.zoom = zoom;
+    }
+
+    public void setFormeHandler(FormeIrreguliereHandler handler){
+        this.formeHandler = handler;
     }
 
 

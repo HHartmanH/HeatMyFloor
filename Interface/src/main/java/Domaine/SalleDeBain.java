@@ -687,5 +687,26 @@ public class SalleDeBain {
         return true;
     }
 
+    public boolean appliquerFormeIrreguliere(List<Point> sommets){
+        if (sommets == null || sommets.size()<3){
+            return false;
+        }
+
+        if (!PolygonValidator.estValide(sommets)){
+            return false;
+        }
+
+        for (int x=0; x< width ; x++){
+            for (int y = 0; y < length ; y++){
+                Point cellule = new Point(x, y);
+
+                boolean estDedans = PolygonValidator.pointDansPolygone(cellule, sommets);
+
+                grid[x][y].setZoneDisponible(estDedans);
+            }
+        }
+        return true;
+    }
+
 
 }
