@@ -399,10 +399,10 @@ public class gui_panneauEdition extends JPanel
         JPanel deplacerDrain = new JPanel(new GridLayout(0,2,6,6));
         deplacerDrain.add(new JLabel("Nouveau x:"));  deplacerDrain.add(tfnewPositionDrainX);
         deplacerDrain.add(new JLabel("Nouveau y:")); deplacerDrain.add(tfnewPositionDrainY);
-        JButton bDeplacerDrain = new JButton("Deplacer Drain");
+        JButton bDeplacerDrain = new JButton("Déplacer Drain");
         bDeplacerDrain.addActionListener(e -> {
             DrainDTO drain = gridPanel.getDrainCourant();
-            if (drain == null) { msg("Cliquez d'abord sur le drain."); return; }
+            if (drain == null) { msg("Cliquez d'abord sur un drain."); return; }
             try {
                 boolean ok = controleur.deplacerDrain(drain.getIdDTO(), imperial(tfnewPositionDrainX,false),
                         imperial(tfnewPositionDrainY,false));
@@ -412,8 +412,26 @@ public class gui_panneauEdition extends JPanel
                     gridPanel.repaint();
                 }
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
-
         });
+
+        //Déplacer le drain dans le mur
+        JButton bDrainMur = new JButton("Drain dans mur");
+        bDrainMur.addActionListener(e -> {
+
+            DrainDTO drainSelectionne = gridPanel.getDrainCourant();
+            if (drainSelectionne == null) {
+                msg("Cliquez d'abord sur un drain.");
+                return;
+            }
+            boolean ok = controleur.drainMur(drainSelectionne.getIdDTO());
+
+            if (!ok) {System.out.println("Le drain ne peut pas être déplacé dans le mur");
+            } else {
+                System.out.println("Le drain est dans le mur");
+                gridPanel.repaint();
+            }
+        });
+
 
         //Rédimensionner drain meuble avec panneau d'édition
         JPanel redimensionnerDrain = new JPanel(new GridLayout(0,2,6,6));
@@ -472,10 +490,11 @@ public class gui_panneauEdition extends JPanel
         JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row3.add(deplacerDrain); row3.add(bDeplacerDrain);
         JPanel row4 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row4.add(redimensionnerDrain); row4.add(bRedimensionnerDrain);
         JPanel row5 = new JPanel(new FlowLayout(FlowLayout.RIGHT)); row5.add(bDel);
-        JPanel row6 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row6.add(bMoveEltChauffant);
-        JPanel row7 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row7.add(bMoveEltChauffantD);
+        JPanel row6 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row6.add(bDrainMur);
+        JPanel row7 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row7.add(bMoveEltChauffant);
+        JPanel row8 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row8.add(bMoveEltChauffantD);
 
-        p.add(row1); p.add(row2); p.add(row3); p.add(row4); p.add(row5);p.add(row6); p.add(row7);
+        p.add(row1); p.add(row2); p.add(row3); p.add(row4); p.add(row5);p.add(row6); p.add(row7); p.add(row8);
         return p;
     }
 
@@ -601,7 +620,7 @@ public class gui_panneauEdition extends JPanel
         return wrap;
     }
 
-    /**fais en aider de chat gpt*/
+    /**fais en s'aidant de chat gpt*/
     private static int imperial(JTextField tf, boolean piece) {
         String input = tf.getText().trim();
 

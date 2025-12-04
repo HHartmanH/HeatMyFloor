@@ -331,6 +331,7 @@ public class Controleur {
     public boolean deplacerDrain(String idDrain, int newPositionX, int newPositionY) {
         Drain drainDeplace = findDrain(idDrain);
         ElementMobile meuble = findMeuble(idDrain);
+
         if (!(newPositionX + meuble.getWidth() <  PieceCree.getWidth() &&  newPositionY + meuble.getLength() < PieceCree.getLength())){
             System.out.println("Erreur iciiiii");
             return false;
@@ -338,6 +339,19 @@ public class Controleur {
         boolean ok = PieceCree.modifierPositionDrain(drainDeplace, newPositionX, newPositionY);
         if (ok) notifier();
         return ok;
+    }
+
+    /**
+     * @brief Permet de déplacer un drain dans un mur
+     * @param idDrain l'identifiant unique du drain à déplacer dans le mur
+     * @return un boolean indiquant si le drain est bien déplacé dans le mur
+     */
+    public boolean drainMur(String idDrain) {
+
+        Drain drain= findDrain(idDrain);
+        ElementMobile meuble = findMeuble(idDrain);
+
+        return PieceCree.drainMur(drain, meuble);
     }
 
     /**

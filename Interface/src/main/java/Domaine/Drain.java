@@ -16,6 +16,7 @@ public class Drain {
     private String id = UUID.randomUUID().toString();
     private int buffer = 6;
     private boolean selectionne;
+    private boolean isInMur = false;
 
     /**
      * @brief Constructeur de la classe Drain
@@ -120,6 +121,20 @@ public class Drain {
      */
     public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
 
+    /**
+     * @brief Permet de savoir si le drain est dans le mur ou non
+     * @return un boolean indiquant si le drain est dans le mur
+     */
+    public boolean getIsInMur() {
+        return isInMur;
+    }
 
+    /**
+     * @brief Permet d'indiquer si un drain est dans le mur ou non
+     * @param isInMur un boolean indiquant si le drain est dans le mur
+     */
+    public void setInMur(boolean isInMur) {
+        this.isInMur = isInMur;
+    }
 
 }

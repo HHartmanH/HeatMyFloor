@@ -18,13 +18,10 @@
 package gui;
 
 //import Domaine.Controleur;
-import DomaineDTO.DrainDTO;
-import DomaineDTO.MeubleDTO;
-import DomaineDTO.NodesDTO;
+import DomaineDTO.*;
 import Inputs.ErreurLabel;
 import Inputs.Zoom;
 import Controleur.Controleur;
-import DomaineDTO.ThermostatDTO;
 import Inputs.selectionManager;
 
 
@@ -45,11 +42,12 @@ public class GridPanel extends JPanel {
     private FormeIrreguliereHandler formeHandler;
     private ErreurLabel erreurLabel;
 
-
     private JPopupMenu menuMeuble;
     private JPopupMenu menuPiece;
     private JPopupMenu menuThermostat;
     private JPopupMenu menuDrain;
+
+    private String selectedId = null;
 
 
     /**
@@ -73,7 +71,6 @@ public class GridPanel extends JPanel {
     private int toPixelYRect(int y, int h){
         return(salleDeBainCtrl.getSalleDeBain().getLength()-(y+h))*CELLSIZE;
     }
-    private String selectedId = null;
 
 
 
@@ -461,9 +458,34 @@ public class GridPanel extends JPanel {
 
         //Drains (cercles noirs)
         for (DrainDTO drain : salleDeBainCtrl.getListeDrainDTO()) {
-            int positionX = drain.getPositionDrainDTOX() * CELLSIZE;
-            int positionY = toPixelYRect(drain.getPositionDrainDTOY(), drain.getDiametreDTO());
+
+            int positionX_grille = drain.getPositionDrainDTOX() * CELLSIZE;
+            int positionY_grille = toPixelYRect(drain.getPositionDrainDTOY(), drain.getDiametreDTO());
             int diametre = drain.getDiametreDTO() * CELLSIZE;
+            boolean isinMur = drain.isInMur();
+
+            int positionX = positionX_grille;
+            int positionY = positionY_grille;
+
+            SalleDeBainDTO salleDeBainDTO = salleDeBainCtrl.getSalleDeBain();
+            int longeur_piece = salleDeBainDTO.getLength();
+            int largeur_piece = salleDeBainDTO.getWitdh();
+
+            //Vérification s le drain est dans le mur
+            if (isinMur){
+                if (drain.getPositionDrainDTOX() == 0) {
+                    positionX = positionX_grille - diametre;
+                }
+                else if (drain.getPositionDrainDTOY() == 0){
+                     positionY = salleDeBainCtrl.getSalleDeBain().getLength() * CELLSIZE;
+                }
+                else if (drain.getPositionDrainDTOX() == longeur_piece - drain.getDiametreDTO()){
+                    positionX = positionX_grille + diametre;
+                }
+                else{
+                    positionY  =  positionY_grille - diametre;
+                }
+            }
 
             g2.setColor(Color.BLACK);
             g2.fillOval(positionX, positionY, diametre, diametre);
@@ -507,7 +529,7 @@ public class GridPanel extends JPanel {
         }
 
         //Contour sélection drains (rouge)
-        //Aider de l'IA
+        //Aidé par l'IA
         DrainDTO drainAAfficher = (drainSelectionne != null) ? drainSelectionne : this.selectionManager.getDrainSelectionne();
         if (drainAAfficher != null) {
             meubleSelectionne = null;
@@ -519,13 +541,11 @@ public class GridPanel extends JPanel {
                     g2.setColor(Color.red);
                     g2.setStroke(new BasicStroke(3));
                     g2.drawOval(px, py, diametre, diametre);
-
         }
 
         if (formeHandler != null && formeHandler.isModeActif()){
             formeHandler.dessiner(g2, CELLSIZE);
         }
-
     }
 
     public String getSelectedId() {
@@ -556,6 +576,4 @@ public class GridPanel extends JPanel {
     public void setFormeHandler(FormeIrreguliereHandler handler){
         this.formeHandler = handler;
     }
-
-
 }

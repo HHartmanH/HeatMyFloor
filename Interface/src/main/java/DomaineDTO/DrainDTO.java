@@ -18,6 +18,7 @@ public class DrainDTO {
     public int diametre;
     public String id;
     public boolean selectionne;
+    public boolean isInMur;
 
 
     /**
@@ -29,6 +30,7 @@ public class DrainDTO {
         this.diametre = drain.getDiametre();
         this.id=drain.getId();
         this.selectionne = drain.getSelectionne();
+        this.isInMur = drain.getIsInMur();
     }
 
     /**
@@ -72,7 +74,9 @@ public class DrainDTO {
         return diametre;
     }
 
-
+    public boolean isInMur(){
+        return isInMur;
+    }
 
     public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
     public boolean getSelectionne() { return selectionne; }
