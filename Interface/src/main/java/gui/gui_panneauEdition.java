@@ -132,6 +132,7 @@ public class gui_panneauEdition extends JPanel
         // fin chatGPT
 
         tabs.addTab("Éléments", elementsRoot);
+        tabs.addTab("Membrane", buildMembranePanel());
         add(tabs, BorderLayout.CENTER);
 
         //Onglet 2 : Fil
@@ -139,6 +140,70 @@ public class gui_panneauEdition extends JPanel
         JTabbedPane subFils = new JTabbedPane();
 
         //subFils.addTab("Placer", );
+    }
+
+
+    private JComponent buildMembranePanel() {
+        JPanel root = new JPanel();
+        root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
+        root.add(Box.createVerticalStrut(8));
+
+        JPanel form = new JPanel(new GridLayout(0,2,6,6));
+        JTextField tfSpacing = new JTextField("4", 4);
+        JTextField tfOffX    = new JTextField("0", 4);
+        JTextField tfOffY    = new JTextField("0", 4);
+        JTextField tfOx      = new JTextField("0", 4);
+        JTextField tfOy      = new JTextField("0", 4);
+        JTextField tfMw      = new JTextField(String.valueOf(controleur.getSalleDeBain().getWitdh()), 4);
+        JTextField tfMl      = new JTextField(String.valueOf(controleur.getSalleDeBain().getLength()), 4);
+
+        form.add(new JLabel("Espacement (po) :")); form.add(tfSpacing);
+        form.add(new JLabel("Décalage X (po) :")); form.add(tfOffX);
+        form.add(new JLabel("Décalage Y (po) :")); form.add(tfOffY);
+        form.add(new JLabel("Origine X (case) :")); form.add(tfOx);
+        form.add(new JLabel("Origine Y (case) :")); form.add(tfOy);
+        form.add(new JLabel("Largeur nappe (cases) :")); form.add(tfMw);
+        form.add(new JLabel("Longueur nappe (cases) :")); form.add(tfMl);
+
+
+
+        JButton bApply = new JButton("Appliquer");
+        bApply.addActionListener(e -> {
+            try {
+                int spacing = Integer.parseInt(tfSpacing.getText().trim());
+                int offX    = Integer.parseInt(tfOffX.getText().trim());
+                int offY    = Integer.parseInt(tfOffY.getText().trim());
+                int ox      = Integer.parseInt(tfOx.getText().trim());
+                int oy      = Integer.parseInt(tfOy.getText().trim());
+                int mw      = Integer.parseInt(tfMw.getText().trim());
+                int ml      = Integer.parseInt(tfMl.getText().trim());
+
+                boolean ok=controleur.setMembrane(spacing, offX, offY, ox, oy, mw, ml);
+                if (!ok) {
+                    msg("""
+        Membrane invalide :
+        • Elle doit rester entièrement dans la pièce, et
+        • Conserver ≥ 3″ de bord interne tout autour.
+        Réduisez d’abord la membrane (largeur/longueur) puis déplacez-la.
+        """);
+                }
+                controleur.regenMembrane();
+                gridPanel.repaint();
+
+            } catch (NumberFormatException ex) {
+                msg("Entrées non valides pour la membrane.");
+            }
+        });
+
+
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        row.add(bApply);
+
+        root.add(form);
+        root.add(Box.createVerticalStrut(6));
+        root.add(row);
+        root.add(Box.createVerticalGlue());
+        return root;
     }
 
     /**

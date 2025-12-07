@@ -38,6 +38,8 @@ public class SalleDeBain {
     private List<ElementMobile> meubles;
     private List<Drain> drains_presents;
     private Thermostat thermostat = null;
+    private Membrane membrane;
+
 
     /**
      * @brief Constructeur principal de la salle de bain.
@@ -52,6 +54,9 @@ public class SalleDeBain {
         this.meubles = new ArrayList<>();
         this.drains_presents = new ArrayList<>();
         initGrid();
+        this.membrane = new Membrane(width, length);
+        this.membrane.regenSurface(meubles, drains_presents);
+
     }
 
     /**
@@ -244,6 +249,8 @@ public class SalleDeBain {
 
         setOccupeZone(x, y, w, l, true, buffer);
         meubles.add(meuble);
+
+        regenMembraneNow();
         return true;
     }
 
@@ -272,6 +279,9 @@ public class SalleDeBain {
 
         setOccupeZone(x, y, w, l, false, buffer);
         meubles.remove(meuble);
+
+        regenMembraneNow();
+
         return true;
     }
 
@@ -338,6 +348,8 @@ public class SalleDeBain {
         if (d != null && !zoneLibre(newDx, newDy, dSize, dSize, bufferDrain, chauffant)) {
             setOccupeZone(oldX, oldY, w, l, true, buffer);
             setOccupeZone(oldDx, oldDy, dSize, dSize, true, bufferDrain);
+            regenMembraneNow();
+
             return false;
         }
 
@@ -350,7 +362,7 @@ public class SalleDeBain {
         }
 
         setOccupeZone(x, y, w, l, true, buffer);
-
+        regenMembraneNow();
         return true;
 
     }
@@ -404,6 +416,9 @@ public class SalleDeBain {
             int bufferDrain = cibleDrain.getBuffer();
             setOccupeZone(x, y, diamDrain, diamDrain, true, bufferDrain);
         }
+
+        regenMembraneNow();
+
         return true;
     }
 
@@ -438,6 +453,11 @@ public class SalleDeBain {
             int w = m.getWidth();
             int l = m.getLength();
             setOccupeZone(x, y, w, l, true, buffer);
+        }
+        if (membrane != null) {
+            // recréer une membrane à la nouvelle taille
+            this.membrane = new Membrane(newWidth, newLength);
+            this.membrane.regenSurface(meubles, drains_presents);
         }
         return true;
     }
@@ -482,6 +502,7 @@ public class SalleDeBain {
 
         drains_presents.add(drain);
         meubles.add(meuble);
+        regenMembraneNow();
 
         return true;
     }
@@ -512,6 +533,7 @@ public class SalleDeBain {
 
         meubles.remove(meuble);
         drains_presents.remove(drain);
+        regenMembraneNow();
 
         return true;
     }
@@ -577,6 +599,7 @@ public class SalleDeBain {
 
         drains_presents.add(cible);
 
+        regenMembraneNow();
         return true;
     }
 
@@ -650,6 +673,8 @@ public class SalleDeBain {
         setOccupeZone(positionX_meuble, positionY_meuble, largeur_meuble, longeur_meuble, true, 3);
 
         drains_presents.add(cibleDrain);
+
+        regenMembraneNow();
         return true;
     }
 
@@ -718,6 +743,7 @@ public class SalleDeBain {
         setOccupeZone(newX, newY, NewDiam, NewDiam, true, bufferDrain);
         setOccupeZone(meubleAssocie.getPosition().getPositionX(), meubleAssocie.getPosition().getPositionY(), meubleAssocie.getWidth(), meubleAssocie.getLength(),true, 3 );
 
+        regenMembraneNow();
 
         return true;
     }
@@ -800,6 +826,15 @@ public class SalleDeBain {
         }
         return true;
     }
+// utilitiares   membrane
+    public Membrane getMembrane(){ return membrane; }
+    public void setMembraneConfig(Membrane.Config cfg){ membrane.setConfig(cfg);  regenMembraneNow();}
+    public void regenMembraneSurface(){ membrane.regenSurface(meubles, drains_presents); }
+    private void regenMembraneNow() {
+        if (membrane != null) membrane.regenSurface(meubles, drains_presents);
+    }
+
+
 
 
 }

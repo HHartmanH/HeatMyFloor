@@ -365,7 +365,8 @@ public class GridPanel extends JPanel {
      * @param g Contexte graphique fourni par Swing.
      */
     @Override
-    protected void paintComponent(Graphics g) {
+    protected void paintComponent(Graphics g)
+    {
         double zoomHandler = zoom.getZoom();
         double zoomX = zoom.getTranslateX();
         double zoomY = zoom.getTranslateY();
@@ -545,6 +546,125 @@ public class GridPanel extends JPanel {
 
         if (formeHandler != null && formeHandler.isModeActif()){
             formeHandler.dessiner(g2, CELLSIZE);
+        }
+
+        paintMembrane(g2);
+        g2.dispose();
+    }
+
+    /** Rendu membrane : surface orange + cadre + points d’intersection (maillage) */
+    private void paintMembrane(Graphics2D g2) {
+        var mem = salleDeBainCtrl.getMembraneDTO();
+        if (mem == null) return;
+
+        var cells = mem.getCells();
+        if (cells == null || cells.isEmpty()) return;
+
+        final Color ORANGE_FILL = new Color(255, 140, 0, 50);
+        final Color ORANGE_EDGE = new Color(255, 140, 0, 180);
+
+
+        g2.setColor(ORANGE_FILL);
+
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
+
+        for (var c : cells) {
+            int cx = c.getX(), cy = c.getY();
+            int px = cx * CELLSIZE;
+            int py = toPixelYCell(cy);
+            g2.fillRect(px, py, CELLSIZE, CELLSIZE);
+
+            if (cx < minX) minX = cx;
+            if (cy < minY) minY = cy;
+            if (cx > maxX) maxX = cx;
+            if (cy > maxY) maxY = cy;
+        }
+
+        // cadre de la zone orange
+        if (minX != Integer.MAX_VALUE) {
+            int bx = minX * CELLSIZE;
+            int by = toPixelYCell(maxY) ; // attention : système Y inversé
+            int bw = (maxX - minX + 1) * CELLSIZE;
+            int bh = (maxY - minY + 1) * CELLSIZE;
+
+            g2.setColor(ORANGE_EDGE);
+            g2.setStroke(new BasicStroke(2f));
+
+            g2.drawRect(bx, toPixelYCell(minY), bw, (maxY - minY + 1) * CELLSIZE);
+        }
+
+
+        drawMembraneIntersections(g2, mem);
+    }
+
+    // Section aidee/Corrigee par ChatGPT
+    /** Dessine les points (nœuds du graphe) selon spacing/offset/origin ET le mask (via cells),
+     *  en respectant un bord intérieur (rim) de 3" par rapport au rectangle de la nappe,
+     *  et en ne balayant QUE la zone utile (nappe hors rim) pour être plus efficace.
+     */
+    private void drawMembraneIntersections(Graphics2D g2, DomaineDTO.MembraneDTO mem) {
+        //  paramètres maillage
+        int spacing = Math.max(1, mem.getSpacing());
+
+        // offsets normalisés
+        int offX = ((mem.getOffsetX() % spacing) + spacing) % spacing;
+        int offY = ((mem.getOffsetY() % spacing) + spacing) % spacing;
+
+        //  rectangle de la membrane
+        int originX = mem.getOriginX();
+        int originY = mem.getOriginY();
+        int memW    = mem.getMemWidth();
+        int memL    = mem.getMemLength();
+
+        // bornes inclusives du rectangle membrane
+        int rx0 = originX;
+        int ry0 = originY;
+        int rx1 = originX + memW - 1;
+        int ry1 = originY + memL - 1;
+
+        // marge intérieure pour les nœuds , en pouces
+        final int RIM = 3;
+
+        // salle
+        int W = mem.getWidth();
+        int H = mem.getHeight();
+
+        // on borne la zone balayée : membrane hors rim ∩ salle
+        int x0 = Math.max(rx0 + RIM, 0);
+        int y0 = Math.max(ry0 + RIM, 0);
+        int x1 = Math.min(rx1 - RIM, W - 1);
+        int y1 = Math.min(ry1 - RIM, H - 1);
+        if (x0 > x1 || y0 > y1) return; // nappe trop petite ou hors salle
+
+
+        var allowed = new java.util.HashSet<Long>();
+        for (var c : mem.getCells()) {
+            long key = (((long) c.getX()) << 32) | (c.getY() & 0xffffffffL);
+            allowed.add(key);
+        }
+
+        g2.setColor(new Color(255, 140, 0, 220));
+        int r = Math.max(2, CELLSIZE / 8);
+
+
+        for (int x = x0; x <= x1; x++) {
+            // condition de maillage (intersections)
+            boolean onGridX = ((x - originX - offX) % spacing) == 0;
+            if (!onGridX) continue;
+
+            for (int y = y0; y <= y1; y++) {
+                boolean onGridY = ((y - originY - offY) % spacing) == 0;
+                if (!onGridY) continue;
+
+                // doit être dans la surface orange
+                long key = (((long) x) << 32) | (y & 0xffffffffL);
+                if (!allowed.contains(key)) continue;
+
+                int px = x * CELLSIZE + (CELLSIZE / 2) - r;
+                int py = toPixelYCell(y) + (CELLSIZE / 2) - r;
+                g2.fillOval(px, py, 2 * r, 2 * r);
+            }
         }
     }
 

@@ -9,12 +9,8 @@
 package Controleur;
 
 import Domaine.*;
-import DomaineDTO.DrainDTO;
-import DomaineDTO.MeubleDTO;
-import DomaineDTO.NodesDTO;
-import DomaineDTO.SalleDeBainDTO;
+import DomaineDTO.*;
 import Domaine.Thermostat;
-import DomaineDTO.ThermostatDTO;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -433,6 +429,102 @@ public class Controleur {
         if (ok) notifier();
         return ok;
     }
+
+
+// Sectionn aidee par ChatGPT pour le maintient des imntersection a une distance minimale de 3" des murs et de le membrane,
+public boolean setMembrane(int spacing, int offX, int offY,
+                           int originX, int originY, int memW, int memL) {
+    final int RIM_IN_MEMBRANE = 3;   // bord interne de la membrane réservé au fil
+    final int RIM_WALLS       = 3;   // distance mini aux murs pour les intersections
+
+    int roomW = PieceCree.getWidth();
+    int roomL = PieceCree.getLength();
+
+
+    int sp = Math.max(1, spacing);
+    if (memW < 2 * RIM_IN_MEMBRANE + 1 || memL < 2 * RIM_IN_MEMBRANE + 1) return false;
+    if (originX < 0 || originY < 0) return false;
+
+    //  intersections à l’intérieur de la membrane (après bord interne de 3")
+    int rx0 = originX + RIM_IN_MEMBRANE;
+    int ry0 = originY + RIM_IN_MEMBRANE;
+    int rx1 = originX + memW - 1 - RIM_IN_MEMBRANE;
+    int ry1 = originY + memL - 1 - RIM_IN_MEMBRANE;
+
+    // congruence du maillage :
+    //    les intersections vérifient (x - originX - offX) % spacing == 0  et idem pour y
+    int baseX = originX + offX;
+    int baseY = originY + offY;
+
+    // helpers : plus petite/grande valeur dans [min..max] congrue à base (mod sp)
+    java.util.function.IntBinaryOperator fm = Math::floorMod;
+
+    // première intersection ≥ rx0 avec la bonne congruence
+    int xFirst = rx0 + fm.applyAsInt(baseX - rx0, sp);
+    // dernière intersection ≤ rx1 avec la bonne congruence
+    int xLast  = rx1 - fm.applyAsInt(rx1 - baseX, sp);
+    // idem pour Y
+    int yFirst = ry0 + fm.applyAsInt(baseY - ry0, sp);
+    int yLast  = ry1 - fm.applyAsInt(ry1 - baseY, sp);
+
+    // si aucune intersection ne “tombe” dans la fenêtre, on peut
+    //    accepter ou refuser.
+    //    Mais on doit s’assurer que, s'il y aintersections, elles respectent 3" aux murs.
+    boolean hasX = xFirst <= rx1 && xFirst >= rx0;
+    boolean hasY = yFirst <= ry1 && yFirst >= ry0;
+    boolean hasAny = hasX && hasY; // au moins un point (xFirst, yFirst) existe
+
+    if (hasAny) {
+        // contraintes murs : toute intersection doit rester à ≥ 3" des murs
+        //    -> on valide le premier et le dernier dans chaque axe
+        if (xFirst < RIM_WALLS || yFirst < RIM_WALLS) return false;
+        if (xLast  > (roomW - 1 - RIM_WALLS) || yLast > (roomL - 1 - RIM_WALLS)) return false;
+    }
+
+    //  SI tout est good,appliquer
+    var cfg = new Membrane.Config();
+    cfg.espacement  = sp;
+    cfg.decalageX   = offX;
+    cfg.decalageY   = offY;
+    cfg.originMemX  = originX;
+    cfg.originMemY  = originY;
+    cfg.memWidth    = memW;
+    cfg.memLength   = memL;
+
+    PieceCree.setMembraneConfig(cfg);
+    PieceCree.regenMembraneSurface();
+    notifier();
+    return true;
+}
+
+
+
+    public void regenMembrane() {
+        if (PieceCree.getMembrane().isDirty()) {
+            PieceCree.regenMembraneSurface();
+            notifier();
+        }
+    }
+
+    public MembraneDTO getMembraneDTO() {
+        var mem = PieceCree.getMembrane();
+        var cfg = mem.config();
+        int W = PieceCree.getWidth(), H = PieceCree.getLength();
+
+        boolean[][] mask = mem.mask();
+        java.util.List<MembraneDTO.Cell> cells = new java.util.ArrayList<>();
+        for (int x=0; x<W; x++)
+            for (int y=0; y<H; y++)
+                if (mask[x][y]) cells.add(new MembraneDTO.Cell(x,y));
+
+        return new MembraneDTO(
+                cfg.originMemX, cfg.originMemY, cfg.memWidth, cfg.memLength,
+                cfg.espacement, cfg.decalageX, cfg.decalageY,
+                W, H,
+                cells, mask
+        );
+    }
+
 
 
 
