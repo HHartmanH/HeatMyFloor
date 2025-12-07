@@ -45,44 +45,7 @@ public class Membrane
     public void markDirty() { dirty = true; }
     public boolean isDirty(){ return dirty; }
 
-    /** Recalcule la surface autorisée (orange). */
-//    public void regenSurface(java.util.List<ElementMobile> meubles,
-//                             java.util.List<Drain> drains) {
-//        Arrays.stream(mask).forEach(col -> java.util.Arrays.fill(col, false));
-//
-//        int ox=cfg.originMemX, oy=cfg.originMemY, mw=cfg.memWidth, ml=cfg.memLength;
-//        int rx0=ox, ry0=oy, rx1=ox+mw-1, ry1=oy+ml-1;
-//        int rim = 3;
-//
-//        for (int x=rx0; x<=rx1; x++) {
-//            for (int y=ry0; y<=ry1; y++) {
-//                // bord intérieur de 3"
-//                if (x-rx0<rim || y-ry0<rim || rx1-x<rim || ry1-y<rim) continue;
-//                if (x<0||y<0||x>=width||y>=height) continue;
-//
-//                // marge meubles / chauffants
-//                boolean ok = true;
-//                for (var m : meubles) {
-//                    int mx=m.getPosition().getPositionX();
-//                    int my=m.getPosition().getPositionY();
-//                    int mwid=m.getWidth(), mlen=m.getLength();
-//                    int margin = m.isChauffant()?8:3;
-//                    if (tooCloseToRect(x,y,mx,my,mwid,mlen,margin)) { ok=false; break; }
-//                }
-//                if (!ok) continue;
-//
-//                // marge drains
-//                for (var d : drains) {
-//                    int dx=d.getPositionX(), dy=d.getPositionY(), dd=d.getDiametre();
-//                    if (tooCloseToRect(x,y,dx,dy,dd,dd,d.getBuffer())) { ok=false; break; }
-//                }
-//                if (!ok) continue;
-//
-//                mask[x][y] = true;
-//            }
-//        }
-//        dirty = false;
-//    }
+
     public void regenSurface(java.util.List<ElementMobile> meubles,
                              java.util.List<Drain> drains) {
         Arrays.stream(mask).forEach(col -> java.util.Arrays.fill(col, false));
