@@ -23,7 +23,7 @@ public class PolygonValidator {
                 if (j == (i+n -1) % n) continue;
 
                 Point p3 = sommets.get(j);
-                Point p4 = sommets.get((i+1)% n);
+                Point p4 = sommets.get((j+1)% n);
 
                 if (segmentsSecroisent(p1,p2,p3,p4)) {
                     return true;
