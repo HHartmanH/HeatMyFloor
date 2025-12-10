@@ -18,6 +18,7 @@
 package gui;
 
 //import Domaine.Controleur;
+import Domaine.Nodes;
 import DomaineDTO.*;
 import Inputs.ErreurLabel;
 import Inputs.Zoom;
@@ -28,6 +29,8 @@ import Inputs.selectionManager;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GridPanel extends JPanel {
 
@@ -427,9 +430,30 @@ public class GridPanel extends JPanel {
         //Noeuds (vert/rouge)
         int marge = CELLSIZE / 15;
 
+
+
         for (int x = 0; x < salleDeBainCtrl.getSalleDeBain().getWitdh(); x++){
             for (int y = 0; y < salleDeBainCtrl.getSalleDeBain().getLength(); y++){
+
                 NodesDTO nodeDTO = salleDeBainCtrl.getNode(x, y);
+
+
+                if (nodeDTO.getX() == 0 || nodeDTO.getX() == 1 || nodeDTO.getX() == 2 ||
+                    nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 2 ||
+                        nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 1 ||
+                        nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 3)
+                {
+                    nodeDTO.setOccupe(true);
+                }
+
+                if (nodeDTO.getY() == 0 || nodeDTO.getY() == 1 || nodeDTO.getY() == 2 ||
+                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 2 ||
+                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 1 ||
+                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 3)
+                {
+                    nodeDTO.setOccupe(true);
+                }
+
                 if (nodeDTO.isZoneDisponible()) {
                     if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));
                     else g2.setColor(new Color(78, 198, 103));
@@ -438,6 +462,7 @@ public class GridPanel extends JPanel {
                     int py =  toPixelYCell(y);
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
                 }
+
             }
         }
 

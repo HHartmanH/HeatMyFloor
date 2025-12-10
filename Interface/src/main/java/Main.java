@@ -1,5 +1,6 @@
 import Controleur.Controleur;
 
+import Domaine.Algorithme;
 import Domaine.Nodes;
 import DomaineDTO.NodesDTO;
 import Inputs.ErreurLabel;
@@ -133,6 +134,7 @@ public class Main {
 
             gui.dragController controllerDrag = new gui.dragController(guiPanneauEdition, controleur, gridPanel,
                     layeredPane, zoomHandler);
+
 
 
             //Menu

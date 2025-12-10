@@ -13,7 +13,7 @@ import DomaineDTO.MeubleDTO;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Set;
 
 
 /**
@@ -34,6 +34,8 @@ public class Nodes {
     boolean zoneDisponible;
     boolean occupe;
     List<Nodes> voisin;
+    int gCost, hCost;
+    Nodes parent;
 
 
 
@@ -116,6 +118,12 @@ public class Nodes {
     public boolean isOccupe() {
         return occupe;
     }
+
+    public int getFCost() {
+        return gCost + hCost;
+    }
+
+
 
     /**
      * @brief Retourne la liste des nodes voisines.
