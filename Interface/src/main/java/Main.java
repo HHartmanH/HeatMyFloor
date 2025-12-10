@@ -114,7 +114,7 @@ public class Main {
             gridPanel.addMouseListener(zoomHandler);
             gridPanel.addMouseMotionListener(zoomHandler);
 
-/*
+
             gui.FormeIrreguliereHandler formeHandler = new gui.FormeIrreguliereHandler(
                     gridPanel, controleur, zoomHandler
             );
@@ -122,14 +122,12 @@ public class Main {
             gridPanel.addMouseListener(formeHandler);
             gridPanel.addMouseMotionListener(formeHandler);
             gridPanel.addKeyListener(formeHandler);
-            gridPanel.setFocusable(true);
 
-            // TEMPORAIRE : Pour tester directement
-            formeHandler.setModeActif(true); // ← ACTIVE LE MODE POUR TESTER
-*/
+
+
 
             // Creation et affichage du panneau d'edition des meubles sur la droite
-            gui_panneauEdition guiPanneauEdition = new gui_panneauEdition(controleur, gridPanel, layeredPane, erreurLabel);
+            gui_panneauEdition guiPanneauEdition = new gui_panneauEdition(controleur, gridPanel, layeredPane, erreurLabel, formeHandler);
             frame.add(guiPanneauEdition, BorderLayout.WEST);
 
             gui.dragController controllerDrag = new gui.dragController(guiPanneauEdition, controleur, gridPanel,

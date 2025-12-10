@@ -19,6 +19,7 @@ public class gui_panneauEdition extends JPanel
     private final JLayeredPane layeredPane;
     private final GridPanel gridPanel;
     private ErreurLabel erreurLabel;
+    private FormeIrreguliereHandler formeHandler;
 
 
     //Champs communs “Opérations sur la sélection” (pour drains et meubles)
@@ -75,13 +76,15 @@ public class gui_panneauEdition extends JPanel
     public gui_panneauEdition(Controleur controleur,
                              GridPanel grid,
                              JLayeredPane layeredPane,
-                              ErreurLabel erreurLabel)
+                              ErreurLabel erreurLabel,
+                              FormeIrreguliereHandler formeHandler)
     {
         super(new BorderLayout());
         this.controleur = controleur;
         this.gridPanel = grid;
         this.layeredPane = layeredPane;
         this.erreurLabel = erreurLabel;
+        this.formeHandler = formeHandler;
 
         setPreferredSize(new Dimension(320, 0));
 
@@ -624,8 +627,18 @@ public class gui_panneauEdition extends JPanel
             }
         });
 
+        JButton bFormeIrreguliere = new JButton("Créer forme irrégulière");
+        bFormeIrreguliere.addActionListener(e -> {
+            if (formeHandler != null){
+                formeHandler.reinitialiser();
+                formeHandler.setModeActif(true);
+                gridPanel.requestFocusInWindow();
+            }
+        });
+
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         btnRow.add(bApply);
+        btnRow.add(bFormeIrreguliere);
 
         root.add(form);
         root.add(btnRow);
