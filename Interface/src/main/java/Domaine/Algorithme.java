@@ -18,6 +18,10 @@ public final class Algorithme {
         PriorityQueue<Nodes> pq = new PriorityQueue<>(Comparator.comparingInt(Nodes::getFCost));
         Set<Nodes> vue = new HashSet<>();
 
+
+        debut.gCost = 0;
+        debut.hCost = Heuristic(debut, fin);
+        debut.parent = null;
         pq.add(debut);
 
         while  (!pq.isEmpty()){
@@ -28,13 +32,15 @@ public final class Algorithme {
                 return reconstruireChemin(fin);
             }
 
-            for (Nodes voisin : salle.voisin(nodeActuelle)){
+            List<Nodes> voisins = salle.voisin(nodeActuelle);
+
+            for (Nodes voisin : voisins){
                 if (vue.contains(voisin)){
                     continue;
                 }
 
                 int meilleurCout = nodeActuelle.gCost + 1;
-                if (pq.contains(voisin) || meilleurCout < voisin.gCost){
+                if (!pq.contains(voisin) || meilleurCout < voisin.gCost){
                     voisin.gCost = meilleurCout;
                     voisin.hCost = Heuristic(voisin, fin);
                     voisin.parent = nodeActuelle;
