@@ -437,7 +437,7 @@ public class GridPanel extends JPanel {
 
                 NodesDTO nodeDTO = salleDeBainCtrl.getNode(x, y);
 
-
+            if (salleDeBainCtrl.getFormeIrreguliere() == null){
                 if (nodeDTO.getX() == 0 || nodeDTO.getX() == 1 || nodeDTO.getX() == 2 ||
                     nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 2 ||
                         nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 1 ||
@@ -452,7 +452,7 @@ public class GridPanel extends JPanel {
                         nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 3)
                 {
                     nodeDTO.setOccupe(true);
-                }
+                }}
 
                 if (nodeDTO.isZoneDisponible()) {
                     if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));

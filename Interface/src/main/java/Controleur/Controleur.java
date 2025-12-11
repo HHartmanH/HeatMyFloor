@@ -431,6 +431,11 @@ public class Controleur {
         return ok;
     }
 
+    public List<Domaine.Point> getFormeIrreguliere(){
+        if (PieceCree == null) return null;
+        return PieceCree.getFormeIrreguliere();
+    }
+
 
 // Sectionn aidee par ChatGPT pour le maintient des imntersection a une distance minimale de 3" des murs et de le membrane,
 public boolean setMembrane(int spacing, int offX, int offY,

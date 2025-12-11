@@ -40,6 +40,7 @@ public class SalleDeBain {
     private List<Drain> drains_presents;
     private Thermostat thermostat = null;
     private Membrane membrane;
+    private List<Point> formeIrreguliere = null;
 
 
     /**
@@ -103,6 +104,10 @@ public class SalleDeBain {
     //@brief Retourne la longueur de la salle (en cellules). */
     public int getLength() {
         return length;
+    }
+
+    public List<Point> getFormeIrreguliere(){
+        return formeIrreguliere;
     }
 
     /**
@@ -811,15 +816,40 @@ public class SalleDeBain {
             return false;
         }
 
+        this.formeIrreguliere = new ArrayList<>(sommets);
+
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < length; y++) {
                 Point cellule = new Point(x, y);
-
                 boolean estDedans = PolygonValidator.pointDansPolygone(cellule, sommets);
-
                 grid[x][y].setZoneDisponible(estDedans);
+                grid[x][y].setOccupe(false);
             }
         }
+
+        final int BUFFER =3;
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < length; y++) {
+                if (grid[x][y].isZoneDisponible()) {
+                    boolean procheDuBord = false;
+                    for (int dx = -BUFFER; dx <= BUFFER && !procheDuBord; dx++) {
+                        for (int dy = -BUFFER; dy <= BUFFER && !procheDuBord; dy++) {
+                            int nx = x + dx;
+                            int ny = y + dy;
+                            if (nx < 0 || ny < 0 || nx >= width || ny >= length || !grid[nx][ny].isZoneDisponible()) {
+                                procheDuBord = true;
+                            }
+                        }
+                    }
+                    if (procheDuBord){
+                        grid [x][y].setOccupe(true);
+                    }
+                }
+            }
+        }
+
+        regenMembraneNow();
+
         return true;
     }
 
