@@ -33,5 +33,6 @@ public enum Meublier {
     VANITE,
     SECHESERVIETTE,
     CONVECTEUR,
-    CALORIFÈRE;}
+    CALORIFÈRE,
+    THERMOSTAT;}
 

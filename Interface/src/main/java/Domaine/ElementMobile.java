@@ -18,6 +18,7 @@ public class ElementMobile {
     private final String id = UUID.randomUUID().toString();
     private boolean isDrain = false;
     private boolean isChauffant = false;
+    private boolean isThermostat = false;
     private boolean selectionne;
     private Drain drain;
 
@@ -107,6 +108,14 @@ public class ElementMobile {
     }
 
     /**
+     * @brief Indique si le meuble est un thermostat ou non
+     * @return true si le meuble est un thermostat, false sinon
+     */
+    public boolean isThermostat(){
+        return isThermostat;
+    }
+
+    /**
      * @brief Met à jour la position du meuble.
      * Cette méthode remplace la position actuelle par une nouvelle instance de @ref Point.
      * @param positionX Nouvelle coordonnée X (abscisse).
@@ -142,6 +151,8 @@ public class ElementMobile {
     public void setIsDrain(boolean isDrain) { this.isDrain = isDrain; }
 
     public  void setIsChauffant(boolean isChauffant) {this.isChauffant = isChauffant;}
+
+    public void setIsThermostat(boolean isThermostat) {this.isThermostat = isThermostat; }
 
     public Drain getDrain(){return drain;}
     public void setDrain (Drain d){this.drain = d;}

@@ -3,8 +3,6 @@ package gui;
 
 import Controleur.Controleur;
 import DomaineDTO.MeubleDTO;
-import DomaineDTO.DrainDTO;
-import DomaineDTO.ThermostatDTO;
 import Inputs.ErreurLabel;
 import Inputs.Zoom;
 

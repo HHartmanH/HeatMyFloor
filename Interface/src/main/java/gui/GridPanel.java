@@ -39,7 +39,6 @@ public class GridPanel extends JPanel {
     private Zoom zoom;
     private MeubleDTO meubleSelectionne;
     private DrainDTO  drainSelectionne;
-    private ThermostatDTO thermostatSelectionne;
     private MeubleDTO meubleHover;// <--- NOUVEAU
     private selectionManager selectionManager;
     private FormeIrreguliereHandler formeHandler;
@@ -206,27 +205,6 @@ public class GridPanel extends JPanel {
         });
         menuPiece.add(miResizeRoom);
 
-        /** menu popup suprimer thermostat */
-        menuThermostat = new JPopupMenu();
-        JMenuItem miSupprThermo = new JMenuItem("Supprimer le thermostat");
-        miSupprThermo.addActionListener(e -> {
-            // S’il n’y a pas de thermostat, on ne fait rien de spécial
-            if (salleDeBainCtrl.getThermostatDTO() == null) {
-                erreurLabel.clearErreur();
-                erreurLabel.afficherErreur("Erreur : Aucun thermostat à supprimer");
-                return;
-            }
-
-            boolean ok = salleDeBainCtrl.supprimerThermostat();
-            if (ok) {
-                thermostatSelectionne = null; // comme pour meubleSelectionne
-                repaint();
-            }
-        });
-        menuThermostat.add(miSupprThermo);
-
-
-
         /** Gestion de la sélection et des menus contextuels */
         addMouseListener(new MouseAdapter() {
             @Override
@@ -247,9 +225,7 @@ public class GridPanel extends JPanel {
                         menuDrain.show(e.getComponent(), e.getX(), e.getY());
                     } else if (meubleSelectionne != null) {
                         menuMeuble.show(e.getComponent(), e.getX(), e.getY());
-                    } else if (thermostatSelectionne != null) {
-                        menuThermostat.show(e.getComponent(), e.getX(), e.getY());
-                    } else {
+                    }  else {
                         menuPiece.show(e.getComponent(), e.getX(), e.getY());
                     }
                     return;
@@ -275,22 +251,6 @@ public class GridPanel extends JPanel {
                 int cellYFromTop = (int)(worldY / CELLSIZE);
                 int cellY = GridPanel.this.salleDeBainCtrl.getSalleDeBain().length - 1 - cellYFromTop;
 
-                // Sélection du thermostat
-                ThermostatDTO t = salleDeBainCtrl.getThermostatDTO();
-                if (t != null && cellX == t.getPositionX() && cellY == t.getPositionY()) {
-                    if (toggle) {
-                        // clic gauche : toggle sélection
-                        thermostatSelectionne = (thermostatSelectionne == t) ? null : t;
-                    } else {
-                        // clic droit : juste sélectionner
-                        thermostatSelectionne = t;
-                    }
-                    // si on clique sur le thermostat, on désélectionne les meubles
-                    meubleSelectionne = null;
-                    repaint();
-                    return;
-                }
-
                 MeubleDTO nouveau = null;
                 for (MeubleDTO m : GridPanel.this.salleDeBainCtrl.getListeMeubleDTO()) {
                     int mx = m.getPositionMeubleDTO_X();
@@ -300,30 +260,6 @@ public class GridPanel extends JPanel {
                     if (cellX >= mx && cellX < mx + w && cellY >= my && cellY < my + l) {
                         nouveau = m;
                         break;
-                    }
-                }
-
-                if (toggle) {
-                    // Clic gauche
-                    if (nouveau == null) {
-                        // clic dans le vide → on désélectionne tout
-                        meubleSelectionne = null;
-                        thermostatSelectionne = null;
-                    } else {
-                        // clic sur un meuble → toggle sur ce meuble
-                        meubleSelectionne = (nouveau == meubleSelectionne) ? null : nouveau;
-                        if (meubleSelectionne != null) {
-                            thermostatSelectionne = null;   // si meuble sélectionné, thermostat désélectionné
-                        }
-                    }
-                } else {
-                    // Clic droit (popup) → juste mettre la sélection sur le meuble sous la souris
-                    meubleSelectionne = nouveau;
-                    if (meubleSelectionne != null) {
-                        thermostatSelectionne = null;
-                    } else {
-                        // clic droit dans le vide → aucune sélection
-                        thermostatSelectionne = null;
                     }
                 }
 
@@ -437,6 +373,7 @@ public class GridPanel extends JPanel {
 
                 NodesDTO nodeDTO = salleDeBainCtrl.getNode(x, y);
 
+
             if (salleDeBainCtrl.getFormeIrreguliere() == null){
                 if (nodeDTO.getX() == 0 || nodeDTO.getX() == 1 || nodeDTO.getX() == 2 ||
                     nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 2 ||
@@ -466,6 +403,7 @@ public class GridPanel extends JPanel {
             }
         }
 
+
         //Meubles (rectangle bleus ou oranges si élément chauffant)
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
             int px = meuble.getPositionMeubleDTO_X() * CELLSIZE;
@@ -475,6 +413,9 @@ public class GridPanel extends JPanel {
 
             if (meuble.isChauffant()){
                 g2.setColor(Color.ORANGE);
+            }
+            else if(meuble.isThermostat()){
+                g2.setColor(new Color(101, 67, 33));
             }
             else{
                 g2.setColor(Color.BLUE);
@@ -515,23 +456,6 @@ public class GridPanel extends JPanel {
 
             g2.setColor(Color.BLACK);
             g2.fillOval(positionX, positionY, diametre, diametre);
-        }
-
-        //Thermostat (carré orange 1x1)
-        ThermostatDTO thermostat = salleDeBainCtrl.getThermostatDTO();
-        if (thermostat != null) {
-            int tx = thermostat.getPositionX() * CELLSIZE;
-            int ty = toPixelYRect(thermostat.getPositionY(), 1);
-
-            g2.setColor(Color.ORANGE);
-            g2.fillRect(tx, ty, CELLSIZE, CELLSIZE);
-
-            //Contour jaune si le thermostat est sélectionné
-            if (thermostatSelectionne != null) {
-                g2.setColor(Color.YELLOW);
-                g2.setStroke(new BasicStroke(3));
-                g2.drawRect(tx, ty, CELLSIZE, CELLSIZE);
-            }
         }
 
         //Contour sélection meubles (jaune)

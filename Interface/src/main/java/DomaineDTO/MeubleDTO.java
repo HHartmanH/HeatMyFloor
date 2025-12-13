@@ -13,7 +13,7 @@ public class MeubleDTO {
     public boolean drain;
     private DrainDTO drainDTO;
     private boolean isChauffant;
-
+    private boolean isThermostat;
 
     public MeubleDTO(ElementMobile meuble) {
         this.id = meuble.getId();
@@ -24,6 +24,7 @@ public class MeubleDTO {
         this.selectionne = meuble.getSelectionne();
         this.drain = meuble.isDrain();
         this.isChauffant = meuble.isChauffant();
+        this.isThermostat = meuble.isThermostat();
 /*        this.nomMeuble=meuble.toString();
         this.isDrain=meuble.isDrain();
         this.drainDTO = new DrainDTO(meuble.getDrain());*/
@@ -40,4 +41,5 @@ public class MeubleDTO {
     public boolean isDrain(){return drain;}
     public DrainDTO getDrainDTO(){return drainDTO;}
     public boolean isChauffant(){return isChauffant;}
+    public boolean isThermostat(){return isThermostat;}
 }

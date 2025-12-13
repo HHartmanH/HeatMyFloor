@@ -53,6 +53,7 @@ public class Membrane
         int ox=cfg.originMemX, oy=cfg.originMemY, mw=cfg.memWidth, ml=cfg.memLength;
         int rx0=ox, ry0=oy, rx1=ox+mw-1, ry1=oy+ml-1;
 
+        int margin = 3;
         for (int x=rx0; x<=rx1; x++) {
             for (int y=ry0; y<=ry1; y++) {
                 if (x<0||y<0||x>=width||y>=height) continue;
@@ -63,7 +64,12 @@ public class Membrane
                     int mx=m.getPosition().getPositionX();
                     int my=m.getPosition().getPositionY();
                     int mwid=m.getWidth(), mlen=m.getLength();
-                    int margin = m.isChauffant()?8:3;
+                    if (m.isChauffant()){
+                        margin = 8;
+                    }
+                    else if(m.isThermostat()){
+                        margin = 0;
+                    }
                     if (tooCloseToRect(x,y,mx,my,mwid,mlen,margin)) { ok=false; break; }
                 }
                 if (!ok) continue;

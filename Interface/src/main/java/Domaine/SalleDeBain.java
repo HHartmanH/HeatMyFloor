@@ -38,7 +38,6 @@ public class SalleDeBain {
     private Nodes[][] grid;
     private List<ElementMobile> meubles;
     private List<Drain> drains_presents;
-    private Thermostat thermostat = null;
     private Membrane membrane;
     private List<Point> formeIrreguliere = null;
 
@@ -186,19 +185,20 @@ public class SalleDeBain {
      */
     public void setOccupeZone(int x, int y, int w, int l, boolean occupe, int buffer) {
 
-
-        for (int dx = 0; dx < w; dx++) {
-            for (int dy = 0; dy < l; dy++) {
-                grid[x + dx][y + dy].setOccupe(occupe);
+        if (buffer != 0) {
+            for (int dx = 0; dx < w; dx++) {
+                for (int dy = 0; dy < l; dy++) {
+                    grid[x + dx][y + dy].setOccupe(occupe);
+                }
             }
-        }
 
-        if (buffer > 0) {
-            for (int i = x - buffer; i <= x + w + buffer - 1; i++) {
-                for (int j = y - buffer; j <= y + l + buffer - 1; j++) {
-                    if (i >= 0 && i < width && j >= 0 && j < length) {
-                        if (i < x || i >= x + w || j < y || j >= y + l) {
-                            grid[i][j].setOccupe(occupe);
+            if (buffer > 0) {
+                for (int i = x - buffer; i <= x + w + buffer - 1; i++) {
+                    for (int j = y - buffer; j <= y + l + buffer - 1; j++) {
+                        if (i >= 0 && i < width && j >= 0 && j < length) {
+                            if (i < x || i >= x + w || j < y || j >= y + l) {
+                                grid[i][j].setOccupe(occupe);
+                            }
                         }
                     }
                 }
@@ -230,8 +230,9 @@ public class SalleDeBain {
         int x = meuble.getPosition().getPositionX();
         int y = meuble.getPosition().getPositionY();
         boolean chauffant = meuble.isChauffant();
+        boolean thermostat = meuble.isThermostat();
 
-        int buffer;
+        int buffer = 3;
 
         if (chauffant) {
             buffer = 8;
@@ -243,8 +244,9 @@ public class SalleDeBain {
                 meuble.setPosition(getWidth(), y);
                 x = getWidth();
             }
-        } else {
-            buffer = 3;
+        }
+        else if (thermostat){
+            buffer = 0;
         }
 
 
@@ -313,14 +315,14 @@ public class SalleDeBain {
         int w = cible.getWidth();
         int l = cible.getLength();
 
-        int buffer;
+        int buffer = 0;
         boolean chauffant = meuble.isChauffant();
-
+        boolean thermostat = meuble.isThermostat();
 
         if (chauffant) {
             buffer = 8;
-        } else {
-            buffer = 3;
+        } else if (thermostat){
+            buffer = 0;
         }
 
         Drain d = cible.getDrain();
@@ -752,59 +754,6 @@ public class SalleDeBain {
     // remet v entre lo et hi (bornes inclusives) Methode faite par CHAT pour garder le drain dans les bornes du meuble
     private static int clamp(int v, int lo, int hi) {
         return Math.max(lo, Math.min(v, hi));
-    }
-
-    public Thermostat getThermostat() {
-        return thermostat;
-    }
-
-    public boolean placerThermostat(Thermostat t) {
-        int x = t.getPositionX();
-        int y = t.getPositionY();
-
-        // Un seul thermostat autorisé
-        if (thermostat != null) return false;
-
-        // Vérifie disponibilité de la case
-        if (!nodeDisponible(x, y)) return false;
-
-        // Placer thermostat (1 × 1)
-        thermostat = t;
-        grid[x][y].setOccupe(true);
-
-        return true;
-    }
-
-    public boolean enleverThermostat() {
-        if (thermostat == null) return false;
-
-        int x = thermostat.getPositionX();
-        int y = thermostat.getPositionY();
-
-        grid[x][y].setOccupe(false);
-        thermostat = null;
-
-        return true;
-    }
-
-    public boolean modifierPositionThermostat(int newX, int newY) {
-        if (thermostat == null) return false;
-
-        // vérifie disponibilité
-        if (!nodeDisponible(newX, newY)) return false;
-
-        // libère l'ancienne case
-        int oldX = thermostat.getPositionX();
-        int oldY = thermostat.getPositionY();
-        grid[oldX][oldY].setOccupe(false);
-
-        // occupe la nouvelle case
-        grid[newX][newY].setOccupe(true);
-
-        // met à jour l’objet
-        thermostat.setPosition(newX, newY);
-
-        return true;
     }
 
     public boolean appliquerFormeIrreguliere(List<Point> sommets) {

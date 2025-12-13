@@ -33,7 +33,6 @@ public class gui_panneauEdition extends JPanel
     private final JTextField tfnewDiametreDrain = new JTextField("9\"", 4);
 
 
-
     //Boutons de meubles
     private JButton toiletteButton;
     private JButton lavaboButton;
@@ -62,9 +61,15 @@ public class gui_panneauEdition extends JPanel
     private JTextField textField1;
 
 
-    // Panneau redimension pièce (impérial)
+    // Entrées de texte pour redimension pièce (impérial)
     private final JTextField tfRoomLargeur = new JTextField("", 6);
     private final JTextField tfRoomLongueur = new JTextField("", 6);
+
+    // Entréees de texte pour le thermostat
+    private JTextField tfThermostatPositionX = new JTextField("", 6);
+    private JTextField tfThermostatPositionY = new JTextField("", 6);
+    private JButton deplacerThermostat;
+    private JButton placerThermostat;
 
 
     /**
@@ -136,15 +141,79 @@ public class gui_panneauEdition extends JPanel
 
         tabs.addTab("Éléments", elementsRoot);
         tabs.addTab("Membrane", buildMembranePanel());
+
+        //Onglet pour le fil et le thermostat
+        JPanel elementsThermostatFil = new JPanel(new BorderLayout(0, 8));
+        elementsThermostatFil.add(buildThermostatPanel(), BorderLayout.NORTH);
+        tabs.addTab("Fil + Thermostat", elementsThermostatFil);
+
+
         add(tabs, BorderLayout.CENTER);
-
-        //Onglet 2 : Fil
-        JPanel filsRoot = new JPanel(new BorderLayout(0, 8));
-        JTabbedPane subFils = new JTabbedPane();
-
-        //subFils.addTab("Placer", );
     }
 
+    /**
+     * @brief Sert à construire le panneau contenant les options liées au thermostat (potentiellement le même que le fil)
+     * @return un Jcomponent qui représente le panneau
+     */
+    private JComponent buildThermostatPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        panel.add(separator("Opérations sur le thermostat"));
+
+        JPanel coordThermostatRow1 = new JPanel(new GridLayout(0,2,6,6));
+        JPanel coordThermostatRow2 = new JPanel(new GridLayout(0,2,6,6));
+
+        coordThermostatRow1.add(new JLabel("Position X :"));
+        coordThermostatRow1.add(tfThermostatPositionX);
+        coordThermostatRow2.add(new JLabel("Position Y :"));
+        coordThermostatRow2.add(tfThermostatPositionY);
+
+        JButton bPlacerT = new JButton("Placer le thermostat");
+        bPlacerT.addActionListener(e -> {
+            try {
+                boolean ok = controleur.ajouterMeuble("THERMOSTAT", imperial(tfThermostatPositionX, false), imperial(tfThermostatPositionY, false), 2, 2);
+
+                if (!ok) {
+                    erreurLabel.afficherErreur("Le thermostat ne peut pas être positionner à cet endroit.");
+                } else {
+                    gridPanel.repaint();
+                }
+            }catch(NumberFormatException ex) { msg("Entrées non-valides");}
+        });
+
+        JButton bMoveThermostat = new JButton("Déplacer Thermostat");
+        bMoveThermostat.addActionListener(e -> {
+            MeubleDTO meuble = gridPanel.getMeubleCourant();
+
+        if (meuble == null) { msg("Cliquez d'abord un meuble."); return; }
+            try {
+                boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), imperial(tfThermostatPositionX,false), imperial(tfThermostatPositionY,false));
+
+                if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
+                } else {
+                    gridPanel.repaint();
+                }
+            } catch (NumberFormatException ex) { msg("Entrées non valides."); }
+        });
+
+        JButton bDelThermostat = new JButton("Supprimer");
+        bDelThermostat.addActionListener(e -> {
+            MeubleDTO meuble = gridPanel.getMeubleCourant();
+            if (meuble == null) { msg("Clique d'abord sur un thermostat."); return;}
+            if (controleur.supprimerMeubleDrain(meuble.getIdDTO(), meuble.getIdDTO())) gridPanel.clearSelection();
+        });
+
+
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(coordThermostatRow1); row1.add(bPlacerT);
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row2.add(coordThermostatRow2); row2.add(bMoveThermostat);
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row3.add(bDelThermostat);
+        panel.add(row1);
+        panel.add(row2);
+        panel.add(row3);
+
+        return panel;
+    }
 
     private JComponent buildMembranePanel() {
         JPanel root = new JPanel();
@@ -291,19 +360,11 @@ public class gui_panneauEdition extends JPanel
 
         JTextField longeurInput = new JTextField("", 6);
         longeurInput.setPreferredSize(new Dimension(10, 25));
-//  Yo Emile, jai commented cette partie car on a deja les chamnps pour recueillir ces donnees a partir du makeElementsSubTab
-//        inputPanel.add(new JLabel("Largeur :"));
-//        inputPanel.add(largeurInput);
-//        inputPanel.add(new JLabel("Longueur :"));
-//        inputPanel.add(longeurInput);
 
         JPanel inputDiamPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
 
         JTextField diamInput = new JTextField("", 6);
         diamInput.setPreferredSize(new Dimension(10, 25));
-
-//        inputDiamPanel.add(new JLabel("Diamètre :"));
-//        inputDiamPanel.add(diamInput);
 
         JPanel BoutonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
