@@ -416,18 +416,21 @@ public class GridPanel extends JPanel {
 
 
             if (salleDeBainCtrl.getFormeIrreguliere() == null){
+                int roomWidth = salleDeBainCtrl.getSalleDeBain().getWitdh();
+                int roomLength = salleDeBainCtrl.getSalleDeBain().getLength();
+
                 if (nodeDTO.getX() == 0 || nodeDTO.getX() == 1 || nodeDTO.getX() == 2 ||
-                    nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 2 ||
-                        nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 1 ||
-                        nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 3)
+                    nodeDTO.getX() == roomWidth - 2 ||
+                        nodeDTO.getX() == roomWidth - 1 ||
+                        nodeDTO.getX() == roomWidth - 3)
                 {
                     nodeDTO.setOccupe(true);
                 }
 
                 if (nodeDTO.getY() == 0 || nodeDTO.getY() == 1 || nodeDTO.getY() == 2 ||
-                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 2 ||
-                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 1 ||
-                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 3)
+                        nodeDTO.getY() == roomLength - 2 ||
+                        nodeDTO.getY() == roomLength - 1 ||
+                        nodeDTO.getY() == roomLength - 3)
                 {
                     nodeDTO.setOccupe(true);
                 }}
