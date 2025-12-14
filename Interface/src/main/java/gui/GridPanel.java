@@ -24,6 +24,7 @@ import Inputs.ErreurLabel;
 import Inputs.Zoom;
 import Controleur.Controleur;
 import Inputs.selectionManager;
+import Domaine.Point;
 
 
 import javax.swing.*;
@@ -353,14 +354,54 @@ public class GridPanel extends JPanel {
             g2.drawLine(0, y, gridMaxX, y);
         }
         //fin chat GPT
+//aide gpt
+        List<Domaine.Point> formeIrreg = salleDeBainCtrl.getFormeIrreguliere();
+        if (formeIrreg != null && formeIrreg.size() >= 3) {
 
-        // Contour (noir)
-        int contourX = (drawEndX -  drawStartX) + 20;
-        int contourY = (drawEndY -  drawStartY) + 20;
+            g2.setColor(Color.BLACK);
+            g2.setStroke(new BasicStroke(6));
 
-        g2.setColor(Color.BLACK);
-        g2.setStroke(new BasicStroke(15));
-        g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
+            int roomWidth = salleDeBainCtrl.getSalleDeBain().getWitdh();
+            int roomLength = salleDeBainCtrl.getSalleDeBain().getLength();
+
+            // Dessiner le bord de chaque cellule qui touche l'extérieur
+            for (int x = 0; x < roomWidth; x++) {
+                for (int y = 0; y < roomLength; y++) {
+                    NodesDTO node = salleDeBainCtrl.getNode(x, y);
+                    if (!node.isZoneDisponible()) continue;
+
+                    int px = x * CELLSIZE;
+                    int py = toPixelYCell(y);
+
+                    // Vérifier chaque voisin - si pas disponible, dessiner le bord
+                    // Gauche
+                    if (x == 0 || !salleDeBainCtrl.getNode(x - 1, y).isZoneDisponible()) {
+                        g2.drawLine(px, py, px, py + CELLSIZE);
+                    }
+                    // Droite
+                    if (x == roomWidth - 1 || !salleDeBainCtrl.getNode(x + 1, y).isZoneDisponible()) {
+                        g2.drawLine(px + CELLSIZE, py, px + CELLSIZE, py + CELLSIZE);
+                    }
+                    // Haut (y+1 dans la logique = plus haut visuellement)
+                    if (y == roomLength - 1 || !salleDeBainCtrl.getNode(x, y + 1).isZoneDisponible()) {
+                        g2.drawLine(px, py, px + CELLSIZE, py);
+                    }
+                    // Bas
+                    if (y == 0 || !salleDeBainCtrl.getNode(x, y - 1).isZoneDisponible()) {
+                        g2.drawLine(px, py + CELLSIZE, px + CELLSIZE, py + CELLSIZE);
+                    }
+                }
+            }
+
+        } else {
+            // Contour rectangulaire existant
+            int contourX = (drawEndX - drawStartX) + 20;
+            int contourY = (drawEndY - drawStartY) + 20;
+
+            g2.setColor(Color.BLACK);
+            g2.setStroke(new BasicStroke(15));
+            g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
+        }
 
 
         //Noeuds (vert/rouge)
