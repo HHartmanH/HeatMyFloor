@@ -56,7 +56,7 @@ public class SalleDeBain {
         this.drains_presents = new ArrayList<>();
         initGrid();
         this.membrane = new Membrane(width, length);
-        this.membrane.regenSurface(meubles, drains_presents);
+        this.membrane.regenSurface(meubles, drains_presents, grid);
 
     }
 
@@ -466,7 +466,7 @@ public class SalleDeBain {
         if (membrane != null) {
             // recréer une membrane à la nouvelle taille
             this.membrane = new Membrane(newWidth, newLength);
-            this.membrane.regenSurface(meubles, drains_presents);
+            this.membrane.regenSurface(meubles, drains_presents,grid);
         }
         return true;
     }
@@ -815,11 +815,11 @@ public class SalleDeBain {
     }
 
     public void regenMembraneSurface() {
-        membrane.regenSurface(meubles, drains_presents);
+        membrane.regenSurface(meubles, drains_presents, grid);
     }
 
     private void regenMembraneNow() {
-        if (membrane != null) membrane.regenSurface(meubles, drains_presents);
+        if (membrane != null) membrane.regenSurface(meubles, drains_presents, grid);
     }
 
     public Set<Nodes> nodesOccupees() {
