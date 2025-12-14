@@ -315,7 +315,7 @@ public class SalleDeBain {
         int w = cible.getWidth();
         int l = cible.getLength();
 
-        int buffer = 0;
+        int buffer;
         boolean chauffant = meuble.isChauffant();
         boolean thermostat = meuble.isThermostat();
 
@@ -323,6 +323,8 @@ public class SalleDeBain {
             buffer = 8;
         } else if (thermostat){
             buffer = 0;
+        } else {
+            buffer = 3;
         }
 
         Drain d = cible.getDrain();
