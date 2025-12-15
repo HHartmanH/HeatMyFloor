@@ -8,6 +8,8 @@ package gui;
 
 import javax.swing.*;
 import java.util.Objects;
+import Controleur.Controleur;
+import Memoire.ActionsFichier;
 
 
 public class FenetreDepart extends JFrame {
@@ -108,6 +110,16 @@ public class FenetreDepart extends JFrame {
             );
             nouvellePieceFenetre();
         }
+    }
+
+    public static boolean chargerPieceExistante(Controleur controleur) {
+        JFrame parent = new JFrame();
+        parent.setAlwaysOnTop(true);
+
+        boolean ok = ActionsFichier.actionCharger(parent, controleur, null);
+
+        parent.dispose();
+        return ok;
     }
 
     /**

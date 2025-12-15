@@ -8,6 +8,7 @@ import Inputs.SourisLabel;
 import Inputs.Zoom;
 import gui.GridPanel;
 import gui.FenetreDepart;
+import Memoire.AutoSauvegarde;
 
 import static gui.gui_panneauEdition.createMenuBar;
 
@@ -16,7 +17,8 @@ import javax.swing.JFrame;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseMotionAdapter;
-
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import com.formdev.flatlaf.FlatDarkLaf;
 
 
@@ -28,18 +30,28 @@ public class Main {
             Controleur controleur = new Controleur();
 
             //Fenêtres de départ + initialisation de la salle de bain
-            int choix = FenetreDepart.optionsPieceFenetre();
-            if (choix == 1) {
-                FenetreDepart start = new FenetreDepart();
-                start.nouvellePieceFenetre();
-                int longueurInit = start.getLongueurPiece();
-                int largeurInit = start.getLargeurPiece();
-                System.out.println(largeurInit + " " + longueurInit);
+            boolean chargeAuto = AutoSauvegarde.existe()
+                    && AutoSauvegarde.charger(controleur);
 
-                controleur.createSalleDeBain(largeurInit, longueurInit);
-            } else {
-                System.out.println("Option d'importation toujours en cours de développement");
-                controleur.createSalleDeBain(50, 50);
+            if (!chargeAuto) {
+
+                int choix = FenetreDepart.optionsPieceFenetre();
+                if (choix == JOptionPane.CLOSED_OPTION) return;
+
+                if (choix == 1) {
+                    FenetreDepart start = new FenetreDepart();
+                    start.nouvellePieceFenetre();
+                    int longueurInit = start.getLongueurPiece();
+                    int largeurInit = start.getLargeurPiece();
+                    controleur.createSalleDeBain(largeurInit, longueurInit);
+
+                } else if (choix == 0) {
+                    boolean ok = FenetreDepart.chargerPieceExistante(controleur);
+                    if (!ok) return;
+
+                } else {
+                    return;
+                }
             }
 
             //Afficher JLabel qui gère les erreurs
@@ -51,6 +63,12 @@ public class Main {
             //Fenêtre principale
             JFrame frame = new JFrame("Heat My Floor");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(WindowEvent e) {
+                    AutoSauvegarde.sauvegarder(controleur);
+                }
+            });
             frame.setLayout(new BorderLayout());
             frame.add(gridPanel, BorderLayout.CENTER);
 
@@ -140,6 +158,13 @@ public class Main {
             //Menu
             JMenuBar menuBar = createMenuBar();
             frame.setJMenuBar(menuBar);
+
+            gui_panneauEdition.brancherActionsMenu(
+                    menuBar,
+                    frame,
+                    controleur,
+                    () -> { gridPanel.revalidate(); gridPanel.repaint(); }
+            );
 
             frame.pack();
             frame.setLocationRelativeTo(null);

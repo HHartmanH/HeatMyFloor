@@ -7,11 +7,14 @@ import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.SalleDeBainDTO;
 import Inputs.ErreurLabel;
+import Memoire.SauvegardeSalleDeBain;
 
 import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.io.File;
 
 public class gui_panneauEdition extends JPanel
 {
@@ -90,6 +93,10 @@ public class gui_panneauEdition extends JPanel
         this.layeredPane = layeredPane;
         this.erreurLabel = erreurLabel;
         this.formeHandler = formeHandler;
+
+        utilGeneralMenuBar = createMenuBar();
+        add(utilGeneralMenuBar, BorderLayout.NORTH);
+        brancherActionsMenu(utilGeneralMenuBar,this,controleur,()->{gridPanel.revalidate();gridPanel.repaint();});
 
         setPreferredSize(new Dimension(320, 0));
 
@@ -654,7 +661,19 @@ public class gui_panneauEdition extends JPanel
     }
     //Fin de ChatGPT
 
+    public static void brancherActionsMenu(JMenuBar menuBar,Component parent, Controleur controleur,Runnable refreshUI) {
+        JMenu fileMenu = menuBar.getMenu(0);
+        JMenuItem saveMenuItem = fileMenu.getItem(0);
+        JMenuItem chargerMenuItem = fileMenu.getItem(1);
 
+        saveMenuItem.addActionListener(e -> {
+            Memoire.ActionsFichier.actionSauvegarder(parent, controleur,refreshUI);
+        });
+
+        chargerMenuItem.addActionListener(e -> {
+            Memoire.ActionsFichier.actionCharger(parent,controleur,refreshUI);
+        });
+    }
 
     // Panneau “Redimensionner la pièce” en impérial (2 lignes : largeur, longueur)
     private JComponent buildResizeRoomPanelImperial() {
@@ -739,8 +758,6 @@ public class gui_panneauEdition extends JPanel
     }
 
 
-
-
     // ---------- utilitaires UI ----------
     private static JPanel placeholder(String text) {
         JPanel p = new JPanel(new BorderLayout());
@@ -750,6 +767,7 @@ public class gui_panneauEdition extends JPanel
         p.add(ta, BorderLayout.CENTER);
         return p;
     }
+
     private static JComponent separator(String title) {
         JPanel wrap = new JPanel(new BorderLayout());
         JLabel l = new JLabel(title);

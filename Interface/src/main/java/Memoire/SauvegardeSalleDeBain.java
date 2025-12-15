@@ -1,0 +1,174 @@
+package Memoire;
+
+import Controleur.Controleur;
+import Domaine.Point;
+import Domaine.SalleDeBain;
+import DomaineDTO.DrainDTO;
+import DomaineDTO.MeubleDTO;
+import DomaineDTO.MembraneDTO;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
+
+
+public final class SauvegardeSalleDeBain {
+
+    private SauvegardeSalleDeBain(){}
+
+    public static void enregistrer(String cheminFichier, Controleur controleur) throws IOException{
+        var sdbDTO = controleur.getSalleDeBain();
+        if(sdbDTO == null)throw new IllegalStateException("Aucune salle de bain à sauvegarder");
+
+        CopieSalleDeBain copie = new CopieSalleDeBain();
+        copie.width = sdbDTO.getWitdh();
+        copie.lenght = sdbDTO.getLength();
+
+        List<Point> forme = controleur.getFormeIrreguliere();
+        if(forme != null && !forme.isEmpty()){
+            copie.formeIrreguliere = new ArrayList<>();
+            for(Point p : forme){
+                copie.formeIrreguliere.add(new CopieSalleDeBain.PointCopie(p.getPositionX(),p.getPositionY()));
+            }
+        }
+
+        MembraneDTO membrane = controleur.getMembraneDTO();
+        if(membrane != null){
+            CopieSalleDeBain.MembraneCopie membraneCopie = new CopieSalleDeBain.MembraneCopie();
+
+            membraneCopie.originX = membrane.getOriginX();
+            membraneCopie.originY = membrane.getOriginY();
+            membraneCopie.memLenght = membrane.getMemLength();
+            membraneCopie.memWidth = membrane.getMemWidth();
+            membraneCopie.spacing = membrane.getSpacing();
+            membraneCopie.offsetX = membrane.getOffsetX();
+            membraneCopie.offsetY = membrane.getOffsetY();
+            copie.membrane =  membraneCopie;
+        }
+
+        List<MeubleDTO> meubles = controleur.getListeMeubleDTO();
+        List<DrainDTO> drains = controleur.getListeDrainDTO();
+
+        for(MeubleDTO m : meubles){
+            CopieSalleDeBain.MeubleCopie meubleCopie = new CopieSalleDeBain.MeubleCopie();
+
+            meubleCopie.typeMeuble = m.getNomMeuble();
+            meubleCopie.x = m.getPositionMeubleDTO_X();
+            meubleCopie.y = m.getPositionMeubleDTO_Y();
+            meubleCopie.w = m.getWidthDTO();
+            meubleCopie.l = m.getLengthDTO();
+            meubleCopie.drain= m.isDrain();
+
+            if(meubleCopie.drain){
+                DrainDTO drain = null;
+
+                for(DrainDTO d : drains){
+                    if(d.getIdDTO().equals(m.getIdDTO())){
+                        drain = d;
+                        break;
+                    }
+                }
+                if(drain != null){
+                    CopieSalleDeBain.DrainCopie drainCopie = new CopieSalleDeBain.DrainCopie();
+                    drainCopie.x = drain.getPositionDrainDTOX();
+                    drainCopie.y = drain.getPositionDrainDTOY();
+                    drainCopie.diametre = drain.getDiametreDTO();
+                    drainCopie.inMur = drain.isInMur();
+                    meubleCopie.drainCopie = drainCopie;
+                }
+            }
+
+            copie.meubles.add(meubleCopie);
+        }
+
+        try(ObjectOutputStream oos = new ObjectOutputStream(new BufferedOutputStream(new FileOutputStream(cheminFichier)))) {
+            oos.writeObject(copie);
+        }
+    }
+
+    public static void charger(String cheminFichier, Controleur controleur) throws IOException, ClassNotFoundException {
+        CopieSalleDeBain copie;
+        try(ObjectInputStream ois = new ObjectInputStream(new BufferedInputStream(new FileInputStream(cheminFichier)))) {
+            copie = (CopieSalleDeBain) ois.readObject();
+        }
+
+        controleur.createSalleDeBain(copie.width, copie.lenght);
+
+        if(copie.formeIrreguliere != null && copie.formeIrreguliere.size() >= 3){
+            List<Point> sommets = new ArrayList<>();
+            for (CopieSalleDeBain.PointCopie p : copie.formeIrreguliere){
+                sommets.add(new Point(p.x,p.y));
+            }
+            controleur.appliquerFormeIrreguliere(sommets);
+        }
+
+        if(copie.membrane != null){
+            controleur.setMembrane(
+                    copie.membrane.spacing,
+                    copie.membrane.offsetX,
+                    copie.membrane.offsetY,
+                    copie.membrane.originX,
+                    copie.membrane.originY,
+                    copie.membrane.memWidth,
+                    copie.membrane.memLenght
+            );
+        }
+        if(copie.meubles != null){
+            for(CopieSalleDeBain.MeubleCopie m : copie.meubles){
+                if(m.drain && m.drainCopie != null){
+                    boolean ok = controleur.ajouterMeubleDrain(
+                            m.typeMeuble,
+                            m.x,
+                            m.y,
+                            m.w,
+                            m.l,
+                            m.drainCopie.diametre);
+                    if(!ok) continue;
+
+                    String idGenere = trouverIdMeubleCree(
+                            controleur,
+                            m.typeMeuble,
+                            m.x,
+                            m.y,
+                            m.w,
+                            m.l,
+                            true);
+                    if(idGenere == null) continue;
+
+                    controleur.deplacerDrain(idGenere,m.drainCopie.x,m.drainCopie.y);
+
+                    if(m.drainCopie.inMur){
+                        controleur.drainMur(idGenere);
+                    }
+
+                    controleur.ModifierTailleDrain(idGenere, m.drainCopie.diametre);
+                }
+                else{
+                    controleur.ajouterMeuble(m.typeMeuble,m.x,m.y,m.w,m.l);
+                }
+            }
+        }
+
+        controleur.regenMembrane();
+    }
+
+    private static String trouverIdMeubleCree(Controleur controleur, String typeMeuble, int x, int y, int w, int l, boolean drain){
+
+        for( var dto : controleur.getListeMeubleDTO()){
+            if(dto.isDrain() == drain
+                    && safeEq(dto.getNomMeuble(), typeMeuble)
+                    && dto.getPositionMeubleDTO_X() == x
+                    && dto.getPositionMeubleDTO_Y() == y
+                    && dto.getWidthDTO() == w
+                    && dto.getLengthDTO() == l){
+                return dto.getIdDTO();
+            }
+        }
+        return null;
+    }
+
+    private static boolean safeEq(String s1, String s2){
+        if(s1 == null && s2 == null) return true;
+        if(s1 == null || s2 == null) return false;
+        return s1.equalsIgnoreCase(s2);
+    }
+}
