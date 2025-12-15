@@ -47,7 +47,7 @@ public class Membrane
 
 
     public void regenSurface(java.util.List<ElementMobile> meubles,
-                             java.util.List<Drain> drains) {
+                             java.util.List<Drain> drains, Nodes [][] grid) {
         Arrays.stream(mask).forEach(col -> java.util.Arrays.fill(col, false));
 
         int ox=cfg.originMemX, oy=cfg.originMemY, mw=cfg.memWidth, ml=cfg.memLength;
@@ -57,6 +57,8 @@ public class Membrane
         for (int x=rx0; x<=rx1; x++) {
             for (int y=ry0; y<=ry1; y++) {
                 if (x<0||y<0||x>=width||y>=height) continue;
+
+                if (grid != null && !grid[x][y].isZoneDisponible()) continue;
 
                 boolean ok = true;
                 // marge meubles / chauffants

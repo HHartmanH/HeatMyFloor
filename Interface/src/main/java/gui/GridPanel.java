@@ -24,6 +24,7 @@ import Inputs.ErreurLabel;
 import Inputs.Zoom;
 import Controleur.Controleur;
 import Inputs.selectionManager;
+import Domaine.Point;
 
 
 import javax.swing.*;
@@ -346,21 +347,66 @@ public class GridPanel extends JPanel {
         g2.setColor(Color.darkGray);
 
         /** grille */
+    if (salleDeBainCtrl.getSalleDeBain() == null){
+        g2.setColor(Color.darkGray);
+
+
         for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
             g2.drawLine(x, 0, x, gridMaxY);
         }
         for (int y = drawStartY; y < drawEndY+1; y += CELLSIZE) {
             g2.drawLine(0, y, gridMaxX, y);
-        }
+        }}
         //fin chat GPT
+//aide gpt
+        List<Domaine.Point> formeIrreg = salleDeBainCtrl.getFormeIrreguliere();
+        if (formeIrreg != null && formeIrreg.size() >= 3) {
 
-        // Contour (noir)
-        int contourX = (drawEndX -  drawStartX) + 20;
-        int contourY = (drawEndY -  drawStartY) + 20;
+            g2.setColor(Color.BLACK);
+            g2.setStroke(new BasicStroke(6));
 
-        g2.setColor(Color.BLACK);
-        g2.setStroke(new BasicStroke(15));
-        g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
+            int roomWidth = salleDeBainCtrl.getSalleDeBain().getWitdh();
+            int roomLength = salleDeBainCtrl.getSalleDeBain().getLength();
+
+            // Dessiner le bord de chaque cellule qui touche l'extérieur
+            for (int x = 0; x < roomWidth; x++) {
+                for (int y = 0; y < roomLength; y++) {
+                    NodesDTO node = salleDeBainCtrl.getNode(x, y);
+                    if (!node.isZoneDisponible()) continue;
+
+                    int px = x * CELLSIZE;
+                    int py = toPixelYCell(y);
+
+                    // Vérifier chaque voisin - si pas disponible, dessiner le bord
+                    // Gauche
+                    if (x == 0 || !salleDeBainCtrl.getNode(x - 1, y).isZoneDisponible()) {
+                        g2.drawLine(px, py, px, py + CELLSIZE);
+                    }
+                    // Droite
+                    if (x == roomWidth - 1 || !salleDeBainCtrl.getNode(x + 1, y).isZoneDisponible()) {
+                        g2.drawLine(px + CELLSIZE, py, px + CELLSIZE, py + CELLSIZE);
+                    }
+                    // Haut (y+1 dans la logique = plus haut visuellement)
+                    if (y == roomLength - 1 || !salleDeBainCtrl.getNode(x, y + 1).isZoneDisponible()) {
+                        g2.drawLine(px, py, px + CELLSIZE, py);
+                    }
+                    // Bas
+                    if (y == 0 || !salleDeBainCtrl.getNode(x, y - 1).isZoneDisponible()) {
+                        g2.drawLine(px, py + CELLSIZE, px + CELLSIZE, py + CELLSIZE);
+                    }
+                }
+            }
+
+        } else {
+            // Contour rectangulaire existant
+        if (salleDeBainCtrl.getFormeIrreguliere() == null){
+            int contourX = (drawEndX - drawStartX) + 20;
+            int contourY = (drawEndY - drawStartY) + 20;
+
+            g2.setColor(Color.BLACK);
+            g2.setStroke(new BasicStroke(15));
+            g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
+        }}
 
 
         //Noeuds (vert/rouge)
@@ -375,18 +421,21 @@ public class GridPanel extends JPanel {
 
 
             if (salleDeBainCtrl.getFormeIrreguliere() == null){
+                int roomWidth = salleDeBainCtrl.getSalleDeBain().getWitdh();
+                int roomLength = salleDeBainCtrl.getSalleDeBain().getLength();
+
                 if (nodeDTO.getX() == 0 || nodeDTO.getX() == 1 || nodeDTO.getX() == 2 ||
-                    nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 2 ||
-                        nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 1 ||
-                        nodeDTO.getX() == salleDeBainCtrl.getSalleDeBain().getLength() - 3)
+                    nodeDTO.getX() == roomWidth - 2 ||
+                        nodeDTO.getX() == roomWidth - 1 ||
+                        nodeDTO.getX() == roomWidth - 3)
                 {
                     nodeDTO.setOccupe(true);
                 }
 
                 if (nodeDTO.getY() == 0 || nodeDTO.getY() == 1 || nodeDTO.getY() == 2 ||
-                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 2 ||
-                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 1 ||
-                        nodeDTO.getY() == salleDeBainCtrl.getSalleDeBain().getWitdh() - 3)
+                        nodeDTO.getY() == roomLength - 2 ||
+                        nodeDTO.getY() == roomLength - 1 ||
+                        nodeDTO.getY() == roomLength - 3)
                 {
                     nodeDTO.setOccupe(true);
                 }}
@@ -398,9 +447,30 @@ public class GridPanel extends JPanel {
                     int px = x * CELLSIZE;
                     int py =  toPixelYCell(y);
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
+
+                    if (salleDeBainCtrl.getFormeIrreguliere() != null){
+                        g2.setColor(Color.darkGray);
+                        g2.setStroke(new BasicStroke(1));
+                        g2.drawRect(px, py, CELLSIZE, CELLSIZE);
+                    }
                 }
 
             }
+        }
+
+        if (salleDeBainCtrl.getFormeIrreguliere() != null){
+           for (int x= 0 ; x < salleDeBainCtrl.getSalleDeBain().getWitdh(); x++){
+               for (int y = 0; y < salleDeBainCtrl.getSalleDeBain().getLength(); y++){
+                   NodesDTO nodeDTO = salleDeBainCtrl.getNode(x, y);
+                   if (!nodeDTO.isZoneDisponible()) {
+                       int px = x * CELLSIZE;
+                       int py = toPixelYCell(y);
+
+                       g2.setColor(Color.gray);
+                       g2.fillRect(px,py , CELLSIZE, CELLSIZE);
+                   }
+               }
+           }
         }
 
 
