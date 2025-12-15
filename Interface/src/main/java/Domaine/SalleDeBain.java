@@ -15,6 +15,8 @@
  */
 package Domaine;
 
+import org.w3c.dom.Node;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -878,5 +880,80 @@ public class SalleDeBain {
             }
         }
         return listVoisin;
+    }
+
+    private Fil fil;
+
+    public void setCheminFil(List<Point> p) {
+        if (this.fil == null) this.fil = new Fil();
+        this.fil.setChemin(p);
+    }
+    public Fil getFil() { return this.fil; }
+
+    public Point trouverThermostat() {
+        for (ElementMobile m : meubles) if (m.isThermostat()) return m.getPosition();
+        return null;
+    }
+
+    public boolean estPositionFilValide(int x, int y) {
+        if (x < 0 || x >= width || y < 0 || y >= length) return false;
+        Nodes node = getNode(x, y);
+
+        if (!node.isZoneDisponible()) return false;
+
+        // Vérifier la zone tampon des murs (3 cellules du bord)
+        final int BUFFER_MUR = 3;
+
+        if (formeIrreguliere == null) {
+            if (x < BUFFER_MUR || x >= width - BUFFER_MUR ||
+                    y < BUFFER_MUR || y >= length - BUFFER_MUR) {
+                return false;
+            }
+        } else {
+            // Pièce irrégulière : vérifier si proche d'une cellule non disponible
+            for (int dx = -BUFFER_MUR; dx <= BUFFER_MUR; dx++) {
+                for (int dy = -BUFFER_MUR; dy <= BUFFER_MUR; dy++) {
+                    int nx = x + dx;
+                    int ny = y + dy;
+                    if (nx < 0 || ny < 0 || nx >= width || ny >= length) {
+                        return false;
+                    }
+                    if (!grid[nx][ny].isZoneDisponible()) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        if (node.isOccupe()) return false;
+
+        for (Drain d : drains_presents) {
+            int buffer = d.getBuffer();
+            int dx = d.getPositionX();
+            int dy = d.getPositionY();
+            int diam = d.getDiametre();
+
+            if (x >= dx - buffer && x < dx + diam + buffer &&
+                    y >= dy - buffer && y < dy + diam + buffer) {
+                return false;
+            }
+        }
+
+        for (ElementMobile m : meubles) {
+            if (m.isThermostat()) continue;
+
+            int mx = m.getPosition().getPositionX();
+            int my = m.getPosition().getPositionY();
+            int mw = m.getWidth();
+            int ml = m.getLength();
+            int buffer = m.isChauffant() ? 8 : 3;
+
+            if (x >= mx - buffer && x < mx + mw + buffer &&
+                    y >= my - buffer && y < my + ml + buffer) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

@@ -50,4 +50,22 @@ public class Point {
     public int getPositionY() {
         return positionY;
     }
+
+
+
+    public double distance(Point autre){
+        return Math.sqrt(Math.pow(this.getPositionX() - autre.getPositionX(), 2) + Math.pow(this.getPositionY() - autre.getPositionY(), 2));
+    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Point p = (Point) obj;
+        return this.positionX == p.positionX && this.positionY == p.positionY;
+    }
+
+    @Override
+    public String toString() { return "(" + positionX + ", " + positionY + ")"; }
 }
+
+
