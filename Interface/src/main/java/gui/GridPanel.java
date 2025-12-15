@@ -447,6 +447,21 @@ public class GridPanel extends JPanel {
             }
         }
 
+        if (salleDeBainCtrl.getFormeIrreguliere() != null){
+           for (int x= 0 ; x < salleDeBainCtrl.getSalleDeBain().getWitdh(); x++){
+               for (int y = 0; y < salleDeBainCtrl.getSalleDeBain().getLength(); y++){
+                   NodesDTO nodeDTO = salleDeBainCtrl.getNode(x, y);
+                   if (!nodeDTO.isZoneDisponible()) {
+                       int px = x * CELLSIZE;
+                       int py = toPixelYCell(y);
+
+                       g2.setColor(Color.gray);
+                       g2.fillRect(px,py , CELLSIZE, CELLSIZE);
+                   }
+               }
+           }
+        }
+
 
         //Meubles (rectangle bleus ou oranges si élément chauffant)
         for (MeubleDTO meuble : salleDeBainCtrl.getListeMeubleDTO()) {
