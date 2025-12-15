@@ -777,7 +777,7 @@ public class SalleDeBain {
                 grid[x][y].setOccupe(false);
             }
         }
-
+/*
         final int BUFFER =3;
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < length; y++) {
@@ -798,7 +798,7 @@ public class SalleDeBain {
                 }
             }
         }
-
+*/
         regenMembraneNow();
 
         return true;

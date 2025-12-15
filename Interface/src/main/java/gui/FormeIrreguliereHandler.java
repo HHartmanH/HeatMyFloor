@@ -75,19 +75,19 @@ public class FormeIrreguliereHandler extends MouseAdapter implements MouseMotion
             Point cellule = convertirVersCell(e);
             if (cellule == null) return;
 
-            Point celluleAjustee = ajusterAngleDroit(cellule);
+            Point pointAjoute = cellule;
 
             if (sommets.size() >= 3) {
                 Point premier = sommets.get(0);
 
 
-                if (celluleAjustee.getPositionX() == premier.getPositionX()&&
-                        celluleAjustee.getPositionY() == premier.getPositionY()){
+                if (pointAjoute.getPositionX() == premier.getPositionX()&&
+                        pointAjoute.getPositionY() == premier.getPositionY()){
                     fermerPolygone();
                     return;
                 }}
 
-            sommets.add(celluleAjustee);
+            sommets.add(pointAjoute);
             messageErreur = null;
             gridPanel.repaint();
         }

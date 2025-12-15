@@ -412,40 +412,68 @@ public class GridPanel extends JPanel {
         //Noeuds (vert/rouge)
         int marge = CELLSIZE / 15;
 
+        int roomWidth = salleDeBainCtrl.getSalleDeBain().getWitdh();
+        int roomLength = salleDeBainCtrl.getSalleDeBain().getLength();
 
-
-        for (int x = 0; x < salleDeBainCtrl.getSalleDeBain().getWitdh(); x++){
-            for (int y = 0; y < salleDeBainCtrl.getSalleDeBain().getLength(); y++){
+        for (int x = 0; x < roomWidth; x++){
+            for (int y = 0; y < roomLength; y++){
 
                 NodesDTO nodeDTO = salleDeBainCtrl.getNode(x, y);
 
+                // Zone tampon pour pièce RÉGULIÈRE
+                if (salleDeBainCtrl.getFormeIrreguliere() == null){
+                    if (nodeDTO.getX() == 0 || nodeDTO.getX() == 1 || nodeDTO.getX() == 2 ||
+                            nodeDTO.getX() == roomWidth - 3 ||
+                            nodeDTO.getX() == roomWidth - 2 ||
+                            nodeDTO.getX() == roomWidth - 1)
+                    {
+                        nodeDTO.setOccupe(true);
+                    }
 
-            if (salleDeBainCtrl.getFormeIrreguliere() == null){
-                int roomWidth = salleDeBainCtrl.getSalleDeBain().getWitdh();
-                int roomLength = salleDeBainCtrl.getSalleDeBain().getLength();
+                    if (nodeDTO.getY() == 0 || nodeDTO.getY() == 1 || nodeDTO.getY() == 2 ||
+                            nodeDTO.getY() == roomLength - 3 ||
+                            nodeDTO.getY() == roomLength - 2 ||
+                            nodeDTO.getY() == roomLength - 1)
+                    {
+                        nodeDTO.setOccupe(true);
+                    }
+                }
+                // Zone tampon pour pièce IRRÉGULIÈRE (calculée visuellement seulement)
+                else {
+                    if (nodeDTO.isZoneDisponible() && !nodeDTO.isOccupe()) {
+                        boolean procheDuBord = false;
+                        final int BUFFER = 3;
 
-                if (nodeDTO.getX() == 0 || nodeDTO.getX() == 1 || nodeDTO.getX() == 2 ||
-                    nodeDTO.getX() == roomWidth - 2 ||
-                        nodeDTO.getX() == roomWidth - 1 ||
-                        nodeDTO.getX() == roomWidth - 3)
-                {
-                    nodeDTO.setOccupe(true);
+                        for (int dx = -BUFFER; dx <= BUFFER && !procheDuBord; dx++) {
+                            for (int dy = -BUFFER; dy <= BUFFER && !procheDuBord; dy++) {
+                                int nx = x + dx;
+                                int ny = y + dy;
+
+                                if (nx < 0 || ny < 0 || nx >= roomWidth || ny >= roomLength) {
+                                    procheDuBord = true;
+                                } else {
+                                    NodesDTO voisin = salleDeBainCtrl.getNode(nx, ny);
+                                    if (voisin == null || !voisin.isZoneDisponible()) {
+                                        procheDuBord = true;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Marquer visuellement comme occupé (rouge) pour l'affichage
+                        if (procheDuBord) {
+                            nodeDTO.setOccupe(true);
+                        }
+                    }
                 }
 
-                if (nodeDTO.getY() == 0 || nodeDTO.getY() == 1 || nodeDTO.getY() == 2 ||
-                        nodeDTO.getY() == roomLength - 2 ||
-                        nodeDTO.getY() == roomLength - 1 ||
-                        nodeDTO.getY() == roomLength - 3)
-                {
-                    nodeDTO.setOccupe(true);
-                }}
-
+                // Dessiner la cellule
                 if (nodeDTO.isZoneDisponible()) {
-                    if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));
-                    else g2.setColor(new Color(78, 198, 103));
+                    if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));  // Rouge
+                    else g2.setColor(new Color(78, 198, 103));  // Vert
 
                     int px = x * CELLSIZE;
-                    int py =  toPixelYCell(y);
+                    int py = toPixelYCell(y);
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
 
                     if (salleDeBainCtrl.getFormeIrreguliere() != null){
@@ -454,7 +482,6 @@ public class GridPanel extends JPanel {
                         g2.drawRect(px, py, CELLSIZE, CELLSIZE);
                     }
                 }
-
             }
         }
 
@@ -601,16 +628,14 @@ public class GridPanel extends JPanel {
         }
 
         // cadre de la zone orange
-        if (minX != Integer.MAX_VALUE) {
+        if (salleDeBainCtrl.getFormeIrreguliere() == null && minX != Integer.MAX_VALUE) {
             int bx = minX * CELLSIZE;
-            int by = toPixelYCell(maxY) ; // attention : système Y inversé
             int bw = (maxX - minX + 1) * CELLSIZE;
             int bh = (maxY - minY + 1) * CELLSIZE;
 
             g2.setColor(ORANGE_EDGE);
             g2.setStroke(new BasicStroke(2f));
-
-            g2.drawRect(bx, toPixelYCell(minY), bw, (maxY - minY + 1) * CELLSIZE);
+            g2.drawRect(bx, toPixelYCell(maxY), bw, bh);
         }
 
 
