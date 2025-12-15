@@ -347,12 +347,16 @@ public class GridPanel extends JPanel {
         g2.setColor(Color.darkGray);
 
         /** grille */
+    if (salleDeBainCtrl.getSalleDeBain() == null){
+        g2.setColor(Color.darkGray);
+
+
         for (int x = drawStartX; x < drawEndX+1; x += CELLSIZE) {
             g2.drawLine(x, 0, x, gridMaxY);
         }
         for (int y = drawStartY; y < drawEndY+1; y += CELLSIZE) {
             g2.drawLine(0, y, gridMaxX, y);
-        }
+        }}
         //fin chat GPT
 //aide gpt
         List<Domaine.Point> formeIrreg = salleDeBainCtrl.getFormeIrreguliere();
@@ -395,13 +399,14 @@ public class GridPanel extends JPanel {
 
         } else {
             // Contour rectangulaire existant
+        if (salleDeBainCtrl.getFormeIrreguliere() == null){
             int contourX = (drawEndX - drawStartX) + 20;
             int contourY = (drawEndY - drawStartY) + 20;
 
             g2.setColor(Color.BLACK);
             g2.setStroke(new BasicStroke(15));
             g2.drawRect(drawStartX - 10, drawStartY - 10, contourX, contourY);
-        }
+        }}
 
 
         //Noeuds (vert/rouge)
@@ -442,6 +447,12 @@ public class GridPanel extends JPanel {
                     int px = x * CELLSIZE;
                     int py =  toPixelYCell(y);
                     g2.fillRect(px + marge, py + marge, CELLSIZE - marge*2, CELLSIZE - marge*2);
+
+                    if (salleDeBainCtrl.getFormeIrreguliere() != null){
+                        g2.setColor(Color.darkGray);
+                        g2.setStroke(new BasicStroke(1));
+                        g2.drawRect(px, py, CELLSIZE, CELLSIZE);
+                    }
                 }
 
             }
