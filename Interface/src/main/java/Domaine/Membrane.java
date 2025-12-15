@@ -53,12 +53,28 @@ public class Membrane
         int ox=cfg.originMemX, oy=cfg.originMemY, mw=cfg.memWidth, ml=cfg.memLength;
         int rx0=ox, ry0=oy, rx1=ox+mw-1, ry1=oy+ml-1;
 
+        final int BUFFER_MUR = 3;
+
         int margin = 3;
         for (int x=rx0; x<=rx1; x++) {
             for (int y=ry0; y<=ry1; y++) {
                 if (x<0||y<0||x>=width||y>=height) continue;
 
                 if (grid != null && !grid[x][y].isZoneDisponible()) continue;
+
+                boolean procheDuBord = false;
+                for (int dx = -BUFFER_MUR; dx <= BUFFER_MUR && !procheDuBord; dx++) {
+                    for (int dy = -BUFFER_MUR; dy <= BUFFER_MUR && !procheDuBord; dy++) {
+                        int nx = x + dx;
+                        int ny = y + dy;
+                        if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
+                            procheDuBord = true;
+                        } else if (grid != null && !grid[nx][ny].isZoneDisponible()) {
+                            procheDuBord = true;
+                        }
+                    }
+                }
+                if (procheDuBord) continue;
 
                 boolean ok = true;
                 // marge meubles / chauffants
