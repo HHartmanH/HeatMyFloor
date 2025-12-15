@@ -96,7 +96,7 @@ public class gui_panneauEdition extends JPanel
 
         utilGeneralMenuBar = createMenuBar();
         add(utilGeneralMenuBar, BorderLayout.NORTH);
-        brancherActionsMenu(utilGeneralMenuBar,this,controleur,()->{gridPanel.revalidate();gridPanel.repaint();});
+        brancherActionsMenu(utilGeneralMenuBar,this,controleur,()->{gridPanel.revalidate();gridPanel.repaint();},gridPanel);
 
         setPreferredSize(new Dimension(320, 0));
 
@@ -674,10 +674,11 @@ public class gui_panneauEdition extends JPanel
     }
     //Fin de ChatGPT
 
-    public static void brancherActionsMenu(JMenuBar menuBar,Component parent, Controleur controleur,Runnable refreshUI) {
+    public static void brancherActionsMenu(JMenuBar menuBar,Component parent, Controleur controleur,Runnable refreshUI, GridPanel gridPanel) {
         JMenu fileMenu = menuBar.getMenu(0);
         JMenuItem saveMenuItem = fileMenu.getItem(0);
         JMenuItem chargerMenuItem = fileMenu.getItem(1);
+        JMenuItem pngMenuItem = fileMenu.getItem(2);
 
         saveMenuItem.addActionListener(e -> {
             Memoire.ActionsFichier.actionSauvegarder(parent, controleur,refreshUI);
@@ -686,6 +687,11 @@ public class gui_panneauEdition extends JPanel
         chargerMenuItem.addActionListener(e -> {
             Memoire.ActionsFichier.actionCharger(parent,controleur,refreshUI);
         });
+
+        pngMenuItem.addActionListener(e ->
+                Memoire.Export.exporterPNG(parent, gridPanel)
+        );
+
     }
 
     // Panneau “Redimensionner la pièce” en impérial (2 lignes : largeur, longueur)

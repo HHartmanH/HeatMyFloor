@@ -163,7 +163,8 @@ public class Main {
                     menuBar,
                     frame,
                     controleur,
-                    () -> { gridPanel.revalidate(); gridPanel.repaint(); }
+                    () -> { gridPanel.revalidate(); gridPanel.repaint(); },
+                    gridPanel
             );
 
             frame.pack();
