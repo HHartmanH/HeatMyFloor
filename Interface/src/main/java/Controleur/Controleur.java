@@ -100,12 +100,17 @@ public class Controleur {
     public boolean ajouterMeuble(String nom, int positionX, int positionY,int width, int length) {
         Point position = new Point(positionX, positionY);
 
+        if (nom == null || nom.isBlank()) return false;
+        Meublier meublier = null;
+
         for (Meublier m : Meublier.values()) {
             if (m.name().equalsIgnoreCase(nom)) {
                 meublier = m;
                 break;
             }
         }
+
+        if (meublier == null) return false;
 
         ElementMobile meublePlace = new ElementMobile(position, meublier, width, length);
         Meublier nomMeublier = meublePlace.getMeublier();
@@ -145,15 +150,18 @@ public class Controleur {
      * @return un booléen indiquant si le meuble ET le drain ont été ajoutés
      */
     public boolean ajouterMeubleDrain(String nom, int positionX, int positionY, int width, int length, int diametre){
+        Meublier meublier = null;
 
         Point position = new Point(positionX, positionY);
 
+        if (nom == null || nom.isBlank()) return false;
         for (Meublier m : Meublier.values()) {
             if (m.name().equalsIgnoreCase(nom)) {
                 meublier = m;
                 break;
             }
         }
+        if (meublier == null) return false;
 
         ElementMobile meublePlace = new ElementMobile(position, meublier, width, length);
         meublePlace.setIsDrain(true);

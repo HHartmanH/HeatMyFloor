@@ -560,10 +560,17 @@ public class SalleDeBain {
         Drain cible = null;
         ElementMobile meuble = null;
         for (ElementMobile m : getMeubles()) {
-            if (m.getDrain().getId().equals(m.getId())) {
+            Drain md = m.getDrain();
+            if (md == null) continue;
+            if (md == drain || md.getId().equals(drain.getId())) {
                 meuble = m;
+                break;
             }
         }
+        if (meuble == null) {
+            return false;
+        }
+
 
         int PositionMeubleX = meuble.getPosition().getPositionX();
         int PositionMeubleY = meuble.getPosition().getPositionY();

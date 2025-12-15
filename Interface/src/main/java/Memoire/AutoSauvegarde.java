@@ -7,14 +7,30 @@ public final class AutoSauvegarde {
 
     private AutoSauvegarde() {}
 
-    private static File dossierApp(){
-        File dir = new File(System.getProperty("user.home"),".heatmyfloor");
-        if (!dir.exists()) dir.mkdir();
-        return dir;
+    //Fonction aide chatgpt
+    private static File dossierAutosauvegarde(){
+        File dir = new File(System.getProperty("user.dir"));
+
+        // Remonte jusqu’à trouver .git (racine du repo)
+        File cur = dir;
+        while (cur != null) {
+            File git = new File(cur, ".git");
+            if (git.exists() && git.isDirectory()) {
+                File s = new File(cur, "AutoSavegarde");
+                if (!s.exists()) s.mkdirs();
+                return s;
+            }
+            cur = cur.getParentFile();
+        }
+
+        // Fallback : user.dir / Sauvegardes
+        File fallback = new File(dir, "Sauvegardes");
+        if (!fallback.exists()) fallback.mkdirs();
+        return fallback;
     }
 
     public static File fichierAutosauvegarde(){
-        return new File(dossierApp(), "autosave.sdb");
+        return new File(dossierAutosauvegarde(), "autosave.sdb");
     }
 
     public static boolean existe(){

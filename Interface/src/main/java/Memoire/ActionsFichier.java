@@ -13,6 +13,7 @@ public class ActionsFichier {
 
     private static File dossierParDefaut = trouverDossierSauvegardes();
 
+    //fonction aide chat gpt
     private static File trouverDossierSauvegardes() {
         File dir = new File(System.getProperty("user.dir"));
 

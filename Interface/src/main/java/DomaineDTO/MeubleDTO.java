@@ -1,6 +1,7 @@
 package DomaineDTO;
 
 import Domaine.ElementMobile;
+import Domaine.Drain;
 
 public class MeubleDTO {
     public int positionX;
@@ -25,9 +26,16 @@ public class MeubleDTO {
         this.drain = meuble.isDrain();
         this.isChauffant = meuble.isChauffant();
         this.isThermostat = meuble.isThermostat();
-/*        this.nomMeuble=meuble.toString();
-        this.isDrain=meuble.isDrain();
-        this.drainDTO = new DrainDTO(meuble.getDrain());*/
+        this.nomMeuble=(meuble.getMeublier() == null)? null : meuble.getMeublier().name();
+
+        this.drain = meuble.isDrain();
+        Drain d = meuble.getDrain();
+        if (this.drain && d != null) {
+            this.drainDTO = new DrainDTO(d);
+        } else {
+            this.drainDTO = null;
+            this.drain = false;
+        }
     }
 
     public String getIdDTO() { return id; }
