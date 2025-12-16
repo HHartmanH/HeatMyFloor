@@ -1,4 +1,4 @@
-Application de conception de salle de bain avec placement de meubles par drag & drop, version livrable_3
+Application de conception de salle de bain avec placement de meubles par drag & drop, version livrable_5
 
 ## Utilisation
 
@@ -47,3 +47,35 @@ Application de conception de salle de bain avec placement de meubles par drag & 
 2. Dans le panneau de contrôle à gauche, sous la section "Opérations sur la sélection (meubles),
 inscrire les nouvelles coordonnées x et y voulue
 3. Cliquer sur le bouton "Déplacer"
+
+###Afficher le fil
+1. Choisir la position du thermostat en entrant les valeurs dans le panneau d'édition
+2. Entrée la longueur du fil et la distance entre deux bouts fils
+3. Cliquer sur ajouter
+
+###Déplacer le drain
+1. Sélectionner le meuble qui comporte le drain qui nous intéresse
+2. sélectionner le drain avec la souris
+3. Entrée les valeurs (x,y) dont les marges sont la largeur et la longueur du meuble(et non celle de la pièce)
+4. Cliquer sur déplacer drain
+
+###Dessiner une forme irrégulière
+1. Ouvrir l'onglet membrane
+2. Ouvrir l'onglet pièce irrégulière
+3. Cliquer sur créer une forme irrégulière
+4. Sur la carte, le premier clic placeras notre premier ancrage
+5. L'outil permet seulement des lignes droites verticales, horizontales ou diagonales
+6. Pour finaliser la pièce, cliquer sur le bouton vert qui est notre premier ancrage
+7. Si une erreur se produit ou on veut annuler le dessin, la touche échap. permet de quitter le mode irrégulier
+
+###Créer une nouvelle Pièce
+1. Ouvrir l'onglet membrane
+2. Ouvrir l'onglet pièce régulière
+3. Entrée les données voulue pour la pièce régulière
+4. Cliquer sur Créer PièceReg
+
+###Créer/modifier une membrane
+1. Ouvrir l'onglet membrane
+2. Ouvrir le sous onglet membrane
+3. Entrées les modifications ou caractéristiques voulues
+4. Cliquer sur Appliquer
