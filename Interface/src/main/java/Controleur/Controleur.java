@@ -20,7 +20,7 @@ public class Controleur {
     /**
      * @brief Instance courante de la salle de bain contrôlée.
      */
-    private SalleDeBain PieceCree;
+    private Piece PieceCree;
     private  Meublier meublier;
     private ElementMobile element;
     private Drain drain;
@@ -40,7 +40,7 @@ public class Controleur {
      * @return L'objet SalleDeBain nouvellement créé.
      */
     public void createSalleDeBain(int width, int length) {
-        this.PieceCree = new SalleDeBain(width, length);
+        this.PieceCree = new Piece(width, length);
         notifier();
     }
 
@@ -51,11 +51,11 @@ public class Controleur {
     private DrainDTO toDTO(Drain d){
         return new DrainDTO(d);
     }
-    private SalleDeBainDTO toDTO() {
+    private PieceDTO toDTO() {
         if (PieceCree == null) return null;
         listeMeublesDTO = PieceCree.getMeubles().stream().map(this::toDTO).toList();
         listeDrainDTO = PieceCree.getDrains().stream().map(this::toDTO).toList();
-        return new SalleDeBainDTO(PieceCree.getWidth(), PieceCree.getLength());
+        return new PieceDTO(PieceCree.getWidth(), PieceCree.getLength());
     }
 
 
@@ -63,7 +63,7 @@ public class Controleur {
      * @brief Permet de récupérer l'objet SalleDeBain du DTO
      * @return L'objet SalleDeBain en DTO
      */
-    public SalleDeBainDTO getSalleDeBain() {
+    public PieceDTO getSalleDeBain() {
         return toDTO();
     }
 
@@ -119,7 +119,6 @@ public class Controleur {
         if (nomMeublier.equals(Meublier.SECHESERVIETTE) || nomMeublier.equals(Meublier.CONVECTEUR) ||
                 nomMeublier.equals(Meublier.CALORIFERE) ){
             meublePlace.setIsChauffant(true);
-            meublePlace.setPosition(0,positionY);
         }
 
         if (nomMeublier.equals(Meublier.THERMOSTAT)){
@@ -686,7 +685,7 @@ public boolean setMembrane(int spacing, int offX, int offY,
         notifier();
     }
 
-    public SalleDeBain getSalleDeBainDomaine() {
+    public Piece getSalleDeBainDomaine() {
         return PieceCree;
     }
 

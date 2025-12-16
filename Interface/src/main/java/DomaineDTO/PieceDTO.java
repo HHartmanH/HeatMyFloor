@@ -1,16 +1,12 @@
 package DomaineDTO;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-public class SalleDeBainDTO {
+public class PieceDTO {
 
     public int witdh;
     public int length;
    // public final List<MeubleDTO> meublesDTO;
 
-    public SalleDeBainDTO(int width, int length)
+    public PieceDTO(int width, int length)
     {
         this.length = length;
         this.witdh = width;

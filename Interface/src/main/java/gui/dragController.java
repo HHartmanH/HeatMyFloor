@@ -17,12 +17,10 @@ import java.util.HashMap;
 
 import Controleur.Controleur;
 import Domaine.Meublier;
-import Domaine.SalleDeBain;
 import Domaine.ElementMobile;
 import Memoire.Historique;
 
-import DomaineDTO.MeubleDTO;
-import DomaineDTO.SalleDeBainDTO;
+import DomaineDTO.PieceDTO;
 import Inputs.Zoom;
 
 import javax.swing.*;
@@ -42,7 +40,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
 
     private final Historique historique;
     private final gui_panneauEdition gui_panneauEdition;
-    private final SalleDeBainDTO salle;
+    private final PieceDTO salle;
     private final GridPanel gridPanel;
     public HashMap<JButton, Meublier> boutonEnum;
     private final JLayeredPane layeredPane;

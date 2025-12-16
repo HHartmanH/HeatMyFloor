@@ -31,7 +31,7 @@ import java.util.Set;
  * - la vérification de l’espace disponible avant placement ;
  * - la modification dynamique des dimensions de la salle.
  */
-public class SalleDeBain {
+public class Piece {
 
     private int width;
     private int length;
@@ -48,7 +48,7 @@ public class SalleDeBain {
      * @brief Constructeur principal de la salle de bain.
      * Initialise la salle avec une grille vide de dimensions données.
      */
-    public SalleDeBain(int width, int length) {
+    public Piece(int width, int length) {
         this.width = width;
         this.length = length;
         this.grid = new Nodes[width][length];
@@ -246,14 +246,6 @@ public class SalleDeBain {
 
         if (chauffant) {
             buffer = 8;
-            //Si élem chauffant placé dans la première moitié, on met le meuble à gauche
-            if (x <= (getWidth() / 2)) {
-                meuble.setPosition(0, y);
-                x = 0;
-            } else {
-                meuble.setPosition(getWidth(), y);
-                x = getWidth();
-            }
         }
         else if (thermostat){
             buffer = 0;

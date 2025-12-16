@@ -1,21 +1,15 @@
 package gui;
 
 import Controleur.Controleur;
-import Domaine.ElementMobile;
-import Domaine.Meublier;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
-import DomaineDTO.SalleDeBainDTO;
 import Inputs.ErreurLabel;
-import Memoire.SauvegardeSalleDeBain;
 import Memoire.Historique;
 
 import javax.swing.*;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.io.File;
 
 public class gui_panneauEdition extends JPanel
 {

@@ -14,7 +14,7 @@ public final class Algorithme {
     }
 
     //Fonction effectuée avec l'aide de Gemini de Google
-    public static List<Point> genererSerpentin(SalleDeBain salle, Point depart, int espacement, int longueurFil) {
+    public static List<Point> genererSerpentin(Piece salle, Point depart, int espacement, int longueurFil) {
         List<Point> chemin = new ArrayList<>();
         Set<String> visites = new HashSet<>();
         Point courant = depart;
@@ -92,7 +92,7 @@ public final class Algorithme {
     }
 
 
-    public static int calculLongeurMax(SalleDeBain salle, int espacement) {
+    public static int calculLongeurMax(Piece salle, int espacement) {
         int count = 0;
 
         for (int y = 0; y < salle.getLength(); y += espacement) {
