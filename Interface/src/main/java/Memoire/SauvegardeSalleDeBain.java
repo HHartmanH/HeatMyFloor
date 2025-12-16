@@ -45,6 +45,25 @@ public final class SauvegardeSalleDeBain {
             copie.membrane =  membraneCopie;
         }
 
+        SalleDeBain salle = controleur.getSalleDeBainDomaine();
+        if (salle != null) {
+            List<Point> chemin = salle.getCheminFil();
+            int espacement = salle.getEspacementFil();
+
+            if (chemin != null && !chemin.isEmpty()) {
+                CopieSalleDeBain.FilCopie filCopie = new CopieSalleDeBain.FilCopie();
+                filCopie.espacement = espacement;
+                filCopie.chemin = new ArrayList<>();
+
+                for (Point p : chemin) {
+                    filCopie.chemin.add(new CopieSalleDeBain.PointCopie(p.getPositionX(), p.getPositionY()));
+                }
+
+                copie.fil = filCopie;
+            }
+        }
+
+
         List<MeubleDTO> meubles = controleur.getListeMeubleDTO();
         List<DrainDTO> drains = controleur.getListeDrainDTO();
 
@@ -149,6 +168,17 @@ public final class SauvegardeSalleDeBain {
         }
 
         controleur.regenMembrane();
+
+        if (copie.fil != null && copie.fil.chemin != null && !copie.fil.chemin.isEmpty()) {
+            List<Point> chemin = new ArrayList<>();
+            for (CopieSalleDeBain.PointCopie p : copie.fil.chemin) {
+                chemin.add(new Point(p.x, p.y));
+            }
+
+            controleur.setEspacementFil(copie.fil.espacement);
+            controleur.setCheminFil(chemin);
+        }
+
     }
 
     private static String trouverIdMeubleCree(Controleur controleur, String typeMeuble, int x, int y, int w, int l, boolean drain){
@@ -165,6 +195,7 @@ public final class SauvegardeSalleDeBain {
         }
         return null;
     }
+
 
     private static boolean safeEq(String s1, String s2){
         if(s1 == null && s2 == null) return true;

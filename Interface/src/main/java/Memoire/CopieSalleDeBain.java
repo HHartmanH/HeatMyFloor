@@ -15,6 +15,7 @@ public final class CopieSalleDeBain implements Serializable{
 
     public List<PointCopie> formeIrreguliere;
     public MembraneCopie membrane;
+    public FilCopie fil;
     public List<MeubleCopie> meubles = new ArrayList<>();
 
     public static final class PointCopie implements Serializable{
@@ -51,6 +52,14 @@ public final class CopieSalleDeBain implements Serializable{
         public int x,y,w,l;
         public boolean drain;
         public DrainCopie drainCopie;
+    }
+
+    public static final class FilCopie implements Serializable{
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        public int espacement =6;
+        public List<PointCopie> chemin;
     }
 
 

@@ -129,7 +129,7 @@ public class Main {
 
             //Deplacer meuble
             gui.MeubleMoveDragHandler moveHandler = new gui.MeubleMoveDragHandler(
-                    gridPanel, controleur, zoomHandler, layeredPane, hover
+                    gridPanel, controleur, zoomHandler, layeredPane, hover,historique
             );
             gridPanel.addMouseListener(moveHandler);
             gridPanel.addMouseMotionListener(moveHandler);
@@ -153,7 +153,7 @@ public class Main {
             frame.add(guiPanneauEdition, BorderLayout.WEST);
 
             gui.dragController controllerDrag = new gui.dragController(guiPanneauEdition, controleur, gridPanel,
-                    layeredPane, zoomHandler);
+                    layeredPane,zoomHandler,historique);
 
 
 
