@@ -469,8 +469,8 @@ public class GridPanel extends JPanel {
 
                 // Dessiner la cellule
                 if (nodeDTO.isZoneDisponible()) {
-                    if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));  // Rouge
-                    else g2.setColor(new Color(0, 0, 0, 0));  // Vert
+                    if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 130, 130));  // Rouge
+                    else g2.setColor(new Color(145, 240, 145, 130));  // Vert
 
                     int px = x * CELLSIZE;
                     int py = toPixelYCell(y);
@@ -518,42 +518,45 @@ public class GridPanel extends JPanel {
                 g2.setColor(Color.BLUE);
             }
             g2.fillRect(px, py, widthMeuble, heightMeuble);
-        }
 
-        //Drains (cercles noirs)
-        for (DrainDTO drain : salleDeBainCtrl.getListeDrainDTO()) {
+            DrainDTO drainCourant = null;
 
-            int positionX_grille = drain.getPositionDrainDTOX() * CELLSIZE;
-            int positionY_grille = toPixelYRect(drain.getPositionDrainDTOY(), drain.getDiametreDTO());
-            int diametre = drain.getDiametreDTO() * CELLSIZE;
-            boolean isinMur = drain.isInMur();
-
-            int positionX = positionX_grille;
-            int positionY = positionY_grille;
-
-            SalleDeBainDTO salleDeBainDTO = salleDeBainCtrl.getSalleDeBain();
-            int longeur_piece = salleDeBainDTO.getLength();
-            int largeur_piece = salleDeBainDTO.getWitdh();
-
-            //Vérification s le drain est dans le mur
-            if (isinMur){
-                if (drain.getPositionDrainDTOX() == 0) {
-                    positionX = positionX_grille - diametre;
-                }
-                else if (drain.getPositionDrainDTOY() == 0){
-                     positionY = salleDeBainCtrl.getSalleDeBain().getLength() * CELLSIZE;
-                }
-                else if (drain.getPositionDrainDTOX() == longeur_piece - drain.getDiametreDTO()){
-                    positionX = positionX_grille + diametre;
-                }
-                else{
-                    positionY  =  positionY_grille - diametre;
+            for (DrainDTO drain : salleDeBainCtrl.getListeDrainDTO()){
+                if (drain.getIdDTO().equals(meuble.getIdDTO())){
+                    drainCourant = drain;
                 }
             }
 
-            g2.setColor(Color.BLACK);
-            g2.fillOval(positionX, positionY, diametre, diametre);
+            if (drainCourant != null){
+
+                int positionX_grille = drainCourant.getPositionDrainDTOX() * CELLSIZE;
+                int positionY_grille = toPixelYRect(drainCourant.getPositionDrainDTOY(), drainCourant.getDiametreDTO());
+                int diametre = drainCourant.getDiametreDTO() * CELLSIZE;
+                boolean isinMur = drainCourant.isInMur();
+
+                int positionX = positionX_grille;
+                int positionY = positionY_grille;
+
+                //Vérification s le drain est dans le mur
+                if (isinMur){
+                    if ("Gauche".equals(drainCourant.getDirectionMur())) {
+                        positionX = px - diametre;
+                    }
+                    else if ("Bas".equals(drainCourant.getDirectionMur())){
+                        positionY = py + (3*diametre/2);
+                    }
+                    else if ("Droite".equals(drainCourant.getDirectionMur())){
+                        positionX = px + (3*diametre/2);
+                    }
+                    else{
+                        positionY  =  positionY_grille - diametre;
+                    }
+                }
+                g2.setColor(Color.BLACK);
+                g2.fillOval(positionX, positionY, diametre, diametre);
+            }
         }
+
 
         //Contour sélection meubles (jaune)
         if (meubleSelectionne != null) {
@@ -607,8 +610,8 @@ public class GridPanel extends JPanel {
         var cells = mem.getCells();
         if (cells == null || cells.isEmpty()) return;
 
-        final Color ORANGE_FILL = new Color(255, 140, 0, 50);
-        final Color ORANGE_EDGE = new Color(255, 140, 0, 180);
+        final Color ORANGE_FILL = new Color(255, 140, 0, 47);
+        final Color ORANGE_EDGE = new Color(255, 140, 0, 100);
 
 
         g2.setColor(ORANGE_FILL);
@@ -689,7 +692,7 @@ public class GridPanel extends JPanel {
             allowed.add(key);
         }
 
-        g2.setColor(new Color(255, 140, 0, 220));
+        g2.setColor(new Color(0, 0, 0, 255));
         int r = Math.max(2, CELLSIZE / 8);
 
 
@@ -708,7 +711,7 @@ public class GridPanel extends JPanel {
 
                 int px = x * CELLSIZE + (CELLSIZE / 2) - r;
                 int py = toPixelYCell(y) + (CELLSIZE / 2) - r;
-                g2.fillOval(px -2, py -2, 2 * r, 2 * r);
+                g2.fillOval(px -5, py -5, 4 * r, 4 * r);
             }
         }
     }

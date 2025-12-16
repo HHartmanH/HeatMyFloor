@@ -331,12 +331,12 @@ public class Controleur {
      * @param idDrain l'identifiant unique du drain à déplacer dans le mur
      * @return un boolean indiquant si le drain est bien déplacé dans le mur
      */
-    public boolean drainMur(String idDrain) {
+    public boolean drainMur(String idDrain, String direction) {
 
         Drain drain= findDrain(idDrain);
         ElementMobile meuble = findMeuble(idDrain);
 
-        return PieceCree.drainMur(drain, meuble);
+        return PieceCree.drainMur(drain, meuble, direction);
     }
 
     /**
@@ -466,7 +466,6 @@ public boolean setMembrane(int spacing, int offX, int offY,
     notifier();
     return true;
 }
-
 
 
     public void regenMembrane() {

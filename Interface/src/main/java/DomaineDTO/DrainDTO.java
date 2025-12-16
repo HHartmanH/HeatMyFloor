@@ -19,6 +19,7 @@ public class DrainDTO {
     public String id;
     public boolean selectionne;
     public boolean isInMur;
+    public String directionMur;
 
 
     /**
@@ -31,6 +32,7 @@ public class DrainDTO {
         this.id=drain.getId();
         this.selectionne = drain.getSelectionne();
         this.isInMur = drain.getIsInMur();
+        this.directionMur = drain.getDirectionMur();
     }
 
     /**
@@ -81,6 +83,13 @@ public class DrainDTO {
     public void setSelectionne(boolean selectionne) { this.selectionne = selectionne; }
     public boolean getSelectionne() { return selectionne; }
 
+    public String getDirectionMur() {
+        return directionMur;
+    }
+
+    public void setDirectionMur(String directionMur) {
+        this.directionMur = directionMur;
+    }
 
 
 }

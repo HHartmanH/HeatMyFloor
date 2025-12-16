@@ -30,30 +30,28 @@ public class Main {
             FlatDarkLaf.setup();
             Controleur controleur = new Controleur();
 
-            //Fenêtres de départ + initialisation de la salle de bain
-            boolean chargeAuto = AutoSauvegarde.existe()
-                    && AutoSauvegarde.charger(controleur);
+        //Fenêtres de départ + initialisation de la salle de bain
+        boolean chargeAuto = AutoSauvegarde.existe()
+                && AutoSauvegarde.charger(controleur);
 
-            if (!chargeAuto) {
+            int choix = FenetreDepart.optionsPieceFenetre();
+            if (choix == JOptionPane.CLOSED_OPTION) return;
 
-                int choix = FenetreDepart.optionsPieceFenetre();
-                if (choix == JOptionPane.CLOSED_OPTION) return;
+            if (choix == 1) {
+                FenetreDepart start = new FenetreDepart();
+                start.nouvellePieceFenetre();
+                int longueurInit = start.getLongueurPiece();
+                int largeurInit = start.getLargeurPiece();
+                controleur.createSalleDeBain(largeurInit, longueurInit);
 
-                if (choix == 1) {
-                    FenetreDepart start = new FenetreDepart();
-                    start.nouvellePieceFenetre();
-                    int longueurInit = start.getLongueurPiece();
-                    int largeurInit = start.getLargeurPiece();
-                    controleur.createSalleDeBain(largeurInit, longueurInit);
+            } else if (choix == 0) {
+                boolean ok = FenetreDepart.chargerPieceExistante(controleur);
+                if (!ok) return;
 
-                } else if (choix == 0) {
-                    boolean ok = FenetreDepart.chargerPieceExistante(controleur);
-                    if (!ok) return;
-
-                } else {
-                    return;
-                }
+            } else {
+                return;
             }
+
 
             Historique historique = new Historique(controleur, -1);
             historique.reset();
@@ -115,7 +113,6 @@ public class Main {
             frame.add(controlPanel);
 
 
-
             //Hover
             gui.MeubleHoverHandler hover = new gui.MeubleHoverHandler(controleur, new Zoom(gridPanel), gridPanel);
             Inputs.selectionManager selectHover = new Inputs.selectionManager(controleur, zoomHandler, gridPanel);
@@ -154,9 +151,6 @@ public class Main {
 
             gui.dragController controllerDrag = new gui.dragController(guiPanneauEdition, controleur, gridPanel,
                     layeredPane,zoomHandler,historique);
-
-
-
 
 
             //Menu
