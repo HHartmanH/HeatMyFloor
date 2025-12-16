@@ -128,6 +128,7 @@ public class Controleur {
         try {
             boolean ok = PieceCree.placerMeuble(meublePlace);
             if (ok) {
+                recalculerCheminFil();
                 notifier();
                 return true;
             }
@@ -238,7 +239,10 @@ public class Controleur {
         else{
             ok = PieceCree.enleverMeubleDrain(element, drain);
         }
-        if (ok) notifier();
+        if (ok) {
+            recalculerCheminFil();
+            notifier();
+        }
         return ok;
     }
 
@@ -255,7 +259,10 @@ public class Controleur {
         if (m == null) return false;
 
         boolean ok = PieceCree.modifierPositionMeuble(m, newX, newY);
-        if (ok) notifier();
+        if (ok) {
+            recalculerCheminFil();
+            notifier();
+        }
         return ok;
     }
 
@@ -274,7 +281,10 @@ public class Controleur {
             if (e.getId().equals(id_meuble)) { element=e;}
         }
         boolean ok = PieceCree.modifierTailleMeuble(element, newWidth, newLength);
-        if(ok) notifier();
+        if(ok) {
+            recalculerCheminFil();
+            notifier();
+        }
         return ok;
     }
 
@@ -286,7 +296,10 @@ public class Controleur {
      */
     public boolean redimensionnerSalleDeBain(int newWidth, int newLength) {
        boolean ok= PieceCree.redimensionnerSalle(newWidth, newLength);
-       if(ok) notifier();
+       if(ok) {
+           recalculerCheminFil();
+           notifier();
+       }
        return ok;
     }
 
@@ -306,7 +319,10 @@ public class Controleur {
             return false;
         }
         boolean ok = PieceCree.modifierPositionDrain(drainDeplace, newPositionX, newPositionY);
-        if (ok) notifier();
+        if (ok) {
+            recalculerCheminFil();
+            notifier();
+        }
         return ok;
     }
 
@@ -334,7 +350,10 @@ public class Controleur {
         Drain drainModif = findDrain(idDrain);
 
         boolean ok = PieceCree.ModifierTailleDrain(drainModif, newDiam);
-        if (ok) notifier();
+        if (ok) {
+            recalculerCheminFil();
+            notifier();
+        }
         return ok;
     }
 
@@ -359,7 +378,10 @@ public class Controleur {
             if (d.getId().equals(id_drain)) { drainPlace=d;}
         }
         boolean ok = PieceCree.ModifierTailleDrain(drainPlace, diametreDrain);
-        if(ok) notifier();
+        if(ok) {
+            recalculerCheminFil();
+            notifier();
+        }
         return ok;
     }
 
@@ -367,7 +389,10 @@ public class Controleur {
         if (PieceCree == null) return false;
 
         boolean ok = PieceCree.appliquerFormeIrreguliere(sommets);
-        if (ok) notifier();
+        if (ok) {
+            recalculerCheminFil();
+            notifier();
+        }
         return ok;
     }
 
@@ -612,6 +637,7 @@ public boolean setMembrane(int spacing, int offX, int offY,
         int espacement = fil.getEspacement();
 
 
+        //Aider de chat  gpt
         Point departValide = null;
         int rayonMax = 50;
 
@@ -635,6 +661,7 @@ public boolean setMembrane(int spacing, int offX, int offY,
             System.out.println("ATTENTION: Aucun point de sortie valide autour du thermostat");
             return;
         }
+        //fin chat gpt
 
         int longueurMax = PieceCree.getWidth() * PieceCree.getLength();
         int nombrePointMax = longueurMax / espacement;
@@ -647,14 +674,11 @@ public boolean setMembrane(int spacing, int offX, int offY,
                 nombrePointMax
         );
 
-        System.out.println("DEBUG: Nouveau chemin taille: " + (nouveauChemin != null ? nouveauChemin.size() : "null"));
 
         if (nouveauChemin == null || nouveauChemin.size() < 2) {
-            System.out.println("DEBUG: Chemin recalculé invalide");
             return;
         }
 
-        // reconnecter le thermostat
         connecterThermostat(nouveauChemin, thermostat, departValide);
 
         fil.setChemin(nouveauChemin);

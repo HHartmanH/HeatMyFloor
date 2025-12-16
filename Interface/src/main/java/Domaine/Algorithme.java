@@ -68,6 +68,7 @@ public final class Algorithme {
 
             directionDroite = !directionDroite;
 
+
             Point haut = new Point(
                     courant.getPositionX(),
                     courant.getPositionY() - espacement
