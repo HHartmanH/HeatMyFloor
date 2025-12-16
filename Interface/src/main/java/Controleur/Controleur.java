@@ -571,4 +571,11 @@ public boolean setMembrane(int spacing, int offX, int offY,
 
         chemin.addAll(0, sortieMur);
     }
+
+    public boolean scalePiece(double scaleX, double scaleY) {
+        if (PieceCree == null) return false;
+        boolean ok = PieceCree.scalePiece(scaleX, scaleY);
+        if (ok) notifier();
+        return ok;
+    }
 }
