@@ -206,6 +206,30 @@ public class gui_panneauEdition extends JPanel
 
         return piecePanel;
     }
+
+    /**
+     * @brief Sert à construire le panneau contenant les options liées a pieceIrregReg
+     * @return un Jcomponent qui représente le panneau
+     */
+    private JComponent buildPieceIrregPanel() {
+
+        JPanel pieceIrregPanel = new JPanel();
+        pieceIrregPanel.setLayout(new BoxLayout(pieceIrregPanel, BoxLayout.Y_AXIS));
+
+        JButton bFormeIrreguliere = new JButton("Créer forme irrégulière");
+        bFormeIrreguliere.addActionListener(e -> {
+            if (formeHandler != null) {
+                formeHandler.reinitialiser();
+                formeHandler.setModeActif(true);
+                gridPanel.requestFocusInWindow();
+            }
+        });
+
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(bFormeIrreguliere);
+        pieceIrregPanel.add(row1);
+
+        return pieceIrregPanel;
+    }
     /**
      * @brief Sert à construire le panneau contenant les options liées au thermostat (potentiellement le même que le fil)
      * @return un Jcomponent qui représente le panneau
