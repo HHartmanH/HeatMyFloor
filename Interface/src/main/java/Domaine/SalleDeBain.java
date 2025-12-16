@@ -656,11 +656,13 @@ public class SalleDeBain {
         System.out.println("longeurPiece: " + longeurPiece);
         System.out.println("largeurPiece: " + largeurPiece);
 
+        /*
         //vérification si le meuble est collé au mur ou non
         if (positionX_meuble != 0 && positionY_meuble != 0 && positionX_meuble + largeur_meuble != largeurPiece && positionY_meuble + longeur_meuble != longeurPiece) {
             System.out.println("Le meuble doit être collé sur un mur");
             return false;
         }
+         */
 
         //Enlever l'ancienne zone occupée du drain
         setOccupeZone(positionX_drain, positionY_drain, diametre, diametre, false, bufferDrain);

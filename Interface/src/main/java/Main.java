@@ -34,25 +34,22 @@ public class Main {
             boolean chargeAuto = AutoSauvegarde.existe()
                     && AutoSauvegarde.charger(controleur);
 
-            if (!chargeAuto) {
+            int choix = FenetreDepart.optionsPieceFenetre();
+            if (choix == JOptionPane.CLOSED_OPTION) return;
 
-                int choix = FenetreDepart.optionsPieceFenetre();
-                if (choix == JOptionPane.CLOSED_OPTION) return;
+            if (choix == 1) {
+                FenetreDepart start = new FenetreDepart();
+                start.nouvellePieceFenetre();
+                int longueurInit = start.getLongueurPiece();
+                int largeurInit = start.getLargeurPiece();
+                controleur.createSalleDeBain(largeurInit, longueurInit);
 
-                if (choix == 1) {
-                    FenetreDepart start = new FenetreDepart();
-                    start.nouvellePieceFenetre();
-                    int longueurInit = start.getLongueurPiece();
-                    int largeurInit = start.getLargeurPiece();
-                    controleur.createSalleDeBain(largeurInit, longueurInit);
+            } else if (choix == 0) {
+                boolean ok = FenetreDepart.chargerPieceExistante(controleur);
+                if (!ok) return;
 
-                } else if (choix == 0) {
-                    boolean ok = FenetreDepart.chargerPieceExistante(controleur);
-                    if (!ok) return;
-
-                } else {
-                    return;
-                }
+            } else {
+                return;
             }
 
             Historique historique = new Historique(controleur, -1);

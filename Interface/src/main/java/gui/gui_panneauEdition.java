@@ -81,6 +81,10 @@ public class gui_panneauEdition extends JPanel
     private JButton deplacerThermostat;
     private JButton placerThermostat;
 
+    // Entrée pour la longeur du fil
+    private JTextField longeurFil = new JTextField("", 6);
+    private JTextField espaceIntersections = new JTextField("", 6);
+
 
     /**
      * Constructeur de la classe gui_panneauEdition
@@ -410,15 +414,23 @@ public class gui_panneauEdition extends JPanel
         panel.add(Box.createVerticalStrut(10)); // Un peu d'espace
         panel.add(separator("Génération du fil"));
 
+        JPanel rowCable = new JPanel(new GridLayout(0,2,6,6));
+
+        rowCable.add(new JLabel("Longeur Fil :"));
+        rowCable.add(longeurFil);
+        rowCable.add(new JLabel("Distance entre les intersections :"));
+        rowCable.add(espaceIntersections);
+
         JButton bGenererCable = new JButton("Générer Câble Chauffant");
         bGenererCable.addActionListener(e -> {
-            controleur.genererFil();
+
+            controleur.genererFil(imperial(espaceIntersections,false));
             gridPanel.repaint();
         });
-
-        JPanel rowCable = new JPanel(new FlowLayout(FlowLayout.CENTER));
         rowCable.add(bGenererCable);
-        panel.add(rowCable);
+
+        JPanel row4 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row4.add(rowCable);
+        panel.add(row4);
 
         return panel;
     }
