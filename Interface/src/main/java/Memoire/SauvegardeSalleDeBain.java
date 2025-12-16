@@ -267,6 +267,23 @@ public final class SauvegardeSalleDeBain {
 
         }
 
+        List<Point> chemin = controleur.getCheminFil();
+        int espacement = controleur.getEspacementFil();
+
+        if (chemin != null && !chemin.isEmpty()) {
+            CopieSalleDeBain.FilCopie filCopie = new CopieSalleDeBain.FilCopie();
+            filCopie.espacement = espacement;
+            filCopie.chemin = new ArrayList<>();
+
+            for (Point p : chemin) {
+                filCopie.chemin.add(
+                        new CopieSalleDeBain.PointCopie(p.getPositionX(), p.getPositionY())
+                );
+            }
+
+            copieSalleDeBain.fil = filCopie;
+        }
+
         return copieSalleDeBain;
     }
 
@@ -334,12 +351,39 @@ public final class SauvegardeSalleDeBain {
             }
         }
 
+        if (copie.fil != null && copie.fil.chemin != null && !copie.fil.chemin.isEmpty()) {
+            List<Point> chemin = new ArrayList<>();
+            for (CopieSalleDeBain.PointCopie p : copie.fil.chemin) {
+                chemin.add(new Point(p.x, p.y));
+            }
+            controleur.setEspacementFil(copie.fil.espacement);
+            controleur.setCheminFil(chemin);
+        }
+
         controleur.regenMembrane();
     }
 
     public static boolean copieEquivalent(CopieSalleDeBain csdb1, CopieSalleDeBain csdb2){
         if(csdb1 == null || csdb2 == null ) return false;
         if(csdb1.width != csdb2.width || csdb1.lenght != csdb2.lenght) return false;
+
+        if ((csdb1.fil == null) != (csdb2.fil == null)) return false;
+        if (csdb1.fil != null) {
+            if (csdb1.fil.espacement != csdb2.fil.espacement) return false;
+
+            List<CopieSalleDeBain.PointCopie> c1 = csdb1.fil.chemin;
+            List<CopieSalleDeBain.PointCopie> c2 = csdb2.fil.chemin;
+
+            if ((c1 == null) != (c2 == null)) return false;
+            if (c1 != null) {
+                if (c1.size() != c2.size()) return false;
+                for (int i = 0; i < c1.size(); i++) {
+                    CopieSalleDeBain.PointCopie p1 = c1.get(i);
+                    CopieSalleDeBain.PointCopie p2 = c2.get(i);
+                    if (p1.x != p2.x || p1.y != p2.y) return false;
+                }
+            }
+        }
 
         if((csdb1.meubles == null) != (csdb2.meubles == null)) return false;
         if(csdb1.meubles == null) return true;

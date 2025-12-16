@@ -424,6 +424,9 @@ public class gui_panneauEdition extends JPanel
         bGenererCable.addActionListener(e -> {
 
             controleur.genererFil(imperial(espaceIntersections,false), imperial(longeurFil,false));
+            if (controleur.getCheminFil() != null && !controleur.getCheminFil().isEmpty()) {
+                historique.capturerEtat();
+            }
             gridPanel.repaint();
         });
         rowCable.add(bGenererCable);
