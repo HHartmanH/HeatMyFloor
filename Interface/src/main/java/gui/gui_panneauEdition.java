@@ -123,10 +123,10 @@ public class gui_panneauEdition extends JPanel
         Map<String,int[]> SANS_DRAIN = new LinkedHashMap<>();
         SANS_DRAIN.put("Comptoir",       new int[]{3,3});
         SANS_DRAIN.put("Armoire",        new int[]{3,3});
-        SANS_DRAIN.put("Sèche-serviette",new int[]{3,1});
+        SANS_DRAIN.put("SecheServiette",new int[]{3,1});
         SANS_DRAIN.put("Plinthe",        new int[]{4,1});
         SANS_DRAIN.put("Convecteur",     new int[]{3,1});
-        SANS_DRAIN.put("Calorifère",     new int[]{3,1});
+        SANS_DRAIN.put("Calorifere",     new int[]{3,1});
 
         Map<String,int[]> AVEC_DRAIN = new LinkedHashMap<>();
         AVEC_DRAIN.put("Douche",  new int[]{3,3});
@@ -422,7 +422,11 @@ public class gui_panneauEdition extends JPanel
         JButton bGenererCable = new JButton("Générer Câble Chauffant");
         bGenererCable.addActionListener(e -> {
 
-            controleur.genererFil(imperial(espaceIntersections,false), imperial(longeurFil,false));
+
+            boolean ok = controleur.genererFil(imperial(espaceIntersections,false), imperial(longeurFil,false));
+            if (!ok){
+                msg("La longeur du fil est trop longue, insertion impossible");
+            }
             gridPanel.repaint();
         });
         rowCable.add(bGenererCable);
@@ -560,6 +564,7 @@ public class gui_panneauEdition extends JPanel
         JButton bAdd = new JButton("Ajouter");
         bAdd.addActionListener(e -> {
             String nom = String.valueOf(cbNom.getSelectedItem());
+
             try {
                 int x = imperial(tfX,false), y = imperial(tfY,false), w = imperial(tfW,false), l = imperial(tfL,false);
 

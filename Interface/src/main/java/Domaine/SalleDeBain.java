@@ -909,7 +909,7 @@ public class SalleDeBain {
         if (this.fil == null) this.fil = new Fil();
         this.fil.setChemin(p);
     }
-    public Fil getFil() { return this.fil; }
+    public Fil getFil() { return fil; }
 
     public Point trouverThermostat() {
         for (ElementMobile m : meubles) if (m.isThermostat()) return m.getPosition();

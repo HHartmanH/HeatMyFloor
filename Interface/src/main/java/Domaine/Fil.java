@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 public class Fil {
-    private List<Point> chemin = new ArrayList<>();
+    private List<Point> chemin;
     private int longeur;
     private int espacement = 6;
 
