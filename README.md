@@ -79,3 +79,13 @@ inscrire les nouvelles coordonnées x et y voulue
 2. Ouvrir le sous onglet membrane
 3. Entrées les modifications ou caractéristiques voulues
 4. Cliquer sur Appliquer
+
+###Placer un thermostat
+1. Cliquer sur l'onglet Fil + thermostat
+2. Entrées les données (x, y)
+3. Cliquer sur placer thermostat
+
+####Déplacer un thermostat
+1. Cliquer sur l'onglet Fil + thermostat
+2. Entrées les données (x, y) qui serviront à la modification
+3. Cliquer sur déplacer thermostat
