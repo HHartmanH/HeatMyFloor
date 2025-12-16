@@ -12,8 +12,6 @@ import Memoire.AutoSauvegarde;
 import Memoire.Historique;
 import gui.gui_panneauEdition;
 
-import static gui.gui_panneauEdition.createMenuBar;
-
 import javax.swing.JFrame;
 import javax.swing.*;
 import java.awt.*;

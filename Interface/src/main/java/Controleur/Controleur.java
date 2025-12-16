@@ -20,7 +20,7 @@ public class Controleur {
     /**
      * @brief Instance courante de la salle de bain contrôlée.
      */
-    private SalleDeBain PieceCree;
+    private Piece PieceCree;
     private  Meublier meublier;
     private ElementMobile element;
     private Drain drain;
@@ -40,7 +40,7 @@ public class Controleur {
      * @return L'objet SalleDeBain nouvellement créé.
      */
     public void createSalleDeBain(int width, int length) {
-        this.PieceCree = new SalleDeBain(width, length);
+        this.PieceCree = new Piece(width, length);
         notifier();
     }
 
@@ -51,11 +51,11 @@ public class Controleur {
     private DrainDTO toDTO(Drain d){
         return new DrainDTO(d);
     }
-    private SalleDeBainDTO toDTO() {
+    private PieceDTO toDTO() {
         if (PieceCree == null) return null;
         listeMeublesDTO = PieceCree.getMeubles().stream().map(this::toDTO).toList();
         listeDrainDTO = PieceCree.getDrains().stream().map(this::toDTO).toList();
-        return new SalleDeBainDTO(PieceCree.getWidth(), PieceCree.getLength());
+        return new PieceDTO(PieceCree.getWidth(), PieceCree.getLength());
     }
 
 
@@ -63,7 +63,7 @@ public class Controleur {
      * @brief Permet de récupérer l'objet SalleDeBain du DTO
      * @return L'objet SalleDeBain en DTO
      */
-    public SalleDeBainDTO getSalleDeBain() {
+    public PieceDTO getSalleDeBain() {
         return toDTO();
     }
 
@@ -115,10 +115,10 @@ public class Controleur {
         ElementMobile meublePlace = new ElementMobile(position, meublier, width, length);
         Meublier nomMeublier = meublePlace.getMeublier();
 
+
         if (nomMeublier.equals(Meublier.SECHESERVIETTE) || nomMeublier.equals(Meublier.CONVECTEUR) ||
-                nomMeublier.equals(Meublier.CALORIFÈRE) ){
+                nomMeublier.equals(Meublier.CALORIFERE) ){
             meublePlace.setIsChauffant(true);
-            meublePlace.setPosition(0,positionY);
         }
 
         if (nomMeublier.equals(Meublier.THERMOSTAT)){
@@ -500,11 +500,11 @@ public boolean setMembrane(int spacing, int offX, int offY,
         return PieceCree.getFil().getChemin();
     }
 
-    public void genererFil(int espacement, int longeurFil) {
-        if (PieceCree == null) return;
+    public boolean genererFil(int espacement, int longeurFil) {
+        if (PieceCree == null) return false;
 
         Point thermostat = PieceCree.trouverThermostat();
-        if (thermostat == null) return;
+        if (thermostat == null) return false;
 
         Point departValide = null;
         boolean trouve = false;
@@ -527,14 +527,16 @@ public boolean setMembrane(int spacing, int offX, int offY,
             }
         }
 
-        if (departValide == null) return;
+        if (departValide == null) return false;
 
         List<Point> chemin = Algorithme.genererSerpentin(PieceCree, departValide, espacement, longeurFil);
+
 
         connecterThermostat(chemin, thermostat, departValide);
 
         PieceCree.setCheminFil(chemin);
         notifier();
+        return true;
     }
 
     /**
@@ -625,7 +627,6 @@ public boolean setMembrane(int spacing, int offX, int offY,
     public void recalculerCheminFil() {
         Fil fil = PieceCree.getFil();
         if (fil == null || fil.getChemin().isEmpty()) {
-            System.out.println("DEBUG: Fil null ou vide");
             return;
         }
 
@@ -684,7 +685,7 @@ public boolean setMembrane(int spacing, int offX, int offY,
         notifier();
     }
 
-    public SalleDeBain getSalleDeBainDomaine() {
+    public Piece getSalleDeBainDomaine() {
         return PieceCree;
     }
 

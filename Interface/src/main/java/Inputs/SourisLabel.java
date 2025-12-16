@@ -1,11 +1,7 @@
 package Inputs;
 
 import Controleur.Controleur;
-import Domaine.Nodes;
-import Domaine.SalleDeBain;
-import DomaineDTO.NodesDTO;
 import gui.GridPanel;
-import org.w3c.dom.Node;
 
 import javax.swing.*;
 import java.awt.event.*;

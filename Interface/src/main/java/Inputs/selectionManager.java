@@ -3,14 +3,14 @@ package Inputs;
 import Controleur.Controleur;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
-import DomaineDTO.SalleDeBainDTO;
+import DomaineDTO.PieceDTO;
 import gui.GridPanel;
 
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 
 public class selectionManager implements MouseListener{
-    private SalleDeBainDTO salle;
+    private PieceDTO salle;
     private Zoom zoom;
     private MeubleDTO meubleDTO;
     private DrainDTO drainDTO;

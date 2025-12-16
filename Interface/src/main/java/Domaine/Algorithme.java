@@ -1,9 +1,6 @@
 package Domaine;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public final class Algorithme {
 
@@ -17,7 +14,7 @@ public final class Algorithme {
     }
 
     //Fonction effectuée avec l'aide de Gemini de Google
-    public static List<Point> genererSerpentin(SalleDeBain salle, Point depart, int espacement, int longueurMaxPoints) {
+    public static List<Point> genererSerpentin(Piece salle, Point depart, int espacement, int longueurFil) {
         List<Point> chemin = new ArrayList<>();
         Set<String> visites = new HashSet<>();
         Point courant = depart;
@@ -27,7 +24,8 @@ public final class Algorithme {
         int width = salle.getWidth();
         int length = salle.getLength();
 
-        while (true) {
+
+        while (chemin.size() < longueurFil) {
 
             String cle = courant.getPositionX() + "," + courant.getPositionY();
             if (visites.contains(cle)) {
@@ -88,11 +86,24 @@ public final class Algorithme {
         return chemin;
     }
 
-
     private static boolean estDansPiece(Point p, int width, int length) {
         return p.getPositionX() >= 0 && p.getPositionY() >= 0 &&
                 p.getPositionX() <= width &&  p.getPositionY() <= length;
     }
 
+
+    public static int calculLongeurMax(Piece salle, int espacement) {
+        int count = 0;
+
+        for (int y = 0; y < salle.getLength(); y += espacement) {
+            for (int x = 0; x < salle.getWidth(); x += espacement) {
+                if (salle.estPositionFilValide(x, y)) {
+                    count++;
+                }
+            }
+        }
+        return count;
+
+    }
 
 }

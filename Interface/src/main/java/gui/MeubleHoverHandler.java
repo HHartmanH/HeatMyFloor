@@ -4,10 +4,8 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 
 import Controleur.Controleur;
-import Domaine.ElementMobile;
-import Domaine.SalleDeBain;
 import DomaineDTO.MeubleDTO;
-import DomaineDTO.SalleDeBainDTO;
+import DomaineDTO.PieceDTO;
 import Inputs.Zoom;
 
 public class MeubleHoverHandler extends MouseMotionAdapter {
@@ -16,7 +14,7 @@ public class MeubleHoverHandler extends MouseMotionAdapter {
     private Controleur salleDeBainCtrl;
     private Zoom zoom;
     private MeubleDTO meubleSurvoler;
-    private SalleDeBainDTO salle;
+    private PieceDTO salle;
 
     public MeubleHoverHandler(Controleur controleur, Zoom zoom, GridPanel gridPanel) {
         this.salleDeBainCtrl=controleur;

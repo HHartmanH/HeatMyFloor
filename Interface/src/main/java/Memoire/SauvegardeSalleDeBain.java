@@ -2,7 +2,7 @@ package Memoire;
 
 import Controleur.Controleur;
 import Domaine.Point;
-import Domaine.SalleDeBain;
+import Domaine.Piece;
 import DomaineDTO.DrainDTO;
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.MembraneDTO;
@@ -45,7 +45,7 @@ public final class SauvegardeSalleDeBain {
             copie.membrane =  membraneCopie;
         }
 
-        SalleDeBain salle = controleur.getSalleDeBainDomaine();
+        Piece salle = controleur.getSalleDeBainDomaine();
         if (salle != null) {
             List<Point> chemin = salle.getCheminFil();
             int espacement = salle.getEspacementFil();
