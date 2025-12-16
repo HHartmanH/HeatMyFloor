@@ -956,4 +956,81 @@ public class SalleDeBain {
 
         return true;
     }
+
+    public boolean scalePiece(double scaleX, double scaleY) {
+        if (scaleX <= 0 || scaleY <= 0) return false;
+
+        int newWidth = (int) Math.round(width * scaleX);
+        int newLength = (int) Math.round(length * scaleY);
+
+        if (newWidth < 1 || newLength < 1) return false;
+
+        // Vérifier que tous les meubles scalés rentrent
+        for (ElementMobile m : meubles) {
+            int newX = (int) Math.round(m.getPosition().getPositionX() * scaleX);
+            int newY = (int) Math.round(m.getPosition().getPositionY() * scaleY);
+            int w = m.getWidth();
+            int l = m.getLength();
+
+            if (newX + w > newWidth || newY + l > newLength) {
+                return false;
+            }
+        }
+
+        // Scaler la forme irrégulière si elle existe
+        if (formeIrreguliere != null) {
+            List<Point> newForme = new ArrayList<>();
+            for (Point p : formeIrreguliere) {
+                int newX = (int) Math.round(p.getPositionX() * scaleX);
+                int newY = (int) Math.round(p.getPositionY() * scaleY);
+                newForme.add(new Point(newX, newY));
+            }
+            this.formeIrreguliere = newForme;
+        }
+
+        // Mettre à jour les dimensions
+        this.width = newWidth;
+        this.length = newLength;
+        this.grid = new Nodes[newWidth][newLength];
+        initGrid();
+
+        // Réappliquer la forme irrégulière
+        if (formeIrreguliere != null) {
+            for (int x = 0; x < width; x++) {
+                for (int y = 0; y < length; y++) {
+                    Point cellule = new Point(x, y);
+                    boolean estDedans = PolygonValidator.pointDansPolygone(cellule, formeIrreguliere);
+                    grid[x][y].setZoneDisponible(estDedans);
+                }
+            }
+        }
+
+        // Scaler les POSITIONS des meubles (pas la taille)
+        for (ElementMobile m : meubles) {
+            int newX = (int) Math.round(m.getPosition().getPositionX() * scaleX);
+            int newY = (int) Math.round(m.getPosition().getPositionY() * scaleY);
+
+            m.setPosition(newX, newY);
+
+            int buffer = m.isChauffant() ? 8 : (m.isThermostat() ? 0 : 3);
+            setOccupeZone(newX, newY, m.getWidth(), m.getLength(), true, buffer);
+        }
+
+        // Scaler les POSITIONS des drains (pas le diamètre)
+        for (Drain d : drains_presents) {
+            int newX = (int) Math.round(d.getPositionX() * scaleX);
+            int newY = (int) Math.round(d.getPositionY() * scaleY);
+
+            d.setPosition(newX, newY);
+            setOccupeZone(newX, newY, d.getDiametre(), d.getDiametre(), true, d.getBuffer());
+        }
+
+        // Recréer la membrane
+        if (membrane != null) {
+            this.membrane = new Membrane(newWidth, newLength);
+            this.membrane.regenSurface(meubles, drains_presents, grid);
+        }
+
+        return true;
+    }
 }

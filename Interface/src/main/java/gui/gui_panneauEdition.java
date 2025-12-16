@@ -69,6 +69,8 @@ public class gui_panneauEdition extends JPanel
     // Entrées de texte pour redimension pièce (impérial)
     private final JTextField tfRoomLargeur = new JTextField("", 6);
     private final JTextField tfRoomLongueur = new JTextField("", 6);
+    private final JTextField tfScaleX = new JTextField("1.0", 4);
+    private final JTextField tfScaleY = new JTextField("1.0", 4);
 
     // Entréees de texte pour le thermostat
     private JTextField tfThermostatPositionX = new JTextField("", 6);
@@ -783,7 +785,7 @@ public class gui_panneauEdition extends JPanel
         bApply.addActionListener(e -> {
             try {
                 int largeurPouces = imperial(tfRoomLargeur, true);
-                int longueurPouces = imperial(tfRoomLongueur,true);
+                int longueurPouces = imperial(tfRoomLongueur, true);
                 boolean ok = controleur.redimensionnerSalleDeBain(largeurPouces, longueurPouces);
                 if (!ok) {
                     erreurLabel.clearErreur();
@@ -801,7 +803,7 @@ public class gui_panneauEdition extends JPanel
 
         JButton bFormeIrreguliere = new JButton("Créer forme irrégulière");
         bFormeIrreguliere.addActionListener(e -> {
-            if (formeHandler != null){
+            if (formeHandler != null) {
                 formeHandler.reinitialiser();
                 formeHandler.setModeActif(true);
                 gridPanel.requestFocusInWindow();
@@ -814,9 +816,54 @@ public class gui_panneauEdition extends JPanel
 
         root.add(form);
         root.add(btnRow);
+        root.add(Box.createVerticalStrut(10));
+        root.add(separator("Redimensionnement proportionnel"));
+
+        JPanel scaleInputs = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+        tfScaleX.setColumns(3);
+        tfScaleY.setColumns(3);
+
+        scaleInputs.add(new JLabel("Facteur X :"));
+        scaleInputs.add(tfScaleX);
+        scaleInputs.add(new JLabel("Facteur Y :"));
+        scaleInputs.add(tfScaleY);
+
+        root.add(scaleInputs);
+
+        JButton bScale = new JButton("Appliquer Scale");
+        bScale.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        bScale.addActionListener(e -> {
+            try {
+                double scaleX = Double.parseDouble(tfScaleX.getText().trim());
+                double scaleY = Double.parseDouble(tfScaleY.getText().trim());
+
+                if (scaleX <= 0 || scaleY <= 0) {
+                    erreurLabel.clearErreur();
+                    erreurLabel.afficherErreur("Les facteurs doivent être positifs.");
+                    return;
+                }
+
+                boolean ok = controleur.scalePiece(scaleX, scaleY);
+                if (!ok) {
+                    erreurLabel.clearErreur();
+                    erreurLabel.afficherErreur("Scaling impossible.");
+                } else {
+                    historique.capturerEtat();
+                    erreurLabel.clearErreur();
+                    gridPanel.repaint();
+                }
+            } catch (NumberFormatException ex) {
+                erreurLabel.clearErreur();
+                erreurLabel.afficherErreur("Facteurs non valides (ex: 2.0, 1.5).");
+            }
+        });
+
+        root.add(bScale);
+
         return root;
     }
-
     //Entièretée des accesseurs pour chacun des boutons
     public JButton getToiletteButton() {
         return toiletteButton;
