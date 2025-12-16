@@ -327,9 +327,9 @@ public class gui_panneauEdition extends JPanel
     private JComponent buildMembranePanel() {
         JPanel root = new JPanel();
         JTabbedPane pieceSubElement = new JTabbedPane();
-        JPanel root = new JPanel(new BorderLayout(0,8));
+        JPanel piecePanel = new JPanel(new BorderLayout(0,8));
         JPanel pieceIrrPanel = new JPanel(new BorderLayout(0,8));
-        root.add(buildPiecePanel(), BorderLayout.NORTH);
+        piecePanel.add(buildPiecePanel(), BorderLayout.NORTH);
         pieceIrrPanel.add(buildPieceIrregPanel(), BorderLayout.NORTH);
         pieceSubElement.add("Pièce Régulière",root);
         pieceSubElement.add("Pièce Irrégulière",pieceIrrPanel);
@@ -882,18 +882,9 @@ public class gui_panneauEdition extends JPanel
             }
         });
 
-        JButton bFormeIrreguliere = new JButton("Créer forme irrégulière");
-        bFormeIrreguliere.addActionListener(e -> {
-            if (formeHandler != null){
-                formeHandler.reinitialiser();
-                formeHandler.setModeActif(true);
-                gridPanel.requestFocusInWindow();
-            }
-        });
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         btnRow.add(bApply);
-        btnRow.add(bFormeIrreguliere);
 
         root.add(form);
         root.add(btnRow);
