@@ -171,4 +171,169 @@ public final class SauvegardeSalleDeBain {
         if(s1 == null || s2 == null) return false;
         return s1.equalsIgnoreCase(s2);
     }
+
+    public static CopieSalleDeBain creerCopie(Controleur controleur){
+        var sdb = controleur.getSalleDeBain();
+        if(sdb == null) return null;
+
+        CopieSalleDeBain copieSalleDeBain = new CopieSalleDeBain();
+        copieSalleDeBain.width = sdb.getWitdh();
+        copieSalleDeBain.lenght = sdb.getLength();
+
+        var forme = controleur.getFormeIrreguliere();
+        if(forme != null && !forme.isEmpty()){
+            copieSalleDeBain.formeIrreguliere= new java.util.ArrayList<>();
+            for(var p :  forme){
+                copieSalleDeBain.formeIrreguliere.add(new CopieSalleDeBain.PointCopie(p.getPositionX(), p.getPositionY()));
+            }
+        }
+
+        var membrane = controleur.getMembraneDTO();
+        if(membrane != null){
+            CopieSalleDeBain.MembraneCopie membraneCopie= new CopieSalleDeBain.MembraneCopie();
+            membraneCopie.originX = membrane.getOriginX();
+            membraneCopie.originY = membrane.getOriginY();
+            membraneCopie.memWidth = membrane.getMemWidth();
+            membraneCopie.memLenght = membrane.getMemLength();
+            membraneCopie.spacing = membrane.getSpacing();
+            membraneCopie.offsetX = membrane.getOffsetX();
+            membraneCopie.offsetY = membrane.getOffsetY();
+            copieSalleDeBain.membrane = membraneCopie;
+        }
+
+        List<MeubleDTO> meubles = controleur.getListeMeubleDTO();
+        List<DrainDTO> drains = controleur.getListeDrainDTO();
+
+        for(var m : meubles){
+            CopieSalleDeBain.MeubleCopie meubleCopie= new CopieSalleDeBain.MeubleCopie();
+            meubleCopie.typeMeuble = m.getNomMeuble();
+            meubleCopie.x = m.getPositionMeubleDTO_X();
+            meubleCopie.y = m.getPositionMeubleDTO_Y();
+            meubleCopie.w = m.getWidthDTO();
+            meubleCopie.l = m.getLengthDTO();
+            meubleCopie.drain = m.isDrain();
+
+            if(meubleCopie.drain){
+                DrainDTO drain = null;
+
+                for(DrainDTO d : drains){
+                    if(d.getIdDTO().equals(m.getIdDTO())){
+                        drain = d;
+                        break;
+                    }
+                }
+
+                if(drain != null){
+                    CopieSalleDeBain.DrainCopie drainCopie = new CopieSalleDeBain.DrainCopie();
+                    drainCopie.x = drain.getPositionDrainDTOX();
+                    drainCopie.y = drain.getPositionDrainDTOY();
+                    drainCopie.diametre = drain.getDiametreDTO();
+                    drainCopie.inMur = drain.isInMur();
+                    meubleCopie.drainCopie = drainCopie;
+                }
+            }
+            copieSalleDeBain.meubles.add(meubleCopie);
+
+        }
+
+        return copieSalleDeBain;
+    }
+
+    public static void appliquerCopie(CopieSalleDeBain copie,Controleur controleur){
+        if(copie == null) return;
+
+        controleur.createSalleDeBain(copie.width, copie.lenght);
+
+        if(copie.formeIrreguliere != null && copie.formeIrreguliere.size() >=3){
+            java.util.List<Domaine.Point> pts = new java.util.ArrayList<>();
+            for(var p : copie.formeIrreguliere){
+                pts.add(new Domaine.Point(p.x,p.y));
+            }
+            controleur.appliquerFormeIrreguliere(pts);
+        }
+
+        if(copie.membrane != null){
+            controleur.setMembrane(
+                    copie.membrane.spacing,
+                    copie.membrane.offsetX,
+                    copie.membrane.offsetY,
+                    copie.membrane.originX,
+                    copie.membrane.originY,
+                    copie.membrane.memWidth,
+                    copie.membrane.memLenght
+            );
+        }
+
+        if(copie.meubles != null){
+            for(CopieSalleDeBain.MeubleCopie m : copie.meubles){
+
+                if(m.drain && m.drainCopie != null){
+                    boolean ok = controleur.ajouterMeubleDrain(
+                            m.typeMeuble,
+                            m.x,
+                            m.y,
+                            m.w,
+                            m.l,
+                            m.drainCopie.diametre
+                    );
+                    if(!ok) continue;
+
+                    String idGenere = trouverIdMeubleCree(
+                            controleur,
+                            m.typeMeuble,
+                            m.x,
+                            m.y,
+                            m.w,
+                            m.l,
+                            true
+                    );
+                    if(idGenere == null) continue;
+
+                    controleur.deplacerDrain(idGenere, m.drainCopie.x, m.drainCopie.y);
+
+                    if(m.drainCopie.inMur){
+                        controleur.drainMur(idGenere);
+                    }
+
+                    controleur.ModifierTailleDrain(idGenere, m.drainCopie.diametre);
+                }
+                else{
+                    controleur.ajouterMeuble(m.typeMeuble, m.x, m.y, m.w, m.l);
+                }
+            }
+        }
+
+        controleur.regenMembrane();
+    }
+
+    public static boolean copieEquivalent(CopieSalleDeBain csdb1, CopieSalleDeBain csdb2){
+        if(csdb1 == null || csdb2 == null ) return false;
+        if(csdb1.width != csdb2.width || csdb1.lenght != csdb2.lenght) return false;
+
+        if((csdb1.meubles == null) != (csdb2.meubles == null)) return false;
+        if(csdb1.meubles == null) return true;
+
+        if(csdb1.meubles.size() != csdb2.meubles.size()) return false;
+
+        for(int i=0;i<csdb1.meubles.size();i++){
+            var m1 = csdb1.meubles.get(i);
+            var m2 = csdb2.meubles.get(i);
+
+            if(!safeEq(m1.typeMeuble, m2.typeMeuble)) return false;
+            if(m1.x != m2.x || m1.y != m2.y || m1.w != m2.w || m1.l != m2.l) return false;
+            if(m1.drain != m2.drain) return false;
+
+            if(m1.drain){
+                if((m1.drainCopie == null) != (m2.drainCopie == null)) return false;
+                if(m1.drainCopie != null){
+                    if(m1.drainCopie.x != m2.drainCopie.x) return false;
+                    if(m1.drainCopie.y != m2.drainCopie.y) return false;
+                    if(m1.drainCopie.diametre != m2.drainCopie.diametre) return false;
+                    if(m1.drainCopie.inMur != m2.drainCopie.inMur) return false;
+                }
+            }
+        }
+
+        return true;
+    }
 }

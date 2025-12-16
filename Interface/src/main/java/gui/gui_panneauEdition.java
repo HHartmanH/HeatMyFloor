@@ -8,6 +8,7 @@ import DomaineDTO.MeubleDTO;
 import DomaineDTO.SalleDeBainDTO;
 import Inputs.ErreurLabel;
 import Memoire.SauvegardeSalleDeBain;
+import Memoire.Historique;
 
 import javax.swing.*;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -23,6 +24,7 @@ public class gui_panneauEdition extends JPanel
     private final GridPanel gridPanel;
     private ErreurLabel erreurLabel;
     private FormeIrreguliereHandler formeHandler;
+    private final Historique historique;
 
 
     //Champs communs “Opérations sur la sélection” (pour drains et meubles)
@@ -85,7 +87,8 @@ public class gui_panneauEdition extends JPanel
                              GridPanel grid,
                              JLayeredPane layeredPane,
                               ErreurLabel erreurLabel,
-                              FormeIrreguliereHandler formeHandler)
+                              FormeIrreguliereHandler formeHandler,
+                              Memoire.Historique historique)
     {
         super(new BorderLayout());
         this.controleur = controleur;
@@ -93,10 +96,11 @@ public class gui_panneauEdition extends JPanel
         this.layeredPane = layeredPane;
         this.erreurLabel = erreurLabel;
         this.formeHandler = formeHandler;
+        this.historique = historique;
 
         utilGeneralMenuBar = createMenuBar();
         add(utilGeneralMenuBar, BorderLayout.NORTH);
-        brancherActionsMenu(utilGeneralMenuBar,this,controleur,()->{gridPanel.revalidate();gridPanel.repaint();},gridPanel);
+        brancherActionsMenu(utilGeneralMenuBar,this,controleur,()->{gridPanel.revalidate();gridPanel.repaint();},gridPanel,this.historique);
 
         setPreferredSize(new Dimension(320, 0));
 
@@ -184,6 +188,7 @@ public class gui_panneauEdition extends JPanel
                 if (!ok) {
                     erreurLabel.afficherErreur("Le thermostat ne peut pas être positionner à cet endroit.");
                 } else {
+                    historique.capturerEtat();
                     gridPanel.repaint();
                 }
             }catch(NumberFormatException ex) { msg("Entrées non-valides");}
@@ -199,6 +204,7 @@ public class gui_panneauEdition extends JPanel
 
                 if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
                 } else {
+                    historique.capturerEtat();
                     gridPanel.repaint();
                 }
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
@@ -207,9 +213,24 @@ public class gui_panneauEdition extends JPanel
         JButton bDelThermostat = new JButton("Supprimer");
         bDelThermostat.addActionListener(e -> {
             MeubleDTO meuble = gridPanel.getMeubleCourant();
-            if (meuble == null) { msg("Clique d'abord sur un thermostat."); return;}
-            if (controleur.supprimerMeubleDrain(meuble.getIdDTO(), meuble.getIdDTO())) gridPanel.clearSelection();
+            if (meuble == null) { msg("Clique d'abord sur un thermostat."); return; }
+
+            DrainDTO drain = gridPanel.getDrainCourant();
+
+            boolean ok;
+            if (drain != null) {
+                ok = controleur.supprimerMeubleDrain(meuble.getIdDTO(), drain.getIdDTO());
+            } else {
+                ok = controleur.supprimerMeubleDrain(meuble.getIdDTO(), null); // à remplacer si méthode dédiée
+            }
+
+            if (ok){
+                historique.capturerEtat();
+                gridPanel.clearSelection();
+                gridPanel.repaint();
+            }
         });
+
 
 
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(coordThermostatRow1); row1.add(bPlacerT);
@@ -256,7 +277,6 @@ public class gui_panneauEdition extends JPanel
                 int oy      = Integer.parseInt(tfOy.getText().trim());
                 int mw      = Integer.parseInt(tfMw.getText().trim());
                 int ml      = Integer.parseInt(tfMl.getText().trim());
-
                 boolean ok=controleur.setMembrane(spacing, offX, offY, ox, oy, mw, ml);
                 if (!ok) {
                     msg("""
@@ -267,6 +287,7 @@ public class gui_panneauEdition extends JPanel
         """);
                 }
                 controleur.regenMembrane();
+                historique.capturerEtat();
                 gridPanel.repaint();
 
             } catch (NumberFormatException ex) {
@@ -450,14 +471,15 @@ public class gui_panneauEdition extends JPanel
                         erreurLabel.clearErreur();
                         erreurLabel.afficherErreur("Placement impossible avec drain (hors salle ou zone tampon)");
                     } else {
+                        historique.capturerEtat();
                         gridPanel.repaint();
                     }
                 } else {
-
                     if (!controleur.ajouterMeuble(nom, x, y, w, l)) {
                         erreurLabel.clearErreur();
                         erreurLabel.afficherErreur("Placement impossible (hors salle ou zone tampon).");
                     } else {
+                        historique.capturerEtat();
                         gridPanel.repaint();
                     }
                 }
@@ -498,10 +520,11 @@ public class gui_panneauEdition extends JPanel
 
             if (meuble == null) { msg("Cliquez d'abord un meuble."); return; }
             try {
-                    boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), imperial(tfMoveX,false), imperial(tfMoveY,false));
+                boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), imperial(tfMoveX,false), imperial(tfMoveY,false));
 
                     if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
                     } else {
+                        historique.capturerEtat();
                         gridPanel.repaint();
                     }
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
@@ -510,8 +533,23 @@ public class gui_panneauEdition extends JPanel
         JButton bDel = new JButton("Supprimer");
         bDel.addActionListener(e -> {
             MeubleDTO meuble = gridPanel.getMeubleCourant();
-            if (meuble == null) { msg("Clique d'abord un meuble."); return;}
-            if (controleur.supprimerMeubleDrain(meuble.getIdDTO(), meuble.getIdDTO())) gridPanel.clearSelection();
+            DrainDTO drain = gridPanel.getDrainCourant();
+
+            if (meuble == null) { msg("Clique d'abord un meuble."); return; }
+
+            boolean ok;
+            if (drain != null) {
+                ok = controleur.supprimerMeubleDrain(meuble.getIdDTO(), drain.getIdDTO());
+            } else {
+                msg("Aucun drain sélectionné. Si c'est un meuble sans drain, utilise la méthode supprimerMeuble(...) du contrôleur.");
+                return;
+            }
+
+            if (ok) {
+                historique.capturerEtat();
+                gridPanel.clearSelection();
+                gridPanel.repaint();
+            }
         });
 
         JPanel resize = new JPanel(new GridLayout(0,2,6,6));
@@ -527,7 +565,9 @@ public class gui_panneauEdition extends JPanel
                 if (!ok)
                 { msg("Taille impossible (hors salle ou zone tampon).");
                 }
-                else{gridPanel.repaint();}
+                else{
+                    historique.capturerEtat();
+                    gridPanel.repaint();}
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
         });
 
@@ -540,13 +580,19 @@ public class gui_panneauEdition extends JPanel
             DrainDTO drain = gridPanel.getDrainCourant();
             if (drain == null) { msg("Cliquez d'abord sur un drain."); return; }
             try {
-                boolean ok = controleur.deplacerDrain(drain.getIdDTO(), imperial(tfnewPositionDrainX,false),
-                        imperial(tfnewPositionDrainY,false));
+                boolean ok = controleur.deplacerDrain(
+                        drain.getIdDTO(),
+                        imperial(tfnewPositionDrainX,false),
+                        imperial(tfnewPositionDrainY,false)
+                );
 
-                if (!ok) {msg("Déplacement du drain impossible (hors meuble ou zone tampon).");
+                if (!ok) {
+                    msg("Déplacement du drain impossible (hors meuble ou zone tampon).");
                 } else {
+                    historique.capturerEtat();
                     gridPanel.repaint();
                 }
+
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
         });
 
@@ -563,6 +609,7 @@ public class gui_panneauEdition extends JPanel
 
             if (!ok) {System.out.println("Le drain ne peut pas être déplacé dans le mur");
             } else {
+                historique.capturerEtat();
                 System.out.println("Le drain est dans le mur");
                 gridPanel.repaint();
             }
@@ -579,10 +626,13 @@ public class gui_panneauEdition extends JPanel
             try {
                 boolean ok = controleur.redimensionnerDrain(drain.getIdDTO(), imperial(tfnewDiametreDrain,false));
 
-                if (!ok) {msg("Rédimensionnement du drain impossible (hors meuble ou zone tampon).");
+                if (!ok) {
+                    msg("Rédimensionnement du drain impossible (hors meuble ou zone tampon).");
                 } else {
+                    historique.capturerEtat();
                     gridPanel.repaint();
                 }
+
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
 
 
@@ -598,6 +648,7 @@ public class gui_panneauEdition extends JPanel
 
                 if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
                 } else {
+                    historique.capturerEtat();
                     gridPanel.repaint();
                 }
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
@@ -614,6 +665,7 @@ public class gui_panneauEdition extends JPanel
 
                 if (!ok) {msg("Déplacement impossible (hors salle ou zone tampon).");
                 } else {
+                    historique.capturerEtat();
                     gridPanel.repaint();
                 }
             } catch (NumberFormatException ex) { msg("Entrées non valides."); }
@@ -661,11 +713,15 @@ public class gui_panneauEdition extends JPanel
     }
     //Fin de ChatGPT
 
-    public static void brancherActionsMenu(JMenuBar menuBar,Component parent, Controleur controleur,Runnable refreshUI, GridPanel gridPanel) {
+    public static void brancherActionsMenu(JMenuBar menuBar,Component parent, Controleur controleur,Runnable refreshUI, GridPanel gridPanel,Historique historique) {
         JMenu fileMenu = menuBar.getMenu(0);
         JMenuItem saveMenuItem = fileMenu.getItem(0);
         JMenuItem chargerMenuItem = fileMenu.getItem(1);
         JMenuItem pngMenuItem = fileMenu.getItem(2);
+
+        JMenu editMenu = menuBar.getMenu(1);
+        JMenuItem undoButton = editMenu.getItem(0);
+        JMenuItem redoButon = editMenu.getItem(1);
 
         saveMenuItem.addActionListener(e -> {
             Memoire.ActionsFichier.actionSauvegarder(parent, controleur,refreshUI);
@@ -678,6 +734,23 @@ public class gui_panneauEdition extends JPanel
         pngMenuItem.addActionListener(e ->
                 Memoire.Export.exporterPNG(parent, gridPanel)
         );
+
+        undoButton.addActionListener(e -> {
+            if(historique != null && historique.undo()){
+                if(gridPanel != null) gridPanel.clearSelection();
+                if(refreshUI != null) refreshUI.run();
+                if(gridPanel != null) gridPanel.repaint();
+            }
+        });
+
+        redoButon.addActionListener(e -> {
+            if(historique != null && historique.redo()){
+                if(gridPanel != null) gridPanel.clearSelection();
+                if(refreshUI != null) refreshUI.run();
+                if(gridPanel != null) gridPanel.repaint();
+            }
+        });
+
 
     }
 
@@ -698,12 +771,12 @@ public class gui_panneauEdition extends JPanel
             try {
                 int largeurPouces = imperial(tfRoomLargeur, true);
                 int longueurPouces = imperial(tfRoomLongueur,true);
-
                 boolean ok = controleur.redimensionnerSalleDeBain(largeurPouces, longueurPouces);
                 if (!ok) {
                     erreurLabel.clearErreur();
                     erreurLabel.afficherErreur("Redimension impossible : un meuble dépasserait la nouvelle zone.");
                 } else {
+                    historique.capturerEtat();
                     erreurLabel.clearErreur();
                     gridPanel.repaint();
                 }

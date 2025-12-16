@@ -211,16 +211,15 @@ public class Controleur {
      */
     private Drain findDrain(String id_drain) {
 
-        for (Drain d : PieceCree.getDrains()){
-            if (d.getId().equals(id_drain)){
-                drain=d;
-                break;
-            }
-            else{
-                drain = null;
+        if (id_drain == null) return null;
+
+        for (Drain d : PieceCree.getDrains()) {
+            if (d.getId().equals(id_drain)) {
+                drain = d;
+                return drain;
             }
         }
-        return drain;
+        return null;
     }
 
     /**

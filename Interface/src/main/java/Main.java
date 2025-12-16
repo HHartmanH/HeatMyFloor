@@ -9,10 +9,11 @@ import Inputs.Zoom;
 import gui.GridPanel;
 import gui.FenetreDepart;
 import Memoire.AutoSauvegarde;
+import Memoire.Historique;
+import gui.gui_panneauEdition;
 
 import static gui.gui_panneauEdition.createMenuBar;
 
-import gui.gui_panneauEdition;
 import javax.swing.JFrame;
 import javax.swing.*;
 import java.awt.*;
@@ -53,6 +54,9 @@ public class Main {
                     return;
                 }
             }
+
+            Historique historique = new Historique(controleur, -1);
+            historique.reset();
 
             //Afficher JLabel qui gère les erreurs
             ErreurLabel erreurLabel = new ErreurLabel();
@@ -145,7 +149,7 @@ public class Main {
 
 
             // Creation et affichage du panneau d'edition des meubles sur la droite
-            gui_panneauEdition guiPanneauEdition = new gui_panneauEdition(controleur, gridPanel, layeredPane, erreurLabel, formeHandler);
+            gui_panneauEdition guiPanneauEdition = new gui_panneauEdition(controleur, gridPanel, layeredPane, erreurLabel, formeHandler,historique);
             frame.add(guiPanneauEdition, BorderLayout.WEST);
 
             gui.dragController controllerDrag = new gui.dragController(guiPanneauEdition, controleur, gridPanel,
@@ -156,7 +160,7 @@ public class Main {
 
 
             //Menu
-            JMenuBar menuBar = createMenuBar();
+            /*JMenuBar menuBar = createMenuBar();
             frame.setJMenuBar(menuBar);
 
             gui_panneauEdition.brancherActionsMenu(
@@ -164,8 +168,9 @@ public class Main {
                     frame,
                     controleur,
                     () -> { gridPanel.revalidate(); gridPanel.repaint(); },
-                    gridPanel
-            );
+                    gridPanel,
+                    historique
+            );*/
 
             frame.pack();
             frame.setLocationRelativeTo(null);
