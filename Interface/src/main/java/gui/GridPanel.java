@@ -469,8 +469,8 @@ public class GridPanel extends JPanel {
 
                 // Dessiner la cellule
                 if (nodeDTO.isZoneDisponible()) {
-                    if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));  // Rouge
-                    else g2.setColor(new Color(0, 0, 0, 0));  // Vert
+                    if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 130, 130));  // Rouge
+                    else g2.setColor(new Color(145, 240, 145, 130));  // Vert
 
                     int px = x * CELLSIZE;
                     int py = toPixelYCell(y);
@@ -610,8 +610,8 @@ public class GridPanel extends JPanel {
         var cells = mem.getCells();
         if (cells == null || cells.isEmpty()) return;
 
-        final Color ORANGE_FILL = new Color(255, 140, 0, 50);
-        final Color ORANGE_EDGE = new Color(255, 140, 0, 180);
+        final Color ORANGE_FILL = new Color(255, 140, 0, 47);
+        final Color ORANGE_EDGE = new Color(255, 140, 0, 100);
 
 
         g2.setColor(ORANGE_FILL);
@@ -692,7 +692,7 @@ public class GridPanel extends JPanel {
             allowed.add(key);
         }
 
-        g2.setColor(new Color(255, 140, 0, 220));
+        g2.setColor(new Color(0, 0, 0, 255));
         int r = Math.max(2, CELLSIZE / 8);
 
 
@@ -711,7 +711,7 @@ public class GridPanel extends JPanel {
 
                 int px = x * CELLSIZE + (CELLSIZE / 2) - r;
                 int py = toPixelYCell(y) + (CELLSIZE / 2) - r;
-                g2.fillOval(px -2, py -2, 2 * r, 2 * r);
+                g2.fillOval(px -5, py -5, 4 * r, 4 * r);
             }
         }
     }
