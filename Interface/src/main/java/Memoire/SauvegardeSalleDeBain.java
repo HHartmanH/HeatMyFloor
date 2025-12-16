@@ -137,7 +137,7 @@ public final class SauvegardeSalleDeBain {
                     controleur.deplacerDrain(idGenere,m.drainCopie.x,m.drainCopie.y);
 
                     if(m.drainCopie.inMur){
-                        controleur.drainMur(idGenere);
+                        controleur.drainMur(idGenere, m.drainCopie.directionDrainMur);
                     }
 
                     controleur.ModifierTailleDrain(idGenere, m.drainCopie.diametre);
@@ -292,7 +292,7 @@ public final class SauvegardeSalleDeBain {
                     controleur.deplacerDrain(idGenere, m.drainCopie.x, m.drainCopie.y);
 
                     if(m.drainCopie.inMur){
-                        controleur.drainMur(idGenere);
+                        controleur.drainMur(idGenere, m.drainCopie.directionDrainMur);
                     }
 
                     controleur.ModifierTailleDrain(idGenere, m.drainCopie.diametre);

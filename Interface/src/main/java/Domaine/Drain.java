@@ -17,6 +17,7 @@ public class Drain {
     private int buffer = 6;
     private boolean selectionne;
     private boolean isInMur = false;
+    private String directionMur;
 
     /**
      * @brief Constructeur de la classe Drain
@@ -135,6 +136,14 @@ public class Drain {
      */
     public void setInMur(boolean isInMur) {
         this.isInMur = isInMur;
+    }
+
+    public String getDirectionMur() {
+        return directionMur;
+    }
+
+    public void setDirectionMur(String directionMur) {
+        this.directionMur = directionMur;
     }
 
 }

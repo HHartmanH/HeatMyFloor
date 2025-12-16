@@ -402,7 +402,6 @@ public class gui_panneauEdition extends JPanel
         });
 
 
-
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(coordThermostatRow1); row1.add(bPlacerT);
         JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row2.add(coordThermostatRow2); row2.add(bMoveThermostat);
         JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row3.add(bDelThermostat);
@@ -449,12 +448,6 @@ public class gui_panneauEdition extends JPanel
 
         JTextField tfL = new JTextField("", 6);
         tfL.setPreferredSize(new Dimension(10, 25));
-
-//  Yo Emile, jai commented cette partie car on a deja les chamnps pour recueillir ces donnees a partir du makeElementsSubTab
-//        inputPanel.add(new JLabel("Largeur :"));
-//        inputPanel.add(tfW);
-//        inputPanel.add(new JLabel("Longueur :"));
-//        inputPanel.add(tfL);
 
         JPanel BoutonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
@@ -703,6 +696,10 @@ public class gui_panneauEdition extends JPanel
         });
 
         //Déplacer le drain dans le mur
+
+        String[] directionDrainMur = {"Gauche", "Droite", "Haut", "Bas"};
+        JComboBox<String> directionDrainDropDown = new JComboBox<>(directionDrainMur);
+
         JButton bDrainMur = new JButton("Drain dans mur");
         bDrainMur.addActionListener(e -> {
 
@@ -711,12 +708,17 @@ public class gui_panneauEdition extends JPanel
                 msg("Cliquez d'abord sur un drain.");
                 return;
             }
-            boolean ok = controleur.drainMur(drainSelectionne.getIdDTO());
+
+            String directionString = directionDrainDropDown.getSelectedItem().toString();
+
+            System.out.println(directionString);
+
+            boolean ok = controleur.drainMur(drainSelectionne.getIdDTO(),directionString);
 
             if (!ok) {System.out.println("Le drain ne peut pas être déplacé dans le mur");
             } else {
                 historique.capturerEtat();
-                System.out.println("Le drain est dans le mur");
+                controleur.regenMembrane();
                 gridPanel.repaint();
             }
         });
@@ -778,13 +780,12 @@ public class gui_panneauEdition extends JPanel
 
         });
 
-
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(move);   row1.add(bMove);
         JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row2.add(resize); row2.add(bResize);
         JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row3.add(deplacerDrain); row3.add(bDeplacerDrain);
         JPanel row4 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row4.add(redimensionnerDrain); row4.add(bRedimensionnerDrain);
         JPanel row5 = new JPanel(new FlowLayout(FlowLayout.RIGHT)); row5.add(bDel);
-        JPanel row6 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row6.add(bDrainMur);
+        JPanel row6 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row6.add(bDrainMur); row6.add(directionDrainDropDown);
         JPanel row7 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row7.add(bMoveEltChauffant);
         JPanel row8 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row8.add(bMoveEltChauffantD);
 

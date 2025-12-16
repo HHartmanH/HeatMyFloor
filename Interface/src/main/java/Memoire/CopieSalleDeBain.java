@@ -41,6 +41,7 @@ public final class CopieSalleDeBain implements Serializable{
 
         public int x,y, diametre;
         public boolean inMur;
+        public String directionDrainMur;
     }
 
     public static final class MeubleCopie implements Serializable{

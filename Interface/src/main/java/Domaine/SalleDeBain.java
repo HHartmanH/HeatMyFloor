@@ -212,6 +212,8 @@ public class SalleDeBain {
                 }
             }
         }
+
+        regenMembraneSurface();
     }
 
     public void setOcccupeZoneFil(int x, int y, int w, int l, boolean occupe) {
@@ -632,7 +634,7 @@ public class SalleDeBain {
      * @return un boolean indiquant si l'opération a été effectuée avec succès
      * @brief Permet de placer le drain dans le mur
      */
-    public boolean drainMur(Drain drainSelectionne, ElementMobile meuble) {
+    public boolean drainMur(Drain drainSelectionne, ElementMobile meuble, String direction) {
 
         Drain cibleDrain = null;
 
@@ -645,6 +647,9 @@ public class SalleDeBain {
                 return false;
             }
         }
+
+        //On définit le mur dans lequel le drain pourra se mettre
+        drainSelectionne.setDirectionMur(direction);
 
         int positionX_meuble = meuble.getPosition().getPositionX();
         int positionY_meuble = meuble.getPosition().getPositionY();
@@ -659,8 +664,6 @@ public class SalleDeBain {
         int longeurPiece = getLength();
         int largeurPiece = getWidth();
 
-        System.out.println("longeurPiece: " + longeurPiece);
-        System.out.println("largeurPiece: " + largeurPiece);
 
         /*
         //vérification si le meuble est collé au mur ou non
@@ -674,15 +677,25 @@ public class SalleDeBain {
         setOccupeZone(positionX_drain, positionY_drain, diametre, diametre, false, bufferDrain);
         drains_presents.remove(cibleDrain);
 
-        if (positionX_meuble == 0) {
+        if ("Gauche".equals(direction)) {
 
-            drainSelectionne.setPosition(0, positionY_drain);
+            if (positionX_meuble == 0){
+                drainSelectionne.setPosition(0, positionY_drain);
+            }
+            else{
+                drainSelectionne.setPosition(positionX_meuble - (diametre/8), positionY_drain);
+            }
             drainSelectionne.setInMur(true);
-        } else if (positionY_meuble == 0) {
+        } else if ("Bas".equals(direction)) {
 
-            drainSelectionne.setPosition(positionX_drain, 0);
+            if (positionY_meuble == 0){
+                drainSelectionne.setPosition(positionX_drain, 0);
+            }
+            else{
+                drainSelectionne.setPosition(positionX_drain, positionY_drain - (diametre/8));
+            }
             drainSelectionne.setInMur(true);
-        } else if (positionX_meuble + largeur_meuble == largeurPiece) {
+        } else if ("Droite".equals(direction)) {
 
             drainSelectionne.setPosition(positionX_meuble + largeur_meuble - diametre, positionY_drain);
             drainSelectionne.setInMur(true);
@@ -693,10 +706,10 @@ public class SalleDeBain {
         }
 
         setOccupeZone(positionX_meuble, positionY_meuble, largeur_meuble, longeur_meuble, true, 3);
-
-        drains_presents.add(cibleDrain);
-
         regenMembraneNow();
+
+        drains_presents.add(drainSelectionne);
+
         return true;
     }
 

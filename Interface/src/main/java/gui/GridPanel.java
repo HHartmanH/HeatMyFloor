@@ -518,42 +518,45 @@ public class GridPanel extends JPanel {
                 g2.setColor(Color.BLUE);
             }
             g2.fillRect(px, py, widthMeuble, heightMeuble);
-        }
 
-        //Drains (cercles noirs)
-        for (DrainDTO drain : salleDeBainCtrl.getListeDrainDTO()) {
+            DrainDTO drainCourant = null;
 
-            int positionX_grille = drain.getPositionDrainDTOX() * CELLSIZE;
-            int positionY_grille = toPixelYRect(drain.getPositionDrainDTOY(), drain.getDiametreDTO());
-            int diametre = drain.getDiametreDTO() * CELLSIZE;
-            boolean isinMur = drain.isInMur();
-
-            int positionX = positionX_grille;
-            int positionY = positionY_grille;
-
-            SalleDeBainDTO salleDeBainDTO = salleDeBainCtrl.getSalleDeBain();
-            int longeur_piece = salleDeBainDTO.getLength();
-            int largeur_piece = salleDeBainDTO.getWitdh();
-
-            //Vérification s le drain est dans le mur
-            if (isinMur){
-                if (drain.getPositionDrainDTOX() == 0) {
-                    positionX = positionX_grille - diametre;
-                }
-                else if (drain.getPositionDrainDTOY() == 0){
-                     positionY = salleDeBainCtrl.getSalleDeBain().getLength() * CELLSIZE;
-                }
-                else if (drain.getPositionDrainDTOX() == longeur_piece - drain.getDiametreDTO()){
-                    positionX = positionX_grille + diametre;
-                }
-                else{
-                    positionY  =  positionY_grille - diametre;
+            for (DrainDTO drain : salleDeBainCtrl.getListeDrainDTO()){
+                if (drain.getIdDTO().equals(meuble.getIdDTO())){
+                    drainCourant = drain;
                 }
             }
 
-            g2.setColor(Color.BLACK);
-            g2.fillOval(positionX, positionY, diametre, diametre);
+            if (drainCourant != null){
+
+                int positionX_grille = drainCourant.getPositionDrainDTOX() * CELLSIZE;
+                int positionY_grille = toPixelYRect(drainCourant.getPositionDrainDTOY(), drainCourant.getDiametreDTO());
+                int diametre = drainCourant.getDiametreDTO() * CELLSIZE;
+                boolean isinMur = drainCourant.isInMur();
+
+                int positionX = positionX_grille;
+                int positionY = positionY_grille;
+
+                //Vérification s le drain est dans le mur
+                if (isinMur){
+                    if ("Gauche".equals(drainCourant.getDirectionMur())) {
+                        positionX = px - diametre;
+                    }
+                    else if ("Bas".equals(drainCourant.getDirectionMur())){
+                        positionY = py + (3*diametre/2);
+                    }
+                    else if ("Droite".equals(drainCourant.getDirectionMur())){
+                        positionX = px + (3*diametre/2);
+                    }
+                    else{
+                        positionY  =  positionY_grille - diametre;
+                    }
+                }
+                g2.setColor(Color.BLACK);
+                g2.fillOval(positionX, positionY, diametre, diametre);
+            }
         }
+
 
         //Contour sélection meubles (jaune)
         if (meubleSelectionne != null) {
