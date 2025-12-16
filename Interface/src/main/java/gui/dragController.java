@@ -19,6 +19,7 @@ import Controleur.Controleur;
 import Domaine.Meublier;
 import Domaine.SalleDeBain;
 import Domaine.ElementMobile;
+import Memoire.Historique;
 
 import DomaineDTO.MeubleDTO;
 import DomaineDTO.SalleDeBainDTO;
@@ -39,6 +40,7 @@ import javax.swing.*;
  */
 public class dragController extends MouseMotionAdapter implements MouseListener{
 
+    private final Historique historique;
     private final gui_panneauEdition gui_panneauEdition;
     private final SalleDeBainDTO salle;
     private final GridPanel gridPanel;
@@ -65,7 +67,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
      * @param layeredPane  Couche Swing utilisée pour afficher l’élément en survol.
      */
     public dragController(gui_panneauEdition gui, Controleur controleur, GridPanel gridPanel,
-                          JLayeredPane layeredPane, Zoom zoom) {
+                          JLayeredPane layeredPane, Zoom zoom,Historique historique) {
         this.salleCtrl = controleur;
         this.salle = salleCtrl.getSalleDeBain();
         this.gridPanel = gridPanel;
@@ -73,6 +75,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
         this.zoom = zoom;
         this.boutonEnum = new HashMap<>();
         this.layeredPane = layeredPane;
+        this.historique = historique;
         boutonEnum.put(gui.getToiletteButton(), Meublier.TOILETTE);
         boutonEnum.put(gui.getLavaboButton(), Meublier.LAVABO);
         boutonEnum.put(gui.getSecheServiteButton(), Meublier.SECHESERVIETTE);
@@ -183,7 +186,7 @@ public class dragController extends MouseMotionAdapter implements MouseListener{
             JOptionPane.showMessageDialog(null, "Impossible de placer le meuble");
         }
 
-
+        historique.capturerEtat();
         //redessiner
         gridPanel.repaint();
         layeredPane.repaint();

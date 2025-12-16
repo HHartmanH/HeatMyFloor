@@ -5,6 +5,7 @@ import Controleur.Controleur;
 import DomaineDTO.MeubleDTO;
 import Inputs.ErreurLabel;
 import Inputs.Zoom;
+import Memoire.Historique;
 
 import javax.swing.*;
 import java.awt.*;
@@ -17,6 +18,7 @@ public class MeubleMoveDragHandler extends MouseAdapter {
     private final Zoom zoom;
     private final JLayeredPane layeredPane;
     private final MeubleHoverHandler hoverHandler;
+    private final Historique historique;
 
     private MeubleDTO meubleEnDeplacemement = null;
     private Point offsetSourisDansCell;
@@ -37,12 +39,13 @@ public class MeubleMoveDragHandler extends MouseAdapter {
      * @param hoverHandler Le gestionnaire de survol pour coordination
      */
 
-    public MeubleMoveDragHandler(GridPanel gridPanel, Controleur controleur, Zoom zoom, JLayeredPane layeredPane, MeubleHoverHandler hoverHandler) {
+    public MeubleMoveDragHandler(GridPanel gridPanel, Controleur controleur, Zoom zoom, JLayeredPane layeredPane, MeubleHoverHandler hoverHandler, Historique historique) {
         this.gridPanel = gridPanel;
         this.controleur = controleur;
         this.zoom = zoom;
         this.layeredPane = layeredPane;
         this.hoverHandler = hoverHandler;
+        this.historique = historique;
     }
 
     public void mousePressed(MouseEvent e) {
@@ -212,6 +215,7 @@ public class MeubleMoveDragHandler extends MouseAdapter {
             } else {
                 System.out.print("Le fil ne traverse pas de meuble");
             }
+            historique.capturerEtat();
         }
         meubleEnDeplacemement = null;
         estEnDrag = false;

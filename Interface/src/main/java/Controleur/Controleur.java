@@ -685,4 +685,26 @@ public boolean setMembrane(int spacing, int offX, int offY,
         fil.setChemin(nouveauChemin);
         notifier();
     }
+
+    public SalleDeBain getSalleDeBainDomaine() {
+        return PieceCree;
+    }
+
+    public Fil getFil() {
+        return (PieceCree == null) ? null : PieceCree.getFil();
+    }
+
+    public int getEspacementFil() {
+        return (PieceCree == null) ? 6 : PieceCree.getEspacementFil();
+    }
+
+    public void setCheminFil(List<Point> chemin) {
+        if (PieceCree != null) PieceCree.setCheminFil(chemin);
+    }
+
+    public void setEspacementFil(int espacement) {
+        if (PieceCree != null) PieceCree.setEspacementFil(espacement);
+    }
+
+
 }

@@ -256,6 +256,7 @@ public class gui_panneauEdition extends JPanel
 
 
         JButton bApply = new JButton("Appliquer");
+        form.add(bApply);
         bApply.addActionListener(e -> {
             try {
                 int spacing = Integer.parseInt(tfSpacing.getText().trim());
@@ -285,7 +286,7 @@ public class gui_panneauEdition extends JPanel
 
 
         JPanel row = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        row.add(bApply);
+
 
         row.add(form);
         return row;
