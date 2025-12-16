@@ -11,6 +11,7 @@ import java.util.Set;
 public class Fil {
     private List<Point> chemin = new ArrayList<>();
     private int longeur;
+    private int espacement = 6;
 
     public void setChemin (List<Point> chemin){
         this.chemin = chemin;
@@ -18,6 +19,14 @@ public class Fil {
     }
     public List<Point> getChemin(){
         return chemin;
+    }
+
+    public int getEspacement(){
+        return espacement;
+    }
+
+    public void setEspacement(int espacement){
+        this.espacement = espacement;
     }
 
     public int getLongueur(){

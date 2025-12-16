@@ -1,7 +1,9 @@
 package Domaine;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class Algorithme {
 
@@ -17,98 +19,79 @@ public final class Algorithme {
     //Fonction effectuée avec l'aide de Gemini de Google
     public static List<Point> genererSerpentin(SalleDeBain salle, Point depart, int espacement, int longueurMaxPoints) {
         List<Point> chemin = new ArrayList<>();
+        Set<String> visites = new HashSet<>();
+        Point courant = depart;
 
-        Point courant = new Point(depart.getPositionX(), depart.getPositionY());
-        chemin.add(courant);
+        boolean directionDroite = true;
 
-        if (longueurMaxPoints <= 0) return chemin;
+        int width = salle.getWidth();
+        int length = salle.getLength();
 
-        Direction dirScan = Direction.DROITE;
-        Direction dirProgression = Direction.HAUT;
+        while (true) {
 
-        int maxIter = salle.getWidth() * salle.getLength() * 2;
-        int iteration = 0;
-
-        while (iteration < maxIter && chemin.size() < longueurMaxPoints + 1) {
-            iteration++;
-
-            Point suivant = new Point(courant.getPositionX() + dirScan.dx,
-                    courant.getPositionY() + dirScan.dy);
-
-            if (salle.estPositionFilValide(suivant.getPositionX(), suivant.getPositionY())
-                    && !contient(chemin, suivant)) {
-
-                if (chemin.size() < longueurMaxPoints + 1) {
-                    chemin.add(suivant);
-                    courant = suivant;
-                } else {
-                    break;
-                }
-            } else {
-
-                boolean virageReussi = false;
-
-                List<Point> bufferVirage = new ArrayList<>();
-                Point temp = courant;
-                boolean viragePossible = true;
-
-                for (int k = 0; k < espacement; k++) {
-                    if (chemin.size() + bufferVirage.size() >= longueurMaxPoints + 1) {
-                        viragePossible = false;
-                        break;
-                    }
-
-                    Point p = new Point(temp.getPositionX() + dirProgression.dx,
-                            temp.getPositionY() + dirProgression.dy);
-
-                    if (!salle.estPositionFilValide(p.getPositionX(), p.getPositionY())
-                            || contient(chemin, p)) {
-                        viragePossible = false;
-                        break;
-                    }
-                    bufferVirage.add(p);
-                    temp = p;
-                }
-
-                if (viragePossible && !bufferVirage.isEmpty()) {
-                    chemin.addAll(bufferVirage);
-                    courant = temp;
-                    virageReussi = true;
-                    dirScan = (dirScan == Direction.DROITE) ? Direction.GAUCHE : Direction.DROITE;
-                } else {
-                    // ... (Logique de virage plus court - DOIT AUSSI INTÉGRER LA VÉRIFICATION DE LA LIMITE) ...
-                    // Si un virage plus court réussit :
-                    // ...
-                    // virageReussi = true;
-                    // ...
-                }
-
-                if (!virageReussi) {
-                    // ... (Logique d'inversion de progression - DOIT AUSSI INTÉGRER LA VÉRIFICATION DE LA LIMITE) ...
-
-                    // Si la tentative après inversion échoue :
-                    // Vraiment bloqué, on arrête
-                    if (!virageReussi) { // Vérifier si le virage inversé a réussi
-                        break;
-                    }
-                }
+            String cle = courant.getPositionX() + "," + courant.getPositionY();
+            if (visites.contains(cle)) {
+                break;
             }
-        }
 
-        // S'assurer que le chemin n'a pas dépassé la longueur maximale
-        while (chemin.size() > longueurMaxPoints + 1) {
-            chemin.remove(chemin.size() - 1); // Retirer le dernier point si on a dépassé
-        }
+            if (!salle.estPositionFilValide(courant.getPositionX(), courant.getPositionY())) {
+                break;
+            }
 
+            chemin.add(courant);
+            visites.add(cle);
+
+            Point dessous = new Point(
+                    courant.getPositionX(),
+                    courant.getPositionY() + espacement
+            );
+
+            if (estDansPiece(dessous, width, length)
+                    && salle.estPositionFilValide(dessous.getPositionX(), dessous.getPositionY())
+                    && !visites.contains(dessous.getPositionX() + "," + dessous.getPositionY())) {
+
+                courant = dessous;
+                continue;
+            }
+
+            Point horizontal = directionDroite
+                    ? new Point(courant.getPositionX() + espacement, courant.getPositionY())
+                    : new Point(courant.getPositionX() - espacement, courant.getPositionY());
+
+            if (estDansPiece(horizontal, width, length)
+                    && salle.estPositionFilValide(horizontal.getPositionX(), horizontal.getPositionY())
+                    && !visites.contains(horizontal.getPositionX() + "," + horizontal.getPositionY())) {
+
+                courant = horizontal;
+                continue;
+            }
+
+            directionDroite = !directionDroite;
+
+            Point haut = new Point(
+                    courant.getPositionX(),
+                    courant.getPositionY() - espacement
+            );
+
+            if (estDansPiece(haut, width, length)
+                    && salle.estPositionFilValide(haut.getPositionX(), haut.getPositionY())
+                    && !visites.contains(haut.getPositionX() + "," + haut.getPositionY())) {
+
+                courant = haut;
+                continue;
+            }
+
+            break;
+        }
 
         return chemin;
     }
 
-    private static boolean contient(List<Point> l, Point p) {
-        for (Point pt : l) {
-            if (pt.getPositionX() == p.getPositionX() && pt.getPositionY() == p.getPositionY())
-                return true;
-        }
-        return false;
+
+    private static boolean estDansPiece(Point p, int width, int length) {
+        return p.getPositionX() >= 0 && p.getPositionY() >= 0 &&
+                p.getPositionX() <= width &&  p.getPositionY() <= length;
     }
+
+
 }

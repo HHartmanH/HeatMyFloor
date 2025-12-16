@@ -578,4 +578,86 @@ public boolean setMembrane(int spacing, int offX, int offY,
         if (ok) notifier();
         return ok;
     }
+
+
+    public boolean verifierFilTraverseMeuble(int meubleX, int meubleY, int meubleWidth, int meubleLength) {
+        Fil fil = PieceCree.getFil();
+        if (fil == null || fil.getChemin().isEmpty()) return false;
+
+        List<Point> chemin = fil.getChemin();
+
+        for (Point p : chemin) {
+            int px = p.getPositionX();
+            int py = p.getPositionY();
+
+            if (px >= meubleX && px < meubleX + meubleWidth &&
+                    py >= meubleY && py < meubleY + meubleLength) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void recalculerCheminFil() {
+        Fil fil = PieceCree.getFil();
+        if (fil == null || fil.getChemin().isEmpty()) {
+            System.out.println("DEBUG: Fil null ou vide");
+            return;
+        }
+
+        Point thermostat = PieceCree.trouverThermostat();
+        if (thermostat == null) return;
+
+        int longueurActuelle = fil.getLongueur();
+        int espacement = fil.getEspacement();
+
+
+        Point departValide = null;
+        int rayonMax = 50;
+
+        for (int r = 1; r <= rayonMax && departValide == null; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dy = -r; dy <= r; dy++) {
+                    if (Math.abs(dx) != r && Math.abs(dy) != r) continue;
+
+                    int x = thermostat.getPositionX() + dx;
+                    int y = thermostat.getPositionY() + dy;
+
+                    if (PieceCree.estPositionFilValide(x, y)) {
+                        departValide = new Point(x, y);
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (departValide == null) {
+            System.out.println("ATTENTION: Aucun point de sortie valide autour du thermostat");
+            return;
+        }
+
+        int longueurMax = PieceCree.getWidth() * PieceCree.getLength();
+        int nombrePointMax = longueurMax / espacement;
+
+
+        List<Point> nouveauChemin = Algorithme.genererSerpentin(
+                PieceCree,
+                departValide,
+                espacement,
+                nombrePointMax
+        );
+
+        System.out.println("DEBUG: Nouveau chemin taille: " + (nouveauChemin != null ? nouveauChemin.size() : "null"));
+
+        if (nouveauChemin == null || nouveauChemin.size() < 2) {
+            System.out.println("DEBUG: Chemin recalculé invalide");
+            return;
+        }
+
+        // reconnecter le thermostat
+        connecterThermostat(nouveauChemin, thermostat, departValide);
+
+        fil.setChemin(nouveauChemin);
+        notifier();
+    }
 }

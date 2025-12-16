@@ -965,6 +965,20 @@ public class SalleDeBain {
         return true;
     }
 
+
+    public boolean estPositionDepartValide(Point p) {
+        Point thermostat = trouverThermostat();
+        if (thermostat != null &&
+        p.getPositionX() == thermostat.getPositionX() &&
+        p.getPositionY() == thermostat.getPositionY()) {
+            return true;
+        }
+
+        return estPositionFilValide(
+                p.getPositionX(), p.getPositionY()
+        );
+    }
+
     public boolean scalePiece(double scaleX, double scaleY) {
         if (scaleX <= 0 || scaleY <= 0) return false;
 

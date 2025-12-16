@@ -470,7 +470,7 @@ public class GridPanel extends JPanel {
                 // Dessiner la cellule
                 if (nodeDTO.isZoneDisponible()) {
                     if (nodeDTO.isOccupe()) g2.setColor(new Color(255, 107, 109));  // Rouge
-                    else g2.setColor(new Color(78, 198, 103));  // Vert
+                    else g2.setColor(new Color(0, 0, 0, 0));  // Vert
 
                     int px = x * CELLSIZE;
                     int py = toPixelYCell(y);
@@ -708,7 +708,7 @@ public class GridPanel extends JPanel {
 
                 int px = x * CELLSIZE + (CELLSIZE / 2) - r;
                 int py = toPixelYCell(y) + (CELLSIZE / 2) - r;
-                g2.fillOval(px, py, 2 * r, 2 * r);
+                g2.fillOval(px -2, py -2, 2 * r, 2 * r);
             }
         }
     }
@@ -761,6 +761,7 @@ public class GridPanel extends JPanel {
             int y2 = toPixelYCell(p2.getPositionY()) + (getCellsize() / 2);
 
             g2.drawLine(x1, y1, x2, y2);
+            g2.setStroke(new BasicStroke(20));
         }
     }
 }

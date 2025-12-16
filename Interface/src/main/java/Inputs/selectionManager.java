@@ -9,7 +9,7 @@ import gui.GridPanel;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 
-public class selectionManager implements MouseListener {
+public class selectionManager implements MouseListener{
     private SalleDeBainDTO salle;
     private Zoom zoom;
     private MeubleDTO meubleDTO;
@@ -20,6 +20,7 @@ public class selectionManager implements MouseListener {
 
     private MeubleDTO meubleSelectionne;
     private DrainDTO drainSelectionne;
+
 
 
     /**

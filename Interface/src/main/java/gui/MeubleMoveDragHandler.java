@@ -196,6 +196,22 @@ public class MeubleMoveDragHandler extends MouseAdapter {
         if (!success) {
             erreurLabel.clearErreur();
             erreurLabel.afficherErreur("Erreur : Impossible de placer le meuble");
+        } else {
+            boolean filsTraverseMeuble = controleur.verifierFilTraverseMeuble(
+                    nouvelleCellX,
+                    nouvelleCellY,
+                    meubleEnDeplacemement.getWidthDTO(),
+                    meubleEnDeplacemement.getLengthDTO()
+
+            );
+
+            if (filsTraverseMeuble) {
+
+                System.out.println("Le fil traverse un meuble");
+                controleur.recalculerCheminFil();
+            } else {
+                System.out.print("Le fil ne traverse pas de meuble");
+            }
         }
         meubleEnDeplacemement = null;
         estEnDrag = false;
