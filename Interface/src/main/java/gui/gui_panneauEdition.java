@@ -240,6 +240,19 @@ public class gui_panneauEdition extends JPanel
         panel.add(row2);
         panel.add(row3);
 
+        panel.add(Box.createVerticalStrut(10)); // Un peu d'espace
+        panel.add(separator("Génération du fil"));
+
+        JButton bGenererCable = new JButton("Générer Câble Chauffant");
+        bGenererCable.addActionListener(e -> {
+            controleur.genererFil();
+            gridPanel.repaint();
+        });
+
+        JPanel rowCable = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        rowCable.add(bGenererCable);
+        panel.add(rowCable);
+
         return panel;
     }
 

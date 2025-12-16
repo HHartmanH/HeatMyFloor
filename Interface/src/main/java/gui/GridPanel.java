@@ -595,6 +595,7 @@ public class GridPanel extends JPanel {
         }
 
         paintMembrane(g2);
+        dessinerFil(g2);
         g2.dispose();
     }
 
@@ -739,5 +740,27 @@ public class GridPanel extends JPanel {
 
     public void setFormeHandler(FormeIrreguliereHandler handler){
         this.formeHandler = handler;
+    }
+
+    private void dessinerFil(Graphics2D g2) {
+        java.util.List<Domaine.Point> chemin = salleDeBainCtrl.getCheminFil();
+
+        if (chemin == null || chemin.size() < 2) return;
+
+        g2.setColor(Color.CYAN);
+        g2.setStroke(new BasicStroke(2));
+
+        for (int i = 0; i < chemin.size() - 1; i++) {
+            Domaine.Point p1 = chemin.get(i);
+            Domaine.Point p2 = chemin.get(i+1);
+
+            int x1 = p1.getPositionX() * getCellsize() + (getCellsize() / 2);
+            int y1 = toPixelYCell(p1.getPositionY()) + (getCellsize() / 2);
+
+            int x2 = p2.getPositionX() * getCellsize() + (getCellsize() / 2);
+            int y2 = toPixelYCell(p2.getPositionY()) + (getCellsize() / 2);
+
+            g2.drawLine(x1, y1, x2, y2);
+        }
     }
 }

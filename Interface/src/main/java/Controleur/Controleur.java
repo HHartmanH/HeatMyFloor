@@ -469,8 +469,106 @@ public boolean setMembrane(int spacing, int offX, int offY,
                 cells, mask
         );
     }
+    public List<Point> getCheminFil() {
+        if (PieceCree == null || PieceCree.getFil() == null) {
+            return new ArrayList<>();
+        }
+        return PieceCree.getFil().getChemin();
+    }
 
+    public void genererFil() {
+        if (PieceCree == null) return;
 
+        Point thermostat = PieceCree.trouverThermostat();
+        if (thermostat == null) return;
 
+        Point departValide = null;
+        boolean trouve = false;
+        int rayonMax = 50;
 
+        for (int r = 1; r <= rayonMax && !trouve; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dy = -r; dy <= r; dy++) {
+                    if (Math.abs(dx) != r && Math.abs(dy) != r) continue;
+                    int tx = thermostat.getPositionX() + dx;
+                    int ty = thermostat.getPositionY() + dy;
+
+                    if (PieceCree.estPositionFilValide(tx, ty)) {
+                        departValide = new Point(tx, ty);
+                        trouve = true;
+                        break;
+                    }
+                }
+                if (trouve) break;
+            }
+        }
+
+        if (departValide == null) return;
+
+        List<Point> chemin = Algorithme.genererSerpentin(PieceCree, departValide, 4);
+
+        connecterThermostat(chemin, thermostat, departValide);
+
+        PieceCree.setCheminFil(chemin);
+        notifier();
+    }
+
+    /**
+     * Cette méthode FORCE le fil à sortir du mur perpendiculairement
+     * avant de tenter de rejoindre le serpentin.
+     */
+    private void connecterThermostat(List<Point> chemin, Point thermostat, Point debutSerpentin) {
+        List<Point> sortieMur = new ArrayList<>();
+        sortieMur.add(thermostat);
+
+        Point courant = new Point(thermostat.getPositionX(), thermostat.getPositionY());
+        int width = PieceCree.getWidth();
+        int length = PieceCree.getLength();
+
+        if (courant.getPositionX() < 3) {
+            while (courant.getPositionX() < 3) {
+                courant = new Point(courant.getPositionX() + 1, courant.getPositionY());
+                sortieMur.add(courant);
+            }
+        }
+        else if (courant.getPositionX() >= width - 3) {
+            while (courant.getPositionX() >= width - 3) {
+                courant = new Point(courant.getPositionX() - 1, courant.getPositionY());
+                sortieMur.add(courant);
+            }
+        }
+
+        if (courant.getPositionY() < 3) {
+            while (courant.getPositionY() < 3) {
+                courant = new Point(courant.getPositionX(), courant.getPositionY() + 1);
+                sortieMur.add(courant);
+            }
+        }
+        else if (courant.getPositionY() >= length - 3) {
+            while (courant.getPositionY() >= length - 3) {
+                courant = new Point(courant.getPositionX(), courant.getPositionY() - 1);
+                sortieMur.add(courant);
+            }
+        }
+
+        int stepX = Integer.compare(debutSerpentin.getPositionX(), courant.getPositionX());
+        if (stepX != 0) {
+            for (int x = courant.getPositionX() + stepX; x != debutSerpentin.getPositionX() + stepX; x += stepX) {
+                // Sécurité pour ne pas dépasser
+                if (Math.abs(x - courant.getPositionX()) > Math.abs(debutSerpentin.getPositionX() - courant.getPositionX())) break;
+                sortieMur.add(new Point(x, courant.getPositionY()));
+            }
+            courant = new Point(debutSerpentin.getPositionX(), courant.getPositionY());
+        }
+
+        int stepY = Integer.compare(debutSerpentin.getPositionY(), courant.getPositionY());
+        if (stepY != 0) {
+            for (int y = courant.getPositionY() + stepY; y != debutSerpentin.getPositionY() + stepY; y += stepY) {
+                if (Math.abs(y - courant.getPositionY()) > Math.abs(debutSerpentin.getPositionY() - courant.getPositionY())) break;
+                sortieMur.add(new Point(courant.getPositionX(), y));
+            }
+        }
+
+        chemin.addAll(0, sortieMur);
+    }
 }
