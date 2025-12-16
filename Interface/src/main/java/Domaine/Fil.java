@@ -10,25 +10,28 @@ import java.util.Set;
 
 public class Fil {
     private List<Point> chemin = new ArrayList<>();
+    private int longeur;
 
     public void setChemin (List<Point> chemin){
         this.chemin = chemin;
+        this.longeur = getLongueur();
     }
     public List<Point> getChemin(){
         return chemin;
     }
-    public double getLongueur(){
+
+    public int getLongueur(){
         if (chemin.size() < 2) return 0;
-        double length = 0;
+        int length = 0;
         for (int i = 0; i < chemin.size()- 1; i++) {
             length += chemin.get(i).distance(chemin.get(i+1));
         }
         return length;
     }
 
-    /*
 
-    a supprimer car ca marchait pas pour la ligne noir (contour)
+    /*
+    à supprimer car ca marchait pas pour la ligne noir (contour)
     private SalleDeBain salle;
 
     public Fil(SalleDeBain salle, Set<Nodes> nodesOccupees) {

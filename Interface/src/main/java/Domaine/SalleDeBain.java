@@ -15,8 +15,6 @@
  */
 package Domaine;
 
-import org.w3c.dom.Node;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -169,8 +167,16 @@ public class SalleDeBain {
                     if (i >= x && i < x + w && j >= y && j < y + l) continue;
 
                     Nodes node = grid[i][j];
-                    if (node == null || !node.isZoneDisponible()) return false;
-                    if (node.isOccupe()) return false;
+                    if (node == null) continue;
+
+
+                    if (formeIrreguliere != null && !node.isZoneDisponible()) {
+                        continue;
+                    }
+
+                    if (node.isZoneDisponible() && node.isOccupe()) {
+                        return false;
+                    }
                 }
             }
         }

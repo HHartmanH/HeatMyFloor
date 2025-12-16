@@ -476,7 +476,7 @@ public boolean setMembrane(int spacing, int offX, int offY,
         return PieceCree.getFil().getChemin();
     }
 
-    public void genererFil(int espacement) {
+    public void genererFil(int espacement, int longeurFil) {
         if (PieceCree == null) return;
 
         Point thermostat = PieceCree.trouverThermostat();
@@ -505,7 +505,7 @@ public boolean setMembrane(int spacing, int offX, int offY,
 
         if (departValide == null) return;
 
-        List<Point> chemin = Algorithme.genererSerpentin(PieceCree, departValide, espacement);
+        List<Point> chemin = Algorithme.genererSerpentin(PieceCree, departValide, espacement, longeurFil);
 
         connecterThermostat(chemin, thermostat, departValide);
 

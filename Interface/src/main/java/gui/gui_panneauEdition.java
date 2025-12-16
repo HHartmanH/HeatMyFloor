@@ -166,7 +166,6 @@ public class gui_panneauEdition extends JPanel
         elementsThermostatFil.add(buildThermostatPanel(), BorderLayout.NORTH);
         tabs.addTab("Fil + Thermostat", elementsThermostatFil);
 
-
         add(tabs, BorderLayout.CENTER);
     }
 
@@ -424,7 +423,7 @@ public class gui_panneauEdition extends JPanel
         JButton bGenererCable = new JButton("Générer Câble Chauffant");
         bGenererCable.addActionListener(e -> {
 
-            controleur.genererFil(imperial(espaceIntersections,false));
+            controleur.genererFil(imperial(espaceIntersections,false), imperial(longeurFil,false));
             gridPanel.repaint();
         });
         rowCable.add(bGenererCable);
