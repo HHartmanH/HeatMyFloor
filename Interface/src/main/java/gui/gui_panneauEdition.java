@@ -326,8 +326,21 @@ public class gui_panneauEdition extends JPanel
 
     private JComponent buildMembranePanel() {
         JPanel root = new JPanel();
+        JTabbedPane pieceSubElement = new JTabbedPane();
+        JPanel root = new JPanel(new BorderLayout(0,8));
+        JPanel pieceIrrPanel = new JPanel(new BorderLayout(0,8));
+        root.add(buildPiecePanel(), BorderLayout.NORTH);
+        pieceIrrPanel.add(buildPieceIrregPanel(), BorderLayout.NORTH);
+        pieceSubElement.add("Pièce Régulière",root);
+        pieceSubElement.add("Pièce Irrégulière",pieceIrrPanel);
+
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
         root.add(Box.createVerticalStrut(8));
+        root.add(pieceSubElement, BorderLayout.NORTH);
+
+        root.add(Box.createVerticalStrut(10)); // Un peu d'espace
+        root.add(separator("Modelisation Membrane"));
+
 
         JPanel form = new JPanel(new GridLayout(0,2,6,6));
         JTextField tfSpacing = new JTextField("4", 4);
@@ -358,6 +371,7 @@ public class gui_panneauEdition extends JPanel
                 int oy      = Integer.parseInt(tfOy.getText().trim());
                 int mw      = Integer.parseInt(tfMw.getText().trim());
                 int ml      = Integer.parseInt(tfMl.getText().trim());
+
                 boolean ok=controleur.setMembrane(spacing, offX, offY, ox, oy, mw, ml);
                 if (!ok) {
                     msg("""
@@ -368,7 +382,6 @@ public class gui_panneauEdition extends JPanel
         """);
                 }
                 controleur.regenMembrane();
-                historique.capturerEtat();
                 gridPanel.repaint();
 
             } catch (NumberFormatException ex) {
@@ -384,8 +397,10 @@ public class gui_panneauEdition extends JPanel
         root.add(Box.createVerticalStrut(6));
         root.add(row);
         root.add(Box.createVerticalGlue());
+
         return root;
     }
+
 
     /**
      * @brief Fonction utilitaire permettant de créer les boutons des meubles avec leur icône
