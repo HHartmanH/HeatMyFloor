@@ -1,13 +1,3 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-# Autoriser le jar du projet
-Interface/target/*
-!Interface/target/Equipe51.jar
-!Interface/target/Equipe51-jar-with-dependencies.jar
-
-
 ### IntelliJ IDEA ###
 .idea/modules.xml
 .idea/jarRepositories.xml
