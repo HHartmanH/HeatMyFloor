@@ -3,8 +3,9 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 # Autoriser le jar du projet
-!target/Equipe51-jar-with-dependencies.jar
-!target/Equipe51.jar
+Interface/target/*
+!Interface/target/Equipe51.jar
+!Interface/target/Equipe51-jar-with-dependencies.jar
 
 
 ### IntelliJ IDEA ###
