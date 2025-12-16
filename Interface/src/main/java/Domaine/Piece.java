@@ -239,21 +239,28 @@ public class Piece {
         int l = meuble.getLength();
         int x = meuble.getPosition().getPositionX();
         int y = meuble.getPosition().getPositionY();
-        boolean chauffant = meuble.isChauffant();
+
+        boolean chauffant  = meuble.isChauffant();
         boolean thermostat = meuble.isThermostat();
 
-        int buffer = 3;
-
-        if (chauffant) {
-            buffer = 8;
-        }
-        else if (thermostat){
+        int buffer;
+        if (thermostat) {
             buffer = 0;
-        }
+        } else if (chauffant) {
+            buffer = 8;
+            // Colle au mur en tenant compte de la forme de la pièce
+            Point snapped = snapChauffantToMur(meuble);
+            if (snapped == null) return false;
+            x = snapped.getPositionX();
+            y = snapped.getPositionY();
+            meuble.setPosition(x, y);
 
+        } else {
+            buffer = 3;
+        }
 
         if (!zoneLibre(x, y, w, l, buffer, chauffant)) {
-            throw new IllegalArgumentException("Emplacement déjà occupé par un autre élément");
+            throw new IllegalArgumentException("Emplacement déjà occupé / marge insuffisante");
         }
 
         setOccupeZone(x, y, w, l, true, buffer);
@@ -1074,4 +1081,63 @@ public class Piece {
 
         return true;
     }
+
+    private boolean inPiece(int x, int y) {
+        Nodes n = getNode(x, y);
+        return n != null && n.isZoneDisponible();
+    }
+
+    private boolean rectInsidePiece(int x, int y, int w, int l) {
+        for (int i = x; i < x + w; i++) {
+            for (int j = y; j < y + l; j++) {
+                if (!inPiece(i, j)) return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean touchesWallWestRect(int x, int y, int w, int l) {
+        for (int j = y; j < y + l; j++) {
+            if (inPiece(x, j) && !inPiece(x - 1, j)) return true;
+        }
+        return false;
+    }
+
+
+    private boolean touchesWallEastRect(int x, int y, int w, int l) {
+        int xr = x + w - 1;
+        for (int j = y; j < y + l; j++) {
+            if (inPiece(xr, j) && !inPiece(xr + 1, j)) return true;
+        }
+        return false;
+    }
+
+
+    // coller chauufant au mur
+    private Point snapChauffantToMur(ElementMobile e) {
+        int y = e.getPosition().getPositionY();
+        int wantX = e.getPosition().getPositionX();
+        int w = e.getWidth(), l = e.getLength();
+
+        // mur OUEST
+        Integer westX = null;
+        for (int xc = 0; xc <= getWidth() - w; xc++) {
+            if (rectInsidePiece(xc, y, w, l) && touchesWallWestRect(xc, y, w, l)) { westX = xc; break; }
+        }
+
+        // mur EST
+        Integer eastX = null;
+        for (int xc = getWidth() - w; xc >= 0; xc--) {
+            if (rectInsidePiece(xc, y, w, l) && touchesWallEastRect(xc, y, w, l)) { eastX = xc; break; }
+        }
+
+        if (westX == null && eastX == null) return null;
+        if (westX != null && eastX != null) {
+            int mid = getWidth() / 2;
+            return (wantX <= mid) ? new Point(westX, y) : new Point(eastX, y);
+        }
+        return (westX != null) ? new Point(westX, y) : new Point(eastX, y);
+    }
+
+
 }
