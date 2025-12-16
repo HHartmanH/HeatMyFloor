@@ -150,7 +150,6 @@ public class gui_panneauEdition extends JPanel
 
         elementsRoot.add(buildSelectionOpsPanelMeuble(), BorderLayout.NORTH);
         elementsRoot.add(subElement, BorderLayout.CENTER);
-        elementsRoot.add(buildResizeRoomPanelImperial(), BorderLayout.SOUTH);
         // fin chatGPT
 
         tabs.addTab("Éléments", elementsRoot);
@@ -199,10 +198,7 @@ public class gui_panneauEdition extends JPanel
         // Appel du redimensionnement imperial
         buildResizeRoomPanelImperial();
 
-        JPanel rowCable = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        //   rowCable.add(bGenererCable);
-        rowCable.add(buildResizeRoomPanelImperial());
-        piecePanel.add(rowCable);
+        piecePanel.add(buildResizeRoomPanelImperial());
 
         return piecePanel;
     }
@@ -230,6 +226,88 @@ public class gui_panneauEdition extends JPanel
 
         return pieceIrregPanel;
     }
+
+    private  JComponent formulMembrane(){
+//        JPanel piecePanel = new JPanel();
+//        piecePanel.setLayout(new BoxLayout(piecePanel, BoxLayout.Y_AXIS));
+
+        JPanel form = new JPanel(new GridLayout(0,2,6,6));
+        JTextField tfSpacing = new JTextField("4", 4);
+        JTextField tfOffX    = new JTextField("0", 4);
+        JTextField tfOffY    = new JTextField("0", 4);
+        JTextField tfOx      = new JTextField("0", 4);
+        JTextField tfOy      = new JTextField("0", 4);
+        JTextField tfMw      = new JTextField(String.valueOf(controleur.getSalleDeBain().getWitdh()), 4);
+        JTextField tfMl      = new JTextField(String.valueOf(controleur.getSalleDeBain().getLength()), 4);
+
+        form.add(new JLabel("Espacement (po) :")); form.add(tfSpacing);
+        form.add(new JLabel("Décalage X (po) :")); form.add(tfOffX);
+        form.add(new JLabel("Décalage Y (po) :")); form.add(tfOffY);
+        form.add(new JLabel("Origine X (case) :")); form.add(tfOx);
+        form.add(new JLabel("Origine Y (case) :")); form.add(tfOy);
+        form.add(new JLabel("Largeur nappe (cases) :")); form.add(tfMw);
+        form.add(new JLabel("Longueur nappe (cases) :")); form.add(tfMl);
+
+
+
+        JButton bApply = new JButton("Appliquer");
+        bApply.addActionListener(e -> {
+            try {
+                int spacing = Integer.parseInt(tfSpacing.getText().trim());
+                int offX    = Integer.parseInt(tfOffX.getText().trim());
+                int offY    = Integer.parseInt(tfOffY.getText().trim());
+                int ox      = Integer.parseInt(tfOx.getText().trim());
+                int oy      = Integer.parseInt(tfOy.getText().trim());
+                int mw      = Integer.parseInt(tfMw.getText().trim());
+                int ml      = Integer.parseInt(tfMl.getText().trim());
+
+                boolean ok=controleur.setMembrane(spacing, offX, offY, ox, oy, mw, ml);
+                if (!ok) {
+                    msg("""
+        Membrane invalide :
+        • Elle doit rester entièrement dans la pièce, et
+        • Conserver ≥ 3″ de bord interne tout autour.
+        Réduisez d’abord la membrane (largeur/longueur) puis déplacez-la.
+        """);
+                }
+                controleur.regenMembrane();
+                gridPanel.repaint();
+
+            } catch (NumberFormatException ex) {
+                msg("Entrées non valides pour la membrane.");
+            }
+        });
+
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        row.add(form);
+        row.add(bApply);
+
+        return row;
+    }
+
+
+    private JComponent buildMembranePanel() {
+        JPanel root = new JPanel();
+        JTabbedPane pieceSubElement = new JTabbedPane();
+        JPanel piecePanel = new JPanel(new BorderLayout(0,8));
+        JPanel pieceIrrPanel = new JPanel(new BorderLayout(0,8));
+        JPanel formMembranePanel = new JPanel(new BorderLayout(0,8));
+        piecePanel.add(buildPiecePanel(), BorderLayout.NORTH);
+        pieceIrrPanel.add(buildPieceIrregPanel(), BorderLayout.CENTER);
+        formMembranePanel.add(formulMembrane(), BorderLayout.CENTER);
+
+        pieceSubElement.add("Pièce Régulière",piecePanel);
+        pieceSubElement.add("Pièce Irrégulière",pieceIrrPanel);
+        pieceSubElement.add("Membrane",formMembranePanel);
+
+        root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
+        root.add(Box.createVerticalStrut(8));
+        root.add(pieceSubElement, BorderLayout.NORTH);
+        root.add(Box.createVerticalStrut(6));
+        root.add(Box.createVerticalGlue());
+        return root;
+    }
+
     /**
      * @brief Sert à construire le panneau contenant les options liées au thermostat (potentiellement le même que le fil)
      * @return un Jcomponent qui représente le panneau
@@ -266,7 +344,7 @@ public class gui_panneauEdition extends JPanel
         bMoveThermostat.addActionListener(e -> {
             MeubleDTO meuble = gridPanel.getMeubleCourant();
 
-        if (meuble == null) { msg("Cliquez d'abord un meuble."); return; }
+            if (meuble == null) { msg("Cliquez d'abord un meuble."); return; }
             try {
                 boolean ok = controleur.deplacerMeuble(meuble.getIdDTO(), imperial(tfThermostatPositionX,false), imperial(tfThermostatPositionY,false));
 
@@ -323,84 +401,6 @@ public class gui_panneauEdition extends JPanel
 
         return panel;
     }
-
-    private JComponent buildMembranePanel() {
-        JPanel root = new JPanel();
-        JTabbedPane pieceSubElement = new JTabbedPane();
-        JPanel piecePanel = new JPanel(new BorderLayout(0,8));
-        JPanel pieceIrrPanel = new JPanel(new BorderLayout(0,8));
-        piecePanel.add(buildPiecePanel(), BorderLayout.NORTH);
-        pieceIrrPanel.add(buildPieceIrregPanel(), BorderLayout.NORTH);
-        pieceSubElement.add("Pièce Régulière",root);
-        pieceSubElement.add("Pièce Irrégulière",pieceIrrPanel);
-
-        root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
-        root.add(Box.createVerticalStrut(8));
-        root.add(pieceSubElement, BorderLayout.NORTH);
-
-        root.add(Box.createVerticalStrut(10)); // Un peu d'espace
-        root.add(separator("Modelisation Membrane"));
-
-
-        JPanel form = new JPanel(new GridLayout(0,2,6,6));
-        JTextField tfSpacing = new JTextField("4", 4);
-        JTextField tfOffX    = new JTextField("0", 4);
-        JTextField tfOffY    = new JTextField("0", 4);
-        JTextField tfOx      = new JTextField("0", 4);
-        JTextField tfOy      = new JTextField("0", 4);
-        JTextField tfMw      = new JTextField(String.valueOf(controleur.getSalleDeBain().getWitdh()), 4);
-        JTextField tfMl      = new JTextField(String.valueOf(controleur.getSalleDeBain().getLength()), 4);
-
-        form.add(new JLabel("Espacement (po) :")); form.add(tfSpacing);
-        form.add(new JLabel("Décalage X (po) :")); form.add(tfOffX);
-        form.add(new JLabel("Décalage Y (po) :")); form.add(tfOffY);
-        form.add(new JLabel("Origine X (case) :")); form.add(tfOx);
-        form.add(new JLabel("Origine Y (case) :")); form.add(tfOy);
-        form.add(new JLabel("Largeur nappe (cases) :")); form.add(tfMw);
-        form.add(new JLabel("Longueur nappe (cases) :")); form.add(tfMl);
-
-
-
-        JButton bApply = new JButton("Appliquer");
-        bApply.addActionListener(e -> {
-            try {
-                int spacing = Integer.parseInt(tfSpacing.getText().trim());
-                int offX    = Integer.parseInt(tfOffX.getText().trim());
-                int offY    = Integer.parseInt(tfOffY.getText().trim());
-                int ox      = Integer.parseInt(tfOx.getText().trim());
-                int oy      = Integer.parseInt(tfOy.getText().trim());
-                int mw      = Integer.parseInt(tfMw.getText().trim());
-                int ml      = Integer.parseInt(tfMl.getText().trim());
-
-                boolean ok=controleur.setMembrane(spacing, offX, offY, ox, oy, mw, ml);
-                if (!ok) {
-                    msg("""
-        Membrane invalide :
-        • Elle doit rester entièrement dans la pièce, et
-        • Conserver ≥ 3″ de bord interne tout autour.
-        Réduisez d’abord la membrane (largeur/longueur) puis déplacez-la.
-        """);
-                }
-                controleur.regenMembrane();
-                gridPanel.repaint();
-
-            } catch (NumberFormatException ex) {
-                msg("Entrées non valides pour la membrane.");
-            }
-        });
-
-
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        row.add(bApply);
-
-        root.add(form);
-        root.add(Box.createVerticalStrut(6));
-        root.add(row);
-        root.add(Box.createVerticalGlue());
-
-        return root;
-    }
-
 
     /**
      * @brief Fonction utilitaire permettant de créer les boutons des meubles avec leur icône
@@ -854,8 +854,6 @@ public class gui_panneauEdition extends JPanel
     private JComponent buildResizeRoomPanelImperial() {
         JPanel root = new JPanel();
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
-        root.add(separator("Redimensionner la pièce (impérial)"));
-
         JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
         form.add(new JLabel("Largeur :"));
         form.add(tfRoomLargeur);
@@ -885,6 +883,7 @@ public class gui_panneauEdition extends JPanel
 
         JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         btnRow.add(bApply);
+
 
         root.add(form);
         root.add(btnRow);
