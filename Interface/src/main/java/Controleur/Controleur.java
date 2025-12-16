@@ -97,44 +97,30 @@ public class Controleur {
      * @param width correspondant a la largeur du meuble;
      * @param length correspondant a la longueur du meuble;
      */
-    public boolean ajouterMeuble(String nom, int positionX, int positionY,int width, int length) {
-        Point position = new Point(positionX, positionY);
-
+    public boolean ajouterMeuble(String nom, int positionX, int positionY, int width, int length) {
         if (nom == null || nom.isBlank()) return false;
+
         Meublier meublier = null;
-
         for (Meublier m : Meublier.values()) {
-            if (m.name().equalsIgnoreCase(nom)) {
-                meublier = m;
-                break;
-            }
+            if (m.name().equalsIgnoreCase(nom)) { meublier = m; break; }
         }
-
         if (meublier == null) return false;
 
-        ElementMobile meublePlace = new ElementMobile(position, meublier, width, length);
-        Meublier nomMeublier = meublePlace.getMeublier();
+        ElementMobile meuble = new ElementMobile(new Point(positionX, positionY), meublier, width, length);
 
-
-        if (nomMeublier.equals(Meublier.SECHESERVIETTE) || nomMeublier.equals(Meublier.CONVECTEUR) ||
-                nomMeublier.equals(Meublier.CALORIFERE) ){
-            meublePlace.setIsChauffant(true);
+        if (meublier == Meublier.SECHESERVIETTE
+                || meublier == Meublier.CONVECTEUR
+                || meublier == Meublier.CALORIFERE) {
+            meuble.setIsChauffant(true);
         }
-
-        if (nomMeublier.equals(Meublier.THERMOSTAT)){
-            meublePlace.setIsThermostat(true);
+        if (meublier.equals(Meublier.THERMOSTAT)){
+            meuble.setIsThermostat(true);
         }
 
         try {
-            boolean ok = PieceCree.placerMeuble(meublePlace);
-            if (ok) {
-                recalculerCheminFil();
-                notifier();
-                return true;
-            }
-            else{
-                return false;
-            }
+            boolean ok = PieceCree.placerMeuble(meuble);
+            if (ok) { recalculerCheminFil(); notifier(); }
+            return ok;
         } catch (IllegalArgumentException ex) {
             return false;
         }
