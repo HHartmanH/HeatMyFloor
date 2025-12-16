@@ -36,6 +36,9 @@ public class gui_panneauEdition extends JPanel
     private final JTextField tfnewPositionDrainX = new JTextField("9\"", 4);
     private final JTextField tfnewPositionDrainY = new JTextField("9\"", 4);
     private final JTextField tfnewDiametreDrain = new JTextField("9\"", 4);
+    private final JTextField tfLargeurPieceReg = new JTextField("8\"", 4);
+    private final JTextField tfLongueurPieceReg = new JTextField("8\"", 4);
+
 
 
     //Boutons de meubles
@@ -151,7 +154,7 @@ public class gui_panneauEdition extends JPanel
         // fin chatGPT
 
         tabs.addTab("Éléments", elementsRoot);
-        tabs.addTab("Membrane", buildMembranePanel());
+        tabs.addTab("Piece & Membrane", buildMembranePanel());
 
         //Onglet pour le fil et le thermostat
         JPanel elementsThermostatFil = new JPanel(new BorderLayout(0, 8));
@@ -161,7 +164,48 @@ public class gui_panneauEdition extends JPanel
 
         add(tabs, BorderLayout.CENTER);
     }
+    /**
+     * @brief Sert à construire le panneau contenant les options liées a pieceReg
+     * @return un Jcomponent qui représente le panneau
+     */
+    private JComponent buildPiecePanel() {
+        JPanel piecePanel = new JPanel();
+        piecePanel.setLayout(new BoxLayout(piecePanel, BoxLayout.Y_AXIS));
 
+        JPanel largeurPiece = new JPanel(new GridLayout(0,2,6,6));
+        JPanel longueurPiece = new JPanel(new GridLayout(0,2,6,6));
+
+        largeurPiece.add(new JLabel("Largeur :"));
+        largeurPiece.add(tfLargeurPieceReg);
+        longueurPiece.add(new JLabel("Longueur :"));
+        longueurPiece.add(tfLongueurPieceReg);
+
+        JButton bCreerPieceReg = new JButton("Créer PièceReg");
+        bCreerPieceReg.addActionListener(e -> {
+            try {
+                controleur.createSalleDeBain(imperial(tfLargeurPieceReg,false), imperial(tfLargeurPieceReg, false));
+                gridPanel.repaint();
+
+            }catch(NumberFormatException ex) { msg("Entrées non-valides");}
+        });
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row1.add(largeurPiece); row1.add(bCreerPieceReg);
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT)); row3.add(longueurPiece); row3.add(bCreerPieceReg);
+        piecePanel.add(row1);
+        piecePanel.add(row3);
+
+        piecePanel.add(Box.createVerticalStrut(10)); // Un peu d'espace
+        piecePanel.add(separator("Redimensionnement impériaux"));
+
+        // Appel du redimensionnement imperial
+        buildResizeRoomPanelImperial();
+
+        JPanel rowCable = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        //   rowCable.add(bGenererCable);
+        rowCable.add(buildResizeRoomPanelImperial());
+        piecePanel.add(rowCable);
+
+        return piecePanel;
+    }
     /**
      * @brief Sert à construire le panneau contenant les options liées au thermostat (potentiellement le même que le fil)
      * @return un Jcomponent qui représente le panneau
